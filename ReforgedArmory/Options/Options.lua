@@ -511,8 +511,8 @@ end
 
 function Engine.AttachDataTextOptions()
 	local elv = Engine.ElvUI
-	local data = elv and elv.Options and elv.Options.args.datatexts
-	local settings = data and data.args.settings and data.args.settings.args
+	local data = elv and elv.Options and elv.Options.args and elv.Options.args.datatexts
+	local settings = data and data.args and data.args.settings and data.args.settings.args
 	if not settings or not Engine.Options or not module.Broker then return end
 	local group = settings.LDB_ReforgedArmory
 	if not group then
