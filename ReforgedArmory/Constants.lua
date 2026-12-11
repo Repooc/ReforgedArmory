@@ -17,20 +17,20 @@ Engine.Durability = {
 		},
 		SideSlotsValidAnchorPoints = {
 			SLOT = {
-				TOP				= 'TOP',
-				BOTTOM			= 'BOTTOM',
-				LEFT			= 'LEFT',
-				RIGHT			= 'RIGHT',
-				INSIDE			= 'INSIDE',
-				OUTSIDE			= 'OUTSIDE',
+				TOP = 'TOP',
+				BOTTOM = 'BOTTOM',
+				LEFT = 'LEFT',
+				RIGHT = 'RIGHT',
+				INSIDE = 'INSIDE',
+				OUTSIDE = 'OUTSIDE',
 			},
 		},
 		MHOHRangedSlotsValidAnchorPoints = {
 			SLOT = {
-				TOP				= 'TOP',
-				BOTTOM			= 'BOTTOM',
-				LEFT			= 'LEFT',
-				RIGHT			= 'RIGHT',
+				TOP = 'TOP',
+				BOTTOM = 'BOTTOM',
+				LEFT = 'LEFT',
+				RIGHT = 'RIGHT',
 			},
 		},
 	}

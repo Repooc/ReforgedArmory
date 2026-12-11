@@ -8,6 +8,7 @@ function Engine.BuildSharingOptions()
     local function changed()
         Engine.Runtime.Libs.AceConfigRegistry:NotifyChange(Engine.Name)
     end
+
     local function previewText()
         if not preview then return status end
         local lines = {

@@ -31,10 +31,12 @@ function media:Fetch(kind, name)
     local values = fallbackMedia[kind] or fallbackMedia.font
     return values[name] or select(2, next(values))
 end
+
 function media:HashTable(kind)
     local shared = LibStub('LibSharedMedia-3.0', true)
     return shared and shared:HashTable(kind) or fallbackMedia[kind] or {}
 end
+
 function media:List(kind)
     local names = {}
     for name in pairs(self:HashTable(kind)) do names[#names + 1] = name end
@@ -44,10 +46,12 @@ end
 E.Libs.LSM = media
 
 function E:GetModule() return module end
+
 function E:Delay(seconds, callback, ...)
     local args, count = { ... }, select('#', ...)
     return module:ScheduleTimer(function() callback(unpack(args, 1, count)) end, seconds)
 end
+
 function E:ColorGradient(percent, ...)
     local colors, count = { ... }, select('#', ...) / 3
     percent = math.max(0, math.min(1, percent or 0))
@@ -65,12 +69,14 @@ local function ItemInfo(link)
     local getInfo = C_Item and C_Item.GetItemInfo or GetItemInfo
     if getInfo and link then return getInfo(link) end
 end
+
 local function UsesRangedSlot()
     local id = WOW_PROJECT_ID
     return id == WOW_PROJECT_CLASSIC or id == WOW_PROJECT_BURNING_CRUSADE_CLASSIC
         or (WOW_PROJECT_CAMELOT and id == WOW_PROJECT_CAMELOT)
         or id == WOW_PROJECT_WRATH_CLASSIC or id == WOW_PROJECT_CATACLYSM_CLASSIC
 end
+
 function E:CalculateAverageItemLevel(levels, unit)
     local total, count = 0, 0
     unit = unit or 'player'
@@ -87,6 +93,7 @@ function E:CalculateAverageItemLevel(levels, unit)
     if not offLink and equipLoc == 'INVTYPE_2HWEAPON' then total = total + (tonumber(levels[16]) or 0) end
     return count > 0 and math.floor(total / count + 0.5) or nil
 end
+
 function E:GetPlayerItemLevel()
     local getAverage = GetAverageItemLevel or C_PaperDollInfo and C_PaperDollInfo.GetAverageItemLevel
     if getAverage then
@@ -109,27 +116,34 @@ end
 -- global frame metatables remain untouched, including when ElvUI is absent.
 local methods = {}
 function methods:Size(width, height) self:SetSize(width, height or width) end
+
 function methods:Width(width) self:SetWidth(width) end
+
 function methods:Height(height) self:SetHeight(height) end
+
 function methods:Point(...) self:SetPoint(...) end
+
 function methods:SetInside(parent, x, y)
     parent, x, y = parent or self:GetParent(), x or 0, y or 0
     self:ClearAllPoints()
     self:SetPoint('TOPLEFT', parent, 'TOPLEFT', x, -y)
     self:SetPoint('BOTTOMRIGHT', parent, 'BOTTOMRIGHT', -x, y)
 end
+
 function methods:SetOutside(parent, x, y)
     parent, x, y = parent or self:GetParent(), x or 1, y or 1
     self:ClearAllPoints()
     self:SetPoint('TOPLEFT', parent, 'TOPLEFT', -x, y)
     self:SetPoint('BOTTOMRIGHT', parent, 'BOTTOMRIGHT', x, -y)
 end
+
 function methods:SetTemplate()
     if not self.SetBackdrop then return end
     self:SetBackdrop({ bgFile = E.media.blankTex, edgeFile = E.media.blankTex, edgeSize = 1 })
     self:SetBackdropColor(0.06, 0.06, 0.06, 0.9)
     self:SetBackdropBorderColor(unpack(E.media.bordercolor))
 end
+
 function methods:FontTemplate(font, size, flags)
     font = font or STANDARD_TEXT_FONT or 'Fonts\\FRIZQT__.TTF'
     flags = flags or ''
@@ -143,17 +157,21 @@ function methods:FontTemplate(font, size, flags)
     self:SetShadowColor(0, 0, 0, 1)
     self:SetShadowOffset(shadow and 1 or 0, shadow and -1 or 0)
 end
+
 local function Decorate(region)
     for name, method in pairs(methods) do region[name] = method end
     return region
 end
+
 function Engine.CreateFrame(kind, name, parent, template, ...)
     if BackdropTemplateMixin and not (template and template:find('BackdropTemplate', 1, true)) then
         template = template and (template .. ',BackdropTemplate') or 'BackdropTemplate'
     end
     return Decorate(CreateFrame(kind, name, parent, template, ...))
 end
+
 function Engine.CreateTexture(parent, ...) return Decorate(parent:CreateTexture(...)) end
+
 function Engine.CreateFontString(parent, ...) return Decorate(parent:CreateFontString(...)) end
 
 Engine.ScanTooltip = CreateFrame('GameTooltip', 'RA_ScanTooltip', UIParent, 'GameTooltipTemplate')

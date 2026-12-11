@@ -31,6 +31,7 @@ local function SetDurabilityColor(bar)
 		end
 	end
 end
+
 local function UpdateSlotDurabilityBar(bar, db, slotInfo)
 	if not bar then return end
 

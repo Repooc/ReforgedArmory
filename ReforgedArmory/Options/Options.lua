@@ -9,43 +9,53 @@ local function option(kind, name, desc, order, width, get, set, disabled, hidden
     return { type = kind, name = name, desc = desc, order = order, width = width,
         get = get, set = set, disabled = disabled, hidden = hidden }
 end
+
 function ACH:Group(name, desc, order, childGroups, get, set, disabled, hidden)
     local result = option('group', name, desc, order, nil, get, set, disabled, hidden)
     result.args, result.childGroups = {}, childGroups
     return result
 end
+
 function ACH:Toggle(name, desc, order, tristate, confirm, width, get, set, disabled, hidden)
     local result = option('toggle', name, desc, order, width, get, set, disabled, hidden)
     result.tristate, result.confirm = tristate, confirm
     return result
 end
+
 function ACH:Range(name, desc, order, values, width, get, set, disabled, hidden)
     local result = option('range', name, desc, order, width, get, set, disabled, hidden)
     for key, value in pairs(values) do result[key] = value end
     return result
 end
+
 function ACH:Select(name, desc, order, values, confirm, width, get, set, disabled, hidden)
     local result = option('select', name, desc, order, width, get, set, disabled, hidden)
     result.values, result.confirm = values, confirm
     return result
 end
+
 function ACH:Color(name, desc, order, alpha, width, get, set, disabled, hidden)
     local result = option('color', name, desc, order, width, get, set, disabled, hidden)
     result.hasAlpha = alpha
     return result
 end
+
 function ACH:Input(name, desc, order, multiline, width, get, set, disabled, hidden, validate)
     local result = option('input', name, desc, order, width, get, set, disabled, hidden)
     result.multiline, result.validate = multiline, validate
     return result
 end
+
 function ACH:Description(name, order, fontSize)
     local result = option('description', name, nil, order)
     result.fontSize = fontSize
     return result
 end
+
 function ACH:Spacer(order, width) return option('description', ' ', nil, order, width) end
+
 function ACH:Header(name, order) return option('header', name, nil, order) end
+
 function ACH:SharedMediaFont(name, desc, order)
     return self:Select(name, desc, order, function()
         local values = {}
@@ -55,6 +65,7 @@ function ACH:SharedMediaFont(name, desc, order)
         return values
     end)
 end
+
 function ACH:FontFlags(name, desc, order)
     return self:Select(name, desc, order, {
         NONE = L["None"], OUTLINE = L["Outline"], THICKOUTLINE = L["Thick Outline"],
