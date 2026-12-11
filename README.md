@@ -2,6 +2,10 @@
 
 # ReforgedArmory
 
+[![CurseForge Game Versions](https://img.shields.io/curseforge/game-versions/678586?style=for-the-badge&logo=curseforge)](https://www.curseforge.com/wow/addons/reforgedarmory-elvui-plugin) [![Version (CF)](https://img.shields.io/curseforge/v/678586?style=for-the-badge&logo=curseforge)](https://www.curseforge.com/wow/addons/reforgedarmory-elvui-plugin) [![GitHub tag](https://img.shields.io/github/v/tag/Repooc/ReforgedArmory?logo=github&label=Version&style=for-the-badge)](https://github.com/Repooc/ReforgedArmory/tags)
+
+[![Patreon](https://img.shields.io/badge/Patreon-F96854?style=for-the-badge&logo=patreon&logoColor=white)](https://www.patreon.com/repoocreforged) [![Ko-fi](https://img.shields.io/badge/_-KO--FI-red?style=for-the-badge&logo=ko-fi&logoColor=white)](https://ko-fi.com/repoocreforged)
+
 See item levels, enchants, gems, and equipment issues directly in your Character
 and Inspect windows. ReforgedArmory works on its own and integrates with ElvUI
 when installed.
