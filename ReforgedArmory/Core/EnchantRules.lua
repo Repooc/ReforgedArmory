@@ -8,7 +8,7 @@ local classicSlots = { [1]=true, [3]=true, [5]=true, [7]=true, [8]=true,
     [9]=true, [10]=true, [15]=true, [16]=true, [17]=true, [18]=true }
 local midnightSlots = { [1]=true, [3]=true, [5]=true, [7]=true, [8]=true,
     [11]=true, [12]=true, [16]=true, [17]=true }
-local legacyRetailSlots = { [2]=true, [5]=true, [7]=true, [8]=true,
+local legacyRetailSlots = { [2]=true, [3]=true, [5]=true, [7]=true, [8]=true,
     [9]=true, [10]=true, [11]=true, [12]=true, [15]=true, [16]=true, [17]=true }
 local meleeWeapons = { INVTYPE_WEAPON=true, INVTYPE_2HWEAPON=true,
     INVTYPE_WEAPONMAINHAND=true, INVTYPE_WEAPONOFFHAND=true }
@@ -36,9 +36,11 @@ local function RetailSlot(slot, level, equipLoc, subclass, quality, itemID)
         return slot == 16 and (scopedWeapons[subclass] or subclass == 19) or false
     end
     if not level then return false end
-    -- Midnight scrolls require item level 120+. Older neck/cloak/bracer/glove
+    -- Midnight scrolls require item level 120+. Older shoulder inscriptions and
+    -- neck/cloak/bracer/glove
     -- scrolls are capped at 120. At the boundary both systems are valid.
-    -- Sources: wowhead.com/spell=1236069, /item=128553, /item=52781;
+    -- Sources: wowhead.com/spell=1236069, /item=128553, /item=52781,
+    -- /item=83007 (Greater Tiger Claw Inscription);
     -- wow-professions.com/midnight/enchanting-guide (slot changes).
     return (level >= 120 and midnightSlots[slot])
         or (level <= 120 and legacyRetailSlots[slot]) or false
