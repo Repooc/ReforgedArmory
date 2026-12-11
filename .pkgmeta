@@ -16,5 +16,4 @@ ignore:
   - docs
   - CHANGELOG.md
   - .release
-  - ReforgedArmory/Libs/RepoocReforged-1.0
   - ReforgedArmory/Libs/LibGetEnchant-1.0/LibStub/tests

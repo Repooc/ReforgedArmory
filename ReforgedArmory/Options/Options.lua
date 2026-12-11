@@ -574,6 +574,71 @@ function Engine.OpenOptions(section)
 	if section then E.Libs.AceConfigDialog:SelectGroup(AddOnName, section) end
 end
 
+local function GetMainCategory(elv)
+	local locale = ElvUI[2] or L
+	local function text(key)
+		return locale[key] or L[key]
+	end
+
+	local category = elv.Options.args.rrp
+	if not category then
+		category = ACH:Group('|cff00FF98Repooc Reforged|r |cffA330C9'..text("Plugins")..'|r', nil, 6)
+		elv.Options.args.rrp = category
+	end
+
+	-- Fill missing sections independently; plugin load order is not guaranteed.
+	category.args = category.args or {}
+	local help = category.args.help or ACH:Group(text("Help"), nil, 99)
+	category.args.help = help
+	help.args = help.args or {}
+	if not help.args.support then
+		help.args.support = ACH:Group(text("Support"), nil, 1)
+		help.args.support.inline = true
+	end
+	local support = help.args.support
+	support.args = support.args or {}
+	local links = {
+		{ 'curse', text("Addons on CurseForge"), 'https://legacy.curseforge.com/members/repooc/projects' },
+		{ 'wago', text("Addons on Wago"), 'https://addons.wago.io/user/Repooc' },
+		{ 'discord', text("Discord"), 'https://repoocreforged.dev/discord' }
+	}
+	for index, link in ipairs(links) do
+		local url = link[3]
+		if not support.args[link[1]] then
+			support.args[link[1]] = {
+				type = 'execute', name = link[2], order = index,
+				func = function() elv:StaticPopup_Show('ELVUI_EDITBOX', nil, nil, url) end
+			}
+		end
+	end
+
+	if not (help.args.supporters and help.args.supporters.args and help.args.supporters.args.string) then
+		local function gradient(name, ...)
+			return elv.TextGradient and elv:TextGradient(name, ...) or name
+		end
+
+		local supporters = {
+			'|cFF08E8DEBotanica|r',
+			gradient('Eltreum', 0.50, 0.70, 1, 0.67, 0.95, 1),
+			'Jiberish',
+			gradient('Simpy but my name needs to be longer.', 0.18, 1.00, 0.49, 0.32, 0.85, 1.00, 0.55, 0.38, 0.85, 1.00, 0.55, 0.71, 1.00, 0.68, 0.32),
+			'|cFFb8bb26Thurin|r',
+			'Tsxy'
+		}
+		table.sort(supporters, function(a, b)
+			return a:gsub('|c%x%x%x%x%x%x%x%x', ''):gsub('|r', '') < b:gsub('|c%x%x%x%x%x%x%x%x', ''):gsub('|r', '')
+		end)
+		if not help.args.supporters then
+			help.args.supporters = ACH:Group(text("Supporters"), nil, 8)
+			help.args.supporters.inline = true
+		end
+		help.args.supporters.args = help.args.supporters.args or {}
+		help.args.supporters.args.string = ACH:Description('|cff00FF98Repooc Reforged|r |cffA330C9'..text("Community")..'|r|n'..table.concat(supporters, '|n'), 1, 'medium')
+	end
+
+	return category
+end
+
 function Engine.RegisterOptions()
     local options = Engine.BuildOptions()
     E.Libs.AceConfig:RegisterOptionsTable(AddOnName, options)
@@ -586,8 +651,8 @@ function Engine.RegisterOptions()
     local plugins = elv and elv.Libs and elv.Libs.EP
     if plugins then
         plugins:RegisterPlugin(AddOnName, function()
-            elv.Options.args.rrp = elv.Options.args.rrp or { type = 'group', name = 'Repooc Reforged', order = 6, args = {} }
-            elv.Options.args.rrp.args[ELVUI_OPTIONS_KEY] = options
+            local category = GetMainCategory(elv)
+            category.args[ELVUI_OPTIONS_KEY] = options
             Engine.AttachDataTextOptions()
         end, nil, module.Version)
     end
