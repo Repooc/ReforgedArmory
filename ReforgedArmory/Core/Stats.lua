@@ -160,6 +160,21 @@ local function Restore(frame, state, visibility)
 	return true
 end
 
+local function DetachLayout()
+	for frame, state in pairs(originals) do
+		if state.nativePending then
+			local snapshot = module:StatsCanChange(frame) and Snapshot(frame)
+			if snapshot then snapshot.height = state.height; originals[frame] = snapshot end
+		end
+	end
+	-- Detach the whole graph before reconnecting any rows in a different order.
+	for frame, state in pairs(originals) do
+		if state.nativePending or not module:StatsCanChange(frame) then return false end
+	end
+	for frame in pairs(originals) do frame:ClearAllPoints() end
+	return true
+end
+
 local function CaptureRecovery()
 	for frame, state in pairs(originals) do
 		local snapshot = module:StatsCanChange(frame) and Snapshot(frame)
@@ -179,11 +194,8 @@ function module:RestoreStatsLayout()
 		active = {}
 		for frame in pool:EnumerateActive() do active[frame] = true end
 	end
+	if not DetachLayout() then self:RestoreStatsFonts(); return end
 	for frame, state in pairs(originals) do
-		if state.nativePending then
-			local snapshot = self:StatsCanChange(frame) and Snapshot(frame)
-			if snapshot then snapshot.height = state.height; state = snapshot; originals[frame] = snapshot end
-		end
 		if Restore(frame, state, not active or active[frame] or frame.Title ~= nil) then originals[frame] = nil end
 	end
 	self:RestoreStatsFonts()
@@ -247,6 +259,7 @@ local function RefreshStats(self, nativeUpdate)
 			if not active[frame] and not frame.Title and Restore(frame, originals[frame], false) then originals[frame] = nil end
 		end
 	else
+		if not DetachLayout() then return end
 		for frame, state in pairs(originals) do Restore(frame, state, active[frame] or frame.Title ~= nil) end
 	end
 	local catalog = self:GetStatsCatalog()
