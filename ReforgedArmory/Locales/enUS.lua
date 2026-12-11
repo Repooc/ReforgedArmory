@@ -177,3 +177,12 @@ L["This profile was exported from a different game flavor. Review settings after
 L["Unable to export these profile settings."] = "Unable to export these profile settings."
 L["Use in this profile"] = "Use in this profile"
 L["Profile sharing requires an updated game client."] = "Profile sharing requires an updated game client."
+
+L["Enchant and socket checks are disabled for this slot."] = "Enchant and socket checks are disabled for this slot."
+L["Enchant eligibility could not be verified for this item."] = "Enchant eligibility could not be verified for this item."
+L["Equipment Summary"] = "Equipment Summary"
+L["No issues in checked equipment."] = "No issues in checked equipment."
+L["Summary follows this window's warning settings."] = "Summary follows this window's warning settings."
+L["Loading: %d"] = "Loading: %d"
+L["Unknown: %d"] = "Unknown: %d"
+L["Show equipment issue counts. Hover for details. Uses this window's warning settings."] = "Show equipment issue counts. Hover for details. Uses this window's warning settings."

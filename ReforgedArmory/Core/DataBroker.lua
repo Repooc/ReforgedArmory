@@ -49,13 +49,8 @@ function module:ShowSummaryTooltip(tooltip)
     end
     tooltip:AddLine(' ')
     for _, entry in ipairs(summary.entries) do
-        local reasons, warnings = {}, entry.warnings
+        local reasons = entry.warnings and self:GetWarningReasons(entry.warnings) or {}
         if entry.pending then reasons[#reasons+1] = L["Loading equipment"] end
-        if warnings then
-            if warnings.missingEnchant then reasons[#reasons+1] = L["Not Enchanted"] end
-            if warnings.emptySockets > 0 then reasons[#reasons+1] = string.format(L["%d empty sockets"], warnings.emptySockets) end
-            if warnings.unknown then reasons[#reasons+1] = L["Unknown Eligibility"] end
-        end
         if entry.lowDurability then reasons[#reasons+1] = L["Low Durability"] end
         if #reasons > 0 then tooltip:AddDoubleLine(self:GetEquipmentSlotLabel(entry.slot), table.concat(reasons, ', '), 1,1,1, 1,0.75,0.35) end
     end

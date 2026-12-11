@@ -236,6 +236,7 @@ function module:UpdateDurabilityInfo()
 			UpdateSlotDurabilityBar(slot.RA_DurabilityBar, E.db.reforgedArmory.character.durability, { durability = durability })
 		end
 	end
+	self:UpdateEquipmentSummary(frame, 'Character')
 end
 
 function module:UpdateCharacterInfo(event)
@@ -259,6 +260,7 @@ end
 function module:ClearPageInfo(frame, which)
 	if not frame or not which or not frame.ReforgedArmory then return end
 	self:CancelPageWork(frame)
+	self:HideEquipmentSummary(frame)
 
 	if frame.ReforgedArmory.AvgItemLevel then
 		frame.ReforgedArmory.AvgItemLevel:Hide()
@@ -300,6 +302,9 @@ function module:UpdatePageStrings(i, iLevelDB, inspectItem, slotInfo, which)
 	local slotName = inspectItem:GetName():gsub('Character', ''):gsub('Inspect', '')
 	local info = Engine.GearList[slotName]
 	local warnings = module:EvaluateWarnings(which, i, slotInfo, unit, itemLink)
+	if frame.ReforgedArmory.scan then
+		frame.ReforgedArmory.scan.entries[i] = itemLink and { data = slotInfo, link = itemLink } or nil
+	end
 	local direction = info.direction
 	local isSkinned = E.private.skins.blizzard.enable and E.private.skins.blizzard.inspect and inspectItem.backdrop
 
@@ -315,13 +320,7 @@ function module:UpdatePageStrings(i, iLevelDB, inspectItem, slotInfo, which)
 			inspectItem.ReforgedArmory.WarningIndicator.reason = ''
 			inspectItem.ReforgedArmory.WarningIndicator.showWarning = false
 			if itemLink then
-				if warnings.missingEnchant then
-					warningMsg = strjoin('', warningMsg, '|cffff0000', L["Not Enchanted"], '|r\n')
-				end
-
-				if warnings.emptySockets > 0 then
-					warningMsg = strjoin('', warningMsg, '|cffff0000', L["Not Fully Gemmed"], '|r\n')
-				end
+				warningMsg = table.concat(module:GetWarningReasons(warnings), '\n')
 				inspectItem.ReforgedArmory.WarningIndicator.reason = warningMsg
 				inspectItem.ReforgedArmory.WarningIndicator.showWarning = warnings.missingEnchant or warnings.emptySockets > 0
 			end
@@ -404,6 +403,7 @@ function module:UpdatePageStrings(i, iLevelDB, inspectItem, slotInfo, which)
 end
 
 function module:UpdateAverageString(frame, which, iLevelDB)
+	module:UpdateEquipmentSummary(frame, which)
 	if not frame or not frame.ReforgedArmory or not frame.ReforgedArmory.AvgItemLevel then return end
 	iLevelDB = iLevelDB or (frame.ReforgedArmory.scan and frame.ReforgedArmory.scan.levels) or {}
 
@@ -460,12 +460,15 @@ function module:UpdatePageInfo(frame, which, guid)
 	local currentGUID = UnitGUID(unit)
 	if which == 'Inspect' and guid and guid ~= 'target' and guid ~= currentGUID then return end
 	self:CancelPageWork(frame)
-	local scan = { levels = {}, links = {}, timers = {}, guid = currentGUID }
+	local scan = { levels = {}, links = {}, entries = {}, timers = {}, guid = currentGUID }
 	frame.ReforgedArmory.scan = scan
 	for slotName, info in pairs(Engine.GearList) do
 		local slot = _G[which..slotName]
 		if slot and slot.ReforgedArmory and not info.ignored then
 			scan.links[info.slotID] = GetInventoryItemLink(unit, info.slotID)
+			if scan.links[info.slotID] or GetInventoryItemTexture(unit, info.slotID) then
+				scan.entries[info.slotID] = { pending = true }
+			end
 			slot.ReforgedArmory.EnchantText:SetText('')
 			slot.ReforgedArmory.ItemLevelText:SetText('')
 			slot.ReforgedArmory.WarningIndicator.showWarning = false

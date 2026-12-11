@@ -30,6 +30,20 @@ function module:EvaluateWarnings(which, slot, data, unit, link)
     return result
 end
 
+function module:GetWarningReasons(warnings)
+	local reasons = {}
+	if warnings.excluded then
+		reasons[#reasons + 1] = L["Enchant and socket checks are disabled for this slot."]
+	else
+		if warnings.missingEnchant then reasons[#reasons + 1] = L["Not Enchanted"] end
+		if warnings.emptySockets > 0 then
+			reasons[#reasons + 1] = L["Not Fully Gemmed"]..' ('..string.format(L["%d empty sockets"], warnings.emptySockets)..')'
+		end
+		if warnings.unknown then reasons[#reasons + 1] = L["Enchant eligibility could not be verified for this item."] end
+	end
+	return reasons
+end
+
 function module:CopyCharacterToInspect()
     local profile = E.db.reforgedArmory
     local targetAnchor = profile.inspect.avgItemLevel.frame.attachTo

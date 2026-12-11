@@ -9,7 +9,8 @@ local function OnEnter(frame)
 
 	_G.GameTooltip:SetOwner(frame, 'ANCHOR_RIGHT')
 	_G.GameTooltip:ClearLines()
-	_G.GameTooltip:AddLine(frame.reason, 1, 1, 1)
+	_G.GameTooltip:AddLine(module:GetEquipmentSlotLabel(frame.slotID), 1, 0.82, 0)
+	_G.GameTooltip:AddLine(frame.reason, 1, 1, 1, true)
 	_G.GameTooltip:Show()
 end
 
@@ -24,6 +25,7 @@ function module:CreateWarningIndicator(which, slot, info)
 	if slot.ReforgedArmory.WarningIndicator then return end
 
 	slot.ReforgedArmory.WarningIndicator = CreateFrame('Frame', nil, slot)
+	slot.ReforgedArmory.WarningIndicator.slotID = info.slotID
 	slot.ReforgedArmory.WarningIndicator:Hide()
 
 	local db = E.db.reforgedArmory[string.lower(which)].warningIndicator

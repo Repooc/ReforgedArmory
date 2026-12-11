@@ -417,6 +417,28 @@ end
 
 local EnchantIDSelected = ''
 
+local function GetEquipmentSummaryOptions(which)
+	local config = ACH:Group(L["Equipment Summary"], nil, 6, nil,
+		function(info) return E.db.reforgedArmory[which].summary[info[#info]] end,
+		function(info, value)
+			E.db.reforgedArmory[which].summary[info[#info]] = value
+			local page = which == 'character' and 'Character' or 'Inspect'
+			module:UpdateEquipmentSummary(_G[page..'Frame'], page)
+		end,
+		function() return not E.db.reforgedArmory[which].enable end)
+	config.args.description = ACH:Description(L["Show equipment issue counts. Hover for details. Uses this window's warning settings."], 0)
+	config.args.enable = ACH:Toggle(L["Enable"], nil, 1)
+	config.args.font = ACH:SharedMediaFont(L["Font"], nil, 2)
+	config.args.fontOutline = ACH:FontFlags(L["Font Outline"], nil, 3)
+	config.args.fontSize = ACH:Range(L["Font Size"], nil, 4, C.Values.FontSize)
+	config.args.xOffset = ACH:Range(L["X-Offset"], nil, 5, { min = -300, max = 300, step = 1 })
+	config.args.yOffset = ACH:Range(L["Y-Offset"], nil, 6, { min = -300, max = 300, step = 1 })
+	if which == 'character' then
+		config.args.lowDurability = ACH:Range(L["Low Durability Threshold"], L["Equipment at or below this percentage counts as a durability issue."], 7, { min = 0, max = 100, step = 1 })
+	end
+	return config
+end
+
 local function GetDatatextOptions()
 	local config = ACH:Group(L["Datatext"], nil, 3, nil,
 		function(info) return E.db.reforgedArmory.datatext[info[#info]] end,
@@ -502,6 +524,7 @@ function Engine.BuildOptions()
 	Character.args.model = GetOptionsTable_Model('character', 'model')
 	Character.args.slotBackground = GetOptionsTable_SlotBackground('character', 'slotBackground')
 	Character.args.warningIndicator = GetOptionsTable_WarningIndicator('character', 'warningIndicator')
+	Character.args.summary = GetEquipmentSummaryOptions('character')
 
 	--* Inspect Frame
     local Inspect = ACH:Group(L["Inspect"], nil, 1)
@@ -514,6 +537,7 @@ function Engine.BuildOptions()
 	Inspect.args.levelText = GetOptionsTable_LevelText('inspect', 'levelText')
 	Inspect.args.slotBackground = GetOptionsTable_SlotBackground('inspect', 'slotBackground')
 	Inspect.args.warningIndicator = GetOptionsTable_WarningIndicator('inspect', 'warningIndicator')
+	Inspect.args.summary = GetEquipmentSummaryOptions('inspect')
 	Inspect.args.copyCharacter = {
 		type = 'execute', name = L["Copy Character Settings"], order = 99,
 		desc = L["Copy shared layout and warning settings from Character. Character-only settings are omitted."],

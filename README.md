@@ -59,6 +59,15 @@ per-slot exclusions. Character and Inspect keep separate choices. Inspect option
 include **Copy Character Settings** for shared appearance and warning settings;
 Inspect anchors stay valid and Character-only settings are omitted.
 
+Each window has an **Equipment Summary** group with its own Enable toggle,
+font, and position settings. These panels default to disabled. Character shows
+missing-enchant, empty-socket, and low-durability counts; Inspect shows enhancement
+counts without guessing another player's durability. Hover for affected slots,
+manually excluded slots, and eligibility/loading details. Unknown or loading
+items remain separate from confirmed issues. Summaries reuse each window's
+current scan and clear when that window closes or its overlay is disabled.
+Warning-indicator tooltips identify the slot and include empty-socket counts.
+
 The **ReforgedArmory** LibDataBroker data source shows player item level,
 enhancement/durability issues, and lowest durability. Hover for counts and affected
 slots; uncertain eligibility and loading items are reported separately. Left-click

@@ -2,6 +2,16 @@ local _, Engine = ...
 local P = {}
 Engine.ProfileDefaults = P
 
+local EquipmentSummary = {
+	enable = false,
+	font = 'PT Sans Narrow',
+	fontSize = 11,
+	fontOutline = 'OUTLINE',
+	xOffset = 0,
+	yOffset = 4,
+	lowDurability = 20,
+}
+
 local AvgItemLevel = {
 	enable = true,
 	text = {
@@ -90,6 +100,7 @@ P.reforgedArmory = {
 		disabledAbbreviations = {},
 	},
 	character = {
+		summary = CopyTable(EquipmentSummary),
 		enable = true,
 		levelText = {
 			enable = true,
@@ -198,6 +209,7 @@ P.reforgedArmory = {
 		},
 	},
 	inspect = {
+		summary = CopyTable(EquipmentSummary),
 		enable = true,
 		levelText = {
 			enable = true,
