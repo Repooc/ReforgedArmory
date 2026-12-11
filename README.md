@@ -1,18 +1,80 @@
-[![Discord](https://img.shields.io/discord/1162274244487561216?style=for-the-badge&logo=discord&label=Discord)](https://repoocreforged.dev/discord) [![GitHub Repo stars](https://img.shields.io/github/stars/repooc/ReforgedArmory?style=for-the-badge&logo=github)](https://github.com/Repooc/ReforgedArmory)
+[![Discord](https://img.shields.io/discord/1162274244487561216?style=for-the-badge&logo=discord&label=Discord)](https://repoocreforged.dev/discord) [![GitHub](https://img.shields.io/github/stars/repooc/ReforgedArmory?style=for-the-badge&logo=github)](https://github.com/Repooc/ReforgedArmory)
 
-# **ReforgedArmory *(ElvUI Plugin)***
-[![CurseForge Game Versions](https://img.shields.io/curseforge/game-versions/678586?style=for-the-badge&logo=curseforge)](https://curseforge.com/wow/addons/reforgedarmory-elvui-plugin) [![Version (CF)](https://img.shields.io/curseforge/v/678586?style=for-the-badge&logo=curseforge)](https://curseforge.com/wow/addons/reforgedarmory-elvui-plugin) [![GitHub tag (with filter)](https://img.shields.io/github/v/tag/Repooc/ReforgedArmory?logo=github&label=Version&style=for-the-badge)](https://github.com/Repooc/ReforgedArmory/tags)
+# ReforgedArmory
 
+Equipment details for character and inspect windows: item levels, enchants, gems,
+missing enhancements, slot backgrounds, and character durability. ReforgedArmory
+runs independently. With ElvUI enabled, the same settings also appear under
+**ElvUI > Repooc Reforged > ReforgedArmory**.
 
-[![Patreon](https://img.shields.io/badge/Patreon-F96854?style=for-the-badge&logo=patreon&logoColor=white)](https://www.patreon.com/repoocreforged) [![ko-fi](https://img.shields.io/badge/_-KO--FI-red?style=for-the-badge&logo=ko-fi&logoColor=white)](https://ko-fi.com/repoocreforged)
+Install the `ReforgedArmory` folder into your client's `Interface/AddOns` directory.
+Use `/ra` or `/reforgedarmory` to open settings, or select ReforgedArmory in Blizzard
+addon settings. ElvUI is optional; required Ace3 libraries are bundled. Profiles
+belong to ReforgedArmory and can be managed through its Profiles tab.
 
+The shared code targets Retail, Classic Era/Hardcore/Season of Discovery,
+Anniversary/Burning Crusade Anniversary, Mists Classic, and Wrath Titan. Client
+metadata follows local Blizzard source branches. Controls and equipment slots
+follow available APIs. Source checks and mocked tests do not replace in-game
+verification; Wrath Titan has not been tested in game.
 
-**Do you wish you could display item level, enchants, gems on the character and inspect frame and have your options easily accessible in the ElvUI config?**  
+Missing-enchant warnings follow client slots, item type and applicable item-level
+limits, with no max-character-level restriction. Midnight supports helm, shoulders,
+chest, legs, feet, rings and weapons; older retail enhancements retain their
+item-level limits. Mists supports shoulder inscriptions but removes head enchants.
+Classic ring checks require your own Enchanting rank; inspect does not expose
+another player's profession rank. Forever has separate neck/offhand rules; ring
+warnings remain off until its ring eligibility can be verified. These rules do
+not validate every individual recipe or special item. Belt-buckle warnings remain
+disabled because socket counts cannot reliably identify a buckle. Existing
+enchants display through the library, custom replacements, or a numeric ID fallback.
+Blizzard and ElvUI retain their native frame layouts.
 
-### With this plugin, you are now able to do so. As this has most of the "must have" options, I am going to add and tweak some options here and there to get more advanced setups... so stay tuned!
+The rework starts with its own defaults and profiles. Legacy ElvUI armory settings
+and enchant replacements are not imported.
+Disable older Wrath/Cata armory addons while testing. When Armory overlays are
+enabled, overlapping ElvUI item-information options are disabled with a chat notice.
 
-*Note: Ensure you have ElvUI installed for functionality.*
+Localization lives in `ReforgedArmory/Locales`, with English loaded first and
+12 locale files. Non-English entries currently use English placeholders. Replace
+values with translations without changing keys. ElvUI locale tables are not required.
 
-Download now and get what you deserve!
+For PTR verification, test both with ElvUI enabled and disabled: open character and
+inspect windows, switch inspected players while items load, equip/unequip gear,
+change options and profiles, and reload. Check enchants, gems, durability hover,
+and that disabling either overlay clears its display. Titan requires a tester
+with access before support can be considered verified.
 
-![Demo Image](https://i.imgur.com/yunesLW.png)
+Local addon checks live in ignored `/tests/`; they are not required by CI:
+
+```sh
+lua5.1 tests/run.lua
+python tests/test_locales.py
+```
+
+Tracked release-tool checks run locally and in CI:
+
+```sh
+python .github/scripts/test_changelog.py
+python .github/scripts/test_announce_release.py
+python .github/scripts/test_update_source_version.py
+```
+
+Branch pushes build development ZIPs. Version tags such as `v2.0.0` publish releases
+using BigWigs Packager. Both workflows generate notes in `.release/CHANGELOG.md`
+from `feat:`, `fix:`, and `perf:` commit subjects; `(internal)` changes are omitted.
+Historical `CHANGELOG.md` remains separate. Published ZIPs replace
+`@project-version@`; source checkouts use `X-PreviousVersion` with a `-git` suffix.
+
+Uploads use repository secrets `CF_API_TOKEN` (or `CF_API_KEY`) and
+`WAGO_API_TOKEN`; GitHub publication uses `GITHUB_TOKEN`. Optional Discord notices
+use `DISCORD_COMMITS_WEBHOOK` for development and `ANNOUNCER_BOT_TOKEN` for release
+announcements. `DISCORD_RELEASE_FORMAT` selects `embed` (default) or `v2`.
+Announcements follow successful packaging. A failed crosspost can be retried with
+`--message-id` without posting another message; `--dry-run` previews without sending.
+Stable releases also update the source version on `main`; repository rules must
+allow the workflow bot to push that metadata change.
+
+[CurseForge](https://www.curseforge.com/wow/addons/reforgedarmory-elvui-plugin) |
+[Wago](https://addons.wago.io/addons/e56nlmG9) |
+[Support](https://discord.com/channels/1162274244487561216/1244708563734237207)
