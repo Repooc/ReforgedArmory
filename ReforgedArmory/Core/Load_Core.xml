@@ -1,5 +1,8 @@
 <Ui xmlns='http://www.blizzard.com/wow/ui/'>
 	<Script file='EnchantRules.lua'/>
+	<Script file='Warnings.lua'/>
+	<Script file='Summary.lua'/>
+	<Script file='DataBroker.lua'/>
 	<Script file='Core.lua'/>
 	<Include file='Defaults\Load_Defaults.xml'/>
 </Ui>

@@ -14,6 +14,7 @@ end
 
 function module:UpdateOptions(unit, force)
     if not self.Initialized then return end
+    self:RefreshSummaryOptions()
     local function Update(which)
         module:UpdateInspectPageFonts(which, force)
         local callback = which == 'Character' and module.PaperDollFrame_SetLevel or module.InspectPaperDollFrame_SetLevel
@@ -45,6 +46,7 @@ function module:OnInitialize()
     self.Database.RegisterCallback(self, 'OnProfileCopied', 'OnProfileChanged')
     self.Database.RegisterCallback(self, 'OnProfileReset', 'OnProfileChanged')
     Engine.RefreshElvUI()
+    self:TryRegisterBroker()
     if Engine.RegisterOptions then Engine.RegisterOptions() end
 end
 
@@ -62,6 +64,7 @@ function module:SetupInspectHooks()
 end
 
 function module:ADDON_LOADED(_, name)
+    self:TryRegisterBroker()
     if name == 'Blizzard_InspectUI' and self.Initialized then self:SetupInspectHooks() end
 end
 
@@ -121,6 +124,8 @@ function module:Initialize()
     self:ToggleItemLevelInfo(true)
     if _G.InspectFrame or IsLoaded('Blizzard_InspectUI') then self:SetupInspectHooks() end
     self:UpdateOptions(nil, true)
+    self:TryRegisterBroker()
+    self:RefreshSummaryOptions()
     HookIfPresent('PaperDollFrame_SetLevel', self.PaperDollFrame_SetLevel)
     if TooltipDataProcessor and TooltipDataProcessor.AddTooltipPostCall and Enum and Enum.TooltipDataType then
         if not self.TooltipPostCallRegistered then
@@ -137,6 +142,7 @@ function module:OnDisable()
     self:UnregisterAllEvents()
     self:UnhookAll()
     self:CancelAllTimers()
+    self:DisableSummary()
     self:ClearPageInfo(_G.CharacterFrame, 'Character')
     self:ClearPageInfo(_G.InspectFrame, 'Inspect')
     self:RestoreCharacterLayout()

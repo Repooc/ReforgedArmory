@@ -80,6 +80,10 @@ local SharedDurabilityTextOptions = {
 }
 
 P.cataarmory = {
+	datatext = {
+		enable = true, showItemLevel = true, showIssues = true,
+		showDurability = true, useColors = true, lowDurability = 25,
+	},
 	enchant = {
 		abbreviate = true,
 	},
@@ -186,6 +190,9 @@ P.cataarmory = {
 		},
 		warningIndicator = {
 			enable = true,
+			missingEnchant = true,
+			emptySocket = true,
+			excludedSlots = {},
 		},
 	},
 	inspect = {
@@ -211,6 +218,9 @@ P.cataarmory = {
 		},
 		warningIndicator = {
 			enable = true,
+			missingEnchant = true,
+			emptySocket = true,
+			excludedSlots = {},
 		},
 	},
 }

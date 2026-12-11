@@ -387,11 +387,40 @@ end
 local function GetOptionsTable_WarningIndicator(which, groupName)
 	local config = ACH:Group(L["Warning Indicator"], nil, 5, 'tab', function(info) return actionPath(info, which, groupName) end, function(info, ...) actionPath(info, which, groupName, nil, ...) end)
 	config.args.enable = ACH:Toggle(L["Enable"], nil, 0)
+	config.args.missingEnchant = ACH:Toggle(L["Missing Enchants"], L["Check eligible equipment for missing permanent enchants."], 1)
+	config.args.emptySocket = ACH:Toggle(L["Empty Sockets"], L["Check equipment for empty gem sockets."], 2)
+	config.args.excludedSlots = {
+		type = 'multiselect', name = L["Excluded Slots"], order = 3,
+		desc = L["Skip enchant and socket checks for selected slots. Character and Inspect exclusions are independent."],
+		values = function() return module:GetWarningSlotValues() end,
+		get = function(_, slot) return E.db.cataarmory[which].warningIndicator.excludedSlots[slot] or false end,
+		set = function(_, slot, value)
+			E.db.cataarmory[which].warningIndicator.excludedSlots[slot] = value or nil
+			module:UpdateOptions(which == 'character' and 'Character' or 'Inspect', true)
+		end,
+	}
 
 	return config
 end
 
 local EnchantIDSelected = ''
+
+local function GetDatatextOptions()
+	local config = ACH:Group(L["Datatext"], nil, 3, nil,
+		function(info) return E.db.cataarmory.datatext[info[#info]] end,
+		function(info, value)
+			E.db.cataarmory.datatext[info[#info]] = value
+			module:RefreshSummaryOptions()
+		end)
+	config.args.description = ACH:Description(L["Equipment summary for LibDataBroker displays. In ElvUI, select LDB: ReforgedArmory for a panel."], 0)
+	config.args.enable = ACH:Toggle(L["Enable"], nil, 1)
+	config.args.showItemLevel = ACH:Toggle(L["Show Item Level"], nil, 2)
+	config.args.showIssues = ACH:Toggle(L["Show Issue Count"], nil, 3)
+	config.args.showDurability = ACH:Toggle(L["Show Lowest Durability"], nil, 4)
+	config.args.useColors = ACH:Toggle(L["Status Colors"], nil, 5)
+	config.args.lowDurability = ACH:Range(L["Low Durability Threshold"], L["Equipment at or below this percentage counts as a durability issue."], 6, { min = 0, max = 100, step = 1 })
+	return config
+end
 
 local function HandleReplacement(newEnchantString)
 	if not EnchantIDSelected or EnchantIDSelected == '' then return module:Print(L["No enchant id selected."]) end
@@ -447,6 +476,12 @@ function Engine.BuildOptions()
 	Inspect.args.levelText = GetOptionsTable_LevelText('inspect', 'levelText')
 	Inspect.args.slotBackground = GetOptionsTable_SlotBackground('inspect', 'slotBackground')
 	Inspect.args.warningIndicator = GetOptionsTable_WarningIndicator('inspect', 'warningIndicator')
+	Inspect.args.copyCharacter = {
+		type = 'execute', name = L["Copy Character Settings"], order = 99,
+		desc = L["Copy shared layout and warning settings from Character. Character-only settings are omitted."],
+		confirm = L["Replace shared Inspect settings with Character settings? Inspect anchors stay valid."],
+		func = function() module:CopyCharacterToInspect() end,
+	}
 
 	--* Enchant String Replacement
 	local StringReplacement = ACH:Group(L["Enchant Strings"], nil, 2)
@@ -470,15 +505,37 @@ function Engine.BuildOptions()
 	end
 	Armory.args.profiles = E.Libs.AceDBOptions:GetOptionsTable(module.Database)
 	Armory.args.profiles.order = 90
+	Armory.args.datatext = GetDatatextOptions()
 	return Armory
+end
+
+function Engine.AttachDataTextOptions()
+	local elv = Engine.ElvUI
+	local data = elv and elv.Options and elv.Options.args.datatexts
+	local settings = data and data.args.settings and data.args.settings.args
+	if not settings or not Engine.Options or not module.Broker then return end
+	local group = settings.LDB_ReforgedArmory
+	if not group then
+		group = { type = 'group', name = 'LDB: ReforgedArmory', args = {} }
+		settings.LDB_ReforgedArmory = group
+	end
+	local source = Engine.Options.args.datatext
+	-- Keep the host's Label/Icon/Text controls and its settings store intact.
+	group.args.reforgedArmory = { type = 'group', name = 'ReforgedArmory', order = 50,
+		inline = true, args = source.args, get = source.get, set = source.set }
+end
+
+function Engine.OpenOptions(section)
+	E.Libs.AceConfigDialog:Open(AddOnName)
+	if section then E.Libs.AceConfigDialog:SelectGroup(AddOnName, section) end
 end
 
 function Engine.RegisterOptions()
     local options = Engine.BuildOptions()
     E.Libs.AceConfig:RegisterOptionsTable(AddOnName, options)
     E.Libs.AceConfigDialog:SetDefaultSize(AddOnName, 900, 650)
-    module:RegisterChatCommand('ra', function() E.Libs.AceConfigDialog:Open(AddOnName) end)
-    module:RegisterChatCommand('reforgedarmory', function() E.Libs.AceConfigDialog:Open(AddOnName) end)
+    module:RegisterChatCommand('ra', function() Engine.OpenOptions() end)
+    module:RegisterChatCommand('reforgedarmory', function() Engine.OpenOptions() end)
     Engine.SettingsCategory = E.Libs.AceConfigDialog:AddToBlizOptions(AddOnName, 'ReforgedArmory')
 
     local elv = Engine.ElvUI
@@ -487,6 +544,7 @@ function Engine.RegisterOptions()
         plugins:RegisterPlugin(AddOnName, function()
             elv.Options.args.rrp = elv.Options.args.rrp or { type = 'group', name = 'Repooc Reforged', order = 6, args = {} }
             elv.Options.args.rrp.args.cataarmory = options
+            Engine.AttachDataTextOptions()
         end, nil, module.Version)
     end
 end

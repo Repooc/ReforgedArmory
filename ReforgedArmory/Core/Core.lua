@@ -293,11 +293,12 @@ function module:UpdatePageStrings(i, iLevelDB, inspectItem, slotInfo, which)
 	local isCharPage = which == 'Character'
 
 	local itemLink = GetInventoryItemLink(unit, i)
+	if isCharPage then module:CachePlayerSlot(i, itemLink, slotInfo) end
 	local db = E.db.cataarmory[string.lower(which)]
-	local missingBuckle, missingGem, missingEnchant, warningMsg = false, false, false, ''
+	local warningMsg = ''
 	local slotName = inspectItem:GetName():gsub('Character', ''):gsub('Inspect', '')
 	local info = Engine.GearList[slotName]
-	local canEnchant = module:CanEnchantSlot(i, unit, info, itemLink, slotInfo.itemLevel)
+	local warnings = module:EvaluateWarnings(which, i, slotInfo, unit, itemLink)
 	local direction = info.direction
 	local isSkinned = E.private.skins.blizzard.enable and E.private.skins.blizzard.inspect and inspectItem.backdrop
 
@@ -313,21 +314,15 @@ function module:UpdatePageStrings(i, iLevelDB, inspectItem, slotInfo, which)
 			inspectItem.ReforgedArmory.WarningIndicator.reason = ''
 			inspectItem.ReforgedArmory.WarningIndicator.showWarning = false
 			if itemLink then
-				if not slotInfo.hasEnchant and canEnchant then
-					missingEnchant = true
+				if warnings.missingEnchant then
 					warningMsg = strjoin('', warningMsg, '|cffff0000', L["Not Enchanted"], '|r\n')
 				end
 
-				if #slotInfo.emptySockets > 0 then
-					missingGem = true
+				if warnings.emptySockets > 0 then
 					warningMsg = strjoin('', warningMsg, '|cffff0000', L["Not Fully Gemmed"], '|r\n')
 				end
-				if slotInfo.missingBeltBuckle then
-					missingBuckle = true
-					warningMsg = strjoin('', warningMsg, '|cffff0000', L["Missing Belt Buckle"], '|r\n')
-				end
 				inspectItem.ReforgedArmory.WarningIndicator.reason = warningMsg
-				inspectItem.ReforgedArmory.WarningIndicator.showWarning = missingEnchant or missingGem or missingBuckle or false
+				inspectItem.ReforgedArmory.WarningIndicator.showWarning = warnings.missingEnchant or warnings.emptySockets > 0
 			end
 			local showWarning = db.warningIndicator.enable and inspectItem.ReforgedArmory.WarningIndicator.showWarning
 
@@ -964,6 +959,7 @@ function module:ToggleItemLevelInfo(setupCharacterPage)
 	if E.db.cataarmory.character.enable then
 		module:RegisterEvent('PLAYER_EQUIPMENT_CHANGED', 'UpdateCharacterInfo')
 		module:RegisterEvent('SKILL_LINES_CHANGED', 'UpdateCharacterInfo')
+		module:RegisterEvent('PLAYER_LEVEL_UP', 'UpdateCharacterInfo')
 		module:RegisterEvent('UPDATE_INVENTORY_DURABILITY', 'UpdateCharacterInfo')
 		module:RegisterEvent('PLAYER_AVG_ITEM_LEVEL_UPDATE', 'UpdateCharacterItemLevel')
 
@@ -983,6 +979,7 @@ function module:ToggleItemLevelInfo(setupCharacterPage)
 		self:RestoreLevelText('Character')
 		module:UnregisterEvent('PLAYER_EQUIPMENT_CHANGED')
 		module:UnregisterEvent('SKILL_LINES_CHANGED')
+		module:UnregisterEvent('PLAYER_LEVEL_UP')
 		module:UnregisterEvent('UPDATE_INVENTORY_DURABILITY')
 		module:UnregisterEvent('PLAYER_AVG_ITEM_LEVEL_UPDATE')
 
