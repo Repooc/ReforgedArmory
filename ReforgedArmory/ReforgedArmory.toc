@@ -3,7 +3,7 @@
 ## Author: Repooc
 ## Version: @project-version@
 ## X-PreviousVersion: 1.15
-## OptionalDeps: ElvUI, ElvUI_WrathArmory, ElvUI_CataArmory
+## OptionalDeps: ElvUI, ElvUI_WrathArmory
 ## SavedVariables: ReforgedArmoryDB
 ## Notes: Character and inspect equipment details, standalone or integrated with ElvUI.
 ## DefaultState: Enabled

@@ -12,7 +12,7 @@ function module:CreateSlotBackground(which, slot)
 
 	slot.ReforgedArmory.SlotBackground = Engine.CreateTexture(slot, nil, 'BACKGROUND')
 
-	local db = E.db.cataarmory[string.lower(which)].slotBackground
+	local db = E.db.reforgedArmory[string.lower(which)].slotBackground
 	local slotName = slot:GetName():gsub('Character', ''):gsub('Inspect', '')
 	local info = Engine.GearList[slotName]
 	local direction = info.direction
@@ -40,7 +40,7 @@ function module:ConfigureSlotBackground(which, slot)
 	if not which or not slot then return end
 	if not slot.ReforgedArmory.SlotBackground then return end
 
-	local db = E.db.cataarmory[string.lower(which)].slotBackground
+	local db = E.db.reforgedArmory[string.lower(which)].slotBackground
 	local slotName = slot:GetName():gsub('Character', ''):gsub('Inspect', '')
 	local info = Engine.GearList[slotName]
 	local direction = info.direction
@@ -68,7 +68,7 @@ function module:UpdateSlotBackground(which, slot)
 	if not which or not slot then return end
 	if not slot.ReforgedArmory.SlotBackground then return end
 
-	local db = E.db.cataarmory[string.lower(which)]
+	local db = E.db.reforgedArmory[string.lower(which)]
 	local slotName = slot:GetName():gsub('Character', ''):gsub('Inspect', '')
 	local info = Engine.GearList[slotName]
 	local direction = info.direction

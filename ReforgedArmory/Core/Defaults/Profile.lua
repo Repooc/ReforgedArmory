@@ -79,13 +79,15 @@ local SharedDurabilityTextOptions = {
 	rotation = 0,
 }
 
-P.cataarmory = {
+P.reforgedArmory = {
 	datatext = {
 		enable = true, showItemLevel = true, showIssues = true,
 		showDurability = true, useColors = true, lowDurability = 25,
 	},
 	enchant = {
 		abbreviate = true,
+		disabledReplacements = {},
+		disabledAbbreviations = {},
 	},
 	character = {
 		enable = true,
@@ -227,31 +229,31 @@ P.cataarmory = {
 
 --! Character
 --* Unit Avg Item Level
-P.cataarmory.character.avgItemLevel.frame.attachTo = 'CharacterLevelText'
-P.cataarmory.character.avgItemLevel.frame.yOffset = 2
+P.reforgedArmory.character.avgItemLevel.frame.attachTo = 'CharacterLevelText'
+P.reforgedArmory.character.avgItemLevel.frame.yOffset = 2
 
 --* Enchant
-P.cataarmory.character.enchant.mouseover = false --! NYI
-P.cataarmory.character.enchant.color = {r = 0, g = 0.99, b = 0}
-P.cataarmory.character.enchant.qualityColor = false
-P.cataarmory.character.enchant.fontSize = 13
-P.cataarmory.character.enchant.xOffset = 1
-P.cataarmory.character.enchant.yOffset = -2
-P.cataarmory.character.enchant.growthDirection = 'INSIDE_DOWN'
-P.cataarmory.character.enchant.anchorPoint = 'TOPINSIDE'
-P.cataarmory.character.enchant.MainHandSlot = {
+P.reforgedArmory.character.enchant.mouseover = false --! NYI
+P.reforgedArmory.character.enchant.color = {r = 0, g = 0.99, b = 0}
+P.reforgedArmory.character.enchant.qualityColor = false
+P.reforgedArmory.character.enchant.fontSize = 13
+P.reforgedArmory.character.enchant.xOffset = 1
+P.reforgedArmory.character.enchant.yOffset = -2
+P.reforgedArmory.character.enchant.growthDirection = 'INSIDE_DOWN'
+P.reforgedArmory.character.enchant.anchorPoint = 'TOPINSIDE'
+P.reforgedArmory.character.enchant.MainHandSlot = {
 	xOffset = -1,
 	yOffset = -2,
 	anchorPoint = 'BOTTOMRIGHT',
 	growthDirection = 'DOWN_LEFT',
 }
-P.cataarmory.character.enchant.SecondaryHandSlot = {
+P.reforgedArmory.character.enchant.SecondaryHandSlot = {
 	xOffset = 0,
 	yOffset = -2,
 	anchorPoint = 'BOTTOMLEFT',
 	growthDirection = 'DOWN_RIGHT',
 }
-P.cataarmory.character.enchant.RangedSlot = {
+P.reforgedArmory.character.enchant.RangedSlot = {
 	xOffset = 2,
 	yOffset = 0,
 	anchorPoint = 'BOTTOMRIGHT',
@@ -259,34 +261,34 @@ P.cataarmory.character.enchant.RangedSlot = {
 }
 
 --* Item Level
-P.cataarmory.character.itemLevel.qualityColor = true
+P.reforgedArmory.character.itemLevel.qualityColor = true
 
 --! Inspect
 --* Unit Avg Item Level
-P.cataarmory.inspect.avgItemLevel.frame.attachTo = 'InspectLevelText'
+P.reforgedArmory.inspect.avgItemLevel.frame.attachTo = 'InspectLevelText'
 
 --* Enchant
-P.cataarmory.inspect.enchant.mouseover = false --! NYI
-P.cataarmory.inspect.enchant.color = {r = 0, g = 0.99, b = 0}
-P.cataarmory.inspect.enchant.qualityColor = false
-P.cataarmory.inspect.enchant.fontSize = 13
-P.cataarmory.inspect.enchant.xOffset = 1
-P.cataarmory.inspect.enchant.yOffset = -2
-P.cataarmory.inspect.enchant.growthDirection = 'INSIDE_DOWN'
-P.cataarmory.inspect.enchant.anchorPoint = 'TOPINSIDE'
-P.cataarmory.inspect.enchant.MainHandSlot = {
+P.reforgedArmory.inspect.enchant.mouseover = false --! NYI
+P.reforgedArmory.inspect.enchant.color = {r = 0, g = 0.99, b = 0}
+P.reforgedArmory.inspect.enchant.qualityColor = false
+P.reforgedArmory.inspect.enchant.fontSize = 13
+P.reforgedArmory.inspect.enchant.xOffset = 1
+P.reforgedArmory.inspect.enchant.yOffset = -2
+P.reforgedArmory.inspect.enchant.growthDirection = 'INSIDE_DOWN'
+P.reforgedArmory.inspect.enchant.anchorPoint = 'TOPINSIDE'
+P.reforgedArmory.inspect.enchant.MainHandSlot = {
 	xOffset = -1,
 	yOffset = -2,
 	anchorPoint = 'BOTTOMRIGHT',
 	growthDirection = 'DOWN_LEFT',
 }
-P.cataarmory.inspect.enchant.SecondaryHandSlot = {
+P.reforgedArmory.inspect.enchant.SecondaryHandSlot = {
 	xOffset = 0,
 	yOffset = -2,
 	anchorPoint = 'BOTTOMLEFT',
 	growthDirection = 'DOWN_RIGHT',
 }
-P.cataarmory.inspect.enchant.RangedSlot = {
+P.reforgedArmory.inspect.enchant.RangedSlot = {
 	xOffset = 2,
 	yOffset = 0,
 	anchorPoint = 'BOTTOMRIGHT',
@@ -294,4 +296,4 @@ P.cataarmory.inspect.enchant.RangedSlot = {
 }
 
 --* Item Level
-P.cataarmory.inspect.itemLevel.qualityColor = true
+P.reforgedArmory.inspect.itemLevel.qualityColor = true

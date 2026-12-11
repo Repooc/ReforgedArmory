@@ -1,7 +1,7 @@
 local AddOnName, Engine = ...
 local E, L, P = Engine.Runtime, Engine.L, Engine.ProfileDefaults
 local module = Engine.module
-local ELVUI_OPTIONS_KEY = 'cataarmory'
+local ELVUI_OPTIONS_KEY = 'reforgedArmory'
 
 -- Small, addon-owned constructors keep the same settings tree in every host.
 local ACH = {}
@@ -76,7 +76,7 @@ local MIN_BAR_THICKNESS, MAX_BAR_THICKNESS = DurabilityConstants.Bar.Thickness.M
 
 local function GetDB(which, groupName, subPath)
 	local path = {strsplit(',', subPath or '')}
-	local db = E.db.cataarmory[which][groupName]
+	local db = E.db.reforgedArmory[which][groupName]
 	for i = 1, #path do
 		if path[i] ~= '' then
 			db = db[path[i]]
@@ -91,8 +91,8 @@ local function actionPath(info, which, groupName, subPath, ...)
 
 	-- Split the path into keys
 	local path = {strsplit(',', subPath or '')}
-	local db = E.db.cataarmory[which][groupName]
-	local defaultDB = P.cataarmory[which][groupName]
+	local db = E.db.reforgedArmory[which][groupName]
+	local defaultDB = P.reforgedArmory[which][groupName]
 
 	-- Drill down into the DB using the subPath
 	if path and path ~= '' then
@@ -136,7 +136,7 @@ local SharedOptions = {
 }
 
 local function disableCheck(info, which, groupName)
-	return not E.db.cataarmory[which].enable or (info[#info] ~= 'enable' and not E.db.cataarmory[which][groupName].enable)
+	return not E.db.reforgedArmory[which].enable or (info[#info] ~= 'enable' and not E.db.reforgedArmory[which][groupName].enable)
 end
 
 local function GetOptionsTable_AvgItemLevelGroup(which, groupName)
@@ -144,7 +144,7 @@ local function GetOptionsTable_AvgItemLevelGroup(which, groupName)
 	local config = ACH:Group(L["Average Item Level"], nil, 5, 'tab', function(info) return actionPath(info, which, groupName) end, function(info, ...) actionPath(info, which, groupName, nil, ...) end, function(info) return disableCheck(info, which, groupName) end)
 	local unit = which:gsub('^%l', string.upper)
 
-	config.args.enable = ACH:Toggle(L["Enable"], nil, 0, nil, nil, nil, nil, nil, function() return not E.db.cataarmory[which].enable end)
+	config.args.enable = ACH:Toggle(L["Enable"], nil, 0, nil, nil, nil, nil, nil, function() return not E.db.reforgedArmory[which].enable end)
 	config.args.spacer1 = ACH:Spacer(1, 'full')
 
 	config.args.text = ACH:Group(L["Text Options"], nil, 5, nil, function(info) return actionPath(info, which, groupName, 'text') end, function(info, ...) actionPath(info, which, groupName, 'text', ...) end)
@@ -194,7 +194,7 @@ end
 local function GetOptionsTable_DurabilityGroup(which, groupName)
 	local config = ACH:Group(L["Durability"], nil, 5, 'tab', function(info) return actionPath(info, which, groupName) end, function(info, ...) actionPath(info, which, groupName, nil, ...) end, function(info) return disableCheck(info, which, groupName) end)
 	config.args.header1 = ACH:Header(L["Effects All Slots"], 0)
-	config.args.enable = ACH:Toggle(L["Enable"], nil, 1, nil, nil, nil, nil, nil, function() return not E.db.cataarmory[which].enable end)
+	config.args.enable = ACH:Toggle(L["Enable"], nil, 1, nil, nil, nil, nil, nil, function() return not E.db.reforgedArmory[which].enable end)
 	config.args.mouseover = ACH:Toggle(L["Mouseover"], nil, 3)
 	config.args.header2 = ACH:Header(L["Effects Left & Right Slots"], 5)
 	config.args.anchorPoint = ACH:Select(L["Anchor Point"], L["What point to anchor to the frame you set to attach to."], 7, Engine.Durability.Bar.SideSlotsValidAnchorPoints.SLOT)
@@ -260,7 +260,7 @@ end
 local function GetOptionsTable_EnchantGroup(which, groupName)
 	local config = ACH:Group(L["Enchants"], nil, 5, 'tab', function(info) return actionPath(info, which, groupName) end, function(info, ...) actionPath(info, which, groupName, nil, ...) end, function(info) return disableCheck(info, which, groupName) end)
 	config.args = CopyTable(SharedOptions)
-	config.args.enable.disabled = function() return not E.db.cataarmory[which].enable end
+	config.args.enable.disabled = function() return not E.db.reforgedArmory[which].enable end
 	config.args.font = ACH:SharedMediaFont(L["Font"], nil, 2)
 	config.args.fontOutline = ACH:FontFlags(L["Font Outline"], nil, 3)
 	config.args.fontSize = ACH:Range(L["Font Size"], nil, 4, C.Values.FontSize)
@@ -268,13 +268,13 @@ local function GetOptionsTable_EnchantGroup(which, groupName)
 	config.args.growthDirection = ACH:Select(L["Growth Direction"], nil, 8, Engine.Values.SideSlotGrowthDirection)
 	config.args.anchorPoint = ACH:Select(L["Anchor Point"], L["What point to anchor to the frame you set to attach to."], 9, Engine.Values.AllPoints) --! Change terminology to reference slot instead of frame?
 	config.args.qualityColor = ACH:Toggle(L["Quality Color"], L["Use the same color as the quality color of the equipped item."], 10)
-	config.args.color = ACH:Color(L["Color"], nil, 11, nil, nil, nil, nil, function() return E.db.cataarmory[which][groupName].qualityColor end)
+	config.args.color = ACH:Color(L["Color"], nil, 11, nil, nil, nil, nil, function() return E.db.reforgedArmory[which][groupName].qualityColor end)
 
 	local EnchantID = ACH:Group(L["EnchantID Tooltip Info"], nil, 20, nil, function(info) return actionPath(info, which, groupName, 'enchantID') end, function(info, ...) actionPath(info, which, groupName, 'enchantID', ...) end)
 	config.args.enchantID = EnchantID
 	EnchantID.inline = true
 	EnchantID.args.enable = ACH:Toggle(L["Enable"], L["Displays the enchant id in the tooltip of gear that has an enchant id in the itemlink."], 0)
-	EnchantID.args.missingOnly = ACH:Toggle(L["Missing Only"], L["Only show the enchant id if it is missing from the addon database."], 1, nil, nil, nil, nil, nil, function() return not E.db.cataarmory[which][groupName].enchantID.enable or not E.db.cataarmory[which][groupName].enable end)
+	EnchantID.args.missingOnly = ACH:Toggle(L["Missing Only"], L["Only show the enchant id if it is missing from the addon database."], 1, nil, nil, nil, nil, nil, function() return not E.db.reforgedArmory[which][groupName].enchantID.enable or not E.db.reforgedArmory[which][groupName].enable end)
 
 	--* Main Hand Slot
 	local MainHandSlot = ACH:Group(L["Main Hand Slot"], nil, 30, nil, function(info) return actionPath(info, which, groupName, 'MainHandSlot') end, function(info, ...) actionPath(info, which, groupName, 'MainHandSlot', ...) end)
@@ -349,7 +349,7 @@ local function GetOptionsTable_ItemLevelGroup(which, groupName)
 	config.args.fontSize = ACH:Range(L["Font Size"], nil, 4, C.Values.FontSize)
 	config.args.spacer2 = ACH:Spacer(5, 'full')
 	config.args.qualityColor = ACH:Toggle(L["Quality Color"], L["Use the same color as the quality color of the equipped item."], 10)
-	config.args.color = ACH:Color(L["Color"], nil, 11, nil, nil, nil, nil, function() return E.db.cataarmory[which][groupName].qualityColor end)
+	config.args.color = ACH:Color(L["Color"], nil, 11, nil, nil, nil, nil, function() return E.db.reforgedArmory[which][groupName].qualityColor end)
 
 	return config
 end
@@ -377,10 +377,10 @@ local function GetOptionsTable_SlotBackground(which, groupName)
 	config.args.spacer2 = ACH:Spacer(3, 'full')
 	config.args.xOffset = ACH:Range(L["X-Offset"], nil, 4, { min = -25, max = 25, step = 1 })
 	config.args.yOffset = ACH:Range(L["Y-Offset"], nil, 5, { min = -25, max = 25, step = 1 })
-	config.args.warning = ACH:Group(L["Warning"], nil, 10, nil, function(info) return actionPath(info, which, groupName, 'warning') end, function(info, ...) actionPath(info, which, groupName, 'warning', ...) end, function() return not E.db.cataarmory[which][groupName].enable end)
+	config.args.warning = ACH:Group(L["Warning"], nil, 10, nil, function(info) return actionPath(info, which, groupName, 'warning') end, function(info, ...) actionPath(info, which, groupName, 'warning', ...) end, function() return not E.db.reforgedArmory[which][groupName].enable end)
 	config.args.warning.inline = true
 	config.args.warning.args.enable = ACH:Toggle(L["Enable"], nil, 0)
-	config.args.warning.args.color = ACH:Color(L["Color"], nil, 5, nil, nil, nil, nil, function() return not E.db.cataarmory[which][groupName].enable or not E.db.cataarmory[which][groupName].warning.enable end)
+	config.args.warning.args.color = ACH:Color(L["Color"], nil, 5, nil, nil, nil, nil, function() return not E.db.reforgedArmory[which][groupName].enable or not E.db.reforgedArmory[which][groupName].warning.enable end)
 
 	return config
 end
@@ -394,9 +394,9 @@ local function GetOptionsTable_WarningIndicator(which, groupName)
 		type = 'multiselect', name = L["Excluded Slots"], order = 3,
 		desc = L["Skip enchant and socket checks for selected slots. Character and Inspect exclusions are independent."],
 		values = function() return module:GetWarningSlotValues() end,
-		get = function(_, slot) return E.db.cataarmory[which].warningIndicator.excludedSlots[slot] or false end,
+		get = function(_, slot) return E.db.reforgedArmory[which].warningIndicator.excludedSlots[slot] or false end,
 		set = function(_, slot, value)
-			E.db.cataarmory[which].warningIndicator.excludedSlots[slot] = value or nil
+			E.db.reforgedArmory[which].warningIndicator.excludedSlots[slot] = value or nil
 			module:UpdateOptions(which == 'character' and 'Character' or 'Inspect', true)
 		end,
 	}
@@ -408,9 +408,9 @@ local EnchantIDSelected = ''
 
 local function GetDatatextOptions()
 	local config = ACH:Group(L["Datatext"], nil, 3, nil,
-		function(info) return E.db.cataarmory.datatext[info[#info]] end,
+		function(info) return E.db.reforgedArmory.datatext[info[#info]] end,
 		function(info, value)
-			E.db.cataarmory.datatext[info[#info]] = value
+			E.db.reforgedArmory.datatext[info[#info]] = value
 			module:RefreshSummaryOptions()
 		end)
 	config.args.description = ACH:Description(L["Equipment summary for LibDataBroker displays. In ElvUI, select LDB: ReforgedArmory for a panel."], 0)
@@ -430,20 +430,46 @@ local function HandleReplacement(newEnchantString)
 	if newEnchantString and newEnchantString ~= '' then
 		if defaultEnchantString then
 			if defaultEnchantString ~= newEnchantString then
-				E.global.cataarmory.enchantStrings.UserReplaced[tonumber(EnchantIDSelected)] = newEnchantString
+				E.global.reforgedArmory.enchantStrings.UserReplaced[tonumber(EnchantIDSelected)] = newEnchantString
 			else
-				E.global.cataarmory.enchantStrings.UserReplaced[tonumber(EnchantIDSelected)] = nil
+				E.global.reforgedArmory.enchantStrings.UserReplaced[tonumber(EnchantIDSelected)] = nil
 				EnchantIDSelected = nil
 			end
 		else
-			E.global.cataarmory.enchantStrings.UserReplaced[tonumber(EnchantIDSelected)] = newEnchantString
+			E.global.reforgedArmory.enchantStrings.UserReplaced[tonumber(EnchantIDSelected)] = newEnchantString
 		end
-	elseif E.global.cataarmory.enchantStrings.UserReplaced[tonumber(EnchantIDSelected)] then
-		E.global.cataarmory.enchantStrings.UserReplaced[tonumber(EnchantIDSelected)] = nil
+	elseif E.global.reforgedArmory.enchantStrings.UserReplaced[tonumber(EnchantIDSelected)] then
+		E.global.reforgedArmory.enchantStrings.UserReplaced[tonumber(EnchantIDSelected)] = nil
 		EnchantIDSelected = nil
 	end
 
 	module:UpdateOptions(nil, true)
+end
+
+function Engine.RefreshReplacementOptions()
+    local group = Engine.Options.args.stringReplacement.args.abbreviations
+    group.args = {}
+    for key in pairs(E.global.reforgedArmory.enchantStrings.Abbreviations) do
+        group.args[key] = { type = 'group', name = key, inline = true, args = {
+            enabled = { type = 'toggle', order = 1, name = L["Use in this profile"],
+                get = function() return not E.db.reforgedArmory.enchant.disabledAbbreviations[key] end,
+                set = function(_, value)
+                    E.db.reforgedArmory.enchant.disabledAbbreviations[key] = not value or nil
+                    module:UpdateOptions(nil, true)
+                end },
+            replacement = ACH:Input(L["Global replacement text"], nil, 2, nil, 'full',
+                function() return E.global.reforgedArmory.enchantStrings.Abbreviations[key] end,
+                function(_, value)
+                    E.global.reforgedArmory.enchantStrings.Abbreviations[key] = value
+                    module:UpdateOptions(nil, true)
+                end, nil, nil, function(_, value)
+                    for entry in pairs(E.global.reforgedArmory.enchantStrings.Abbreviations) do
+                        if string.lower(entry) == string.lower(value) then return false end
+                    end
+                    return true
+                end),
+        } }
+    end
 end
 
 function Engine.BuildOptions()
@@ -454,7 +480,7 @@ function Engine.BuildOptions()
 	--* Character Frame
 	local Character = ACH:Group(L["Character"], nil, 0)
 	Armory.args.character = Character
-	Character.args.enable = ACH:Toggle(L["Enable"], nil, 0, nil, nil, nil, function(info) return E.db.cataarmory.character.enable end, function(info, value) E.db.cataarmory.character.enable = value module:ToggleItemLevelInfo() end)
+	Character.args.enable = ACH:Toggle(L["Enable"], nil, 0, nil, nil, nil, function(info) return E.db.reforgedArmory.character.enable end, function(info, value) E.db.reforgedArmory.character.enable = value module:ToggleItemLevelInfo() end)
 	Character.args.avgItemLevel = GetOptionsTable_AvgItemLevelGroup('character', 'avgItemLevel')
 	Character.args.durability = GetOptionsTable_DurabilityGroup('character', 'durability')
 	Character.args.enchant = GetOptionsTable_EnchantGroup('character', 'enchant')
@@ -469,7 +495,7 @@ function Engine.BuildOptions()
 	--* Inspect Frame
     local Inspect = ACH:Group(L["Inspect"], nil, 1)
 	Armory.args.inspect = Inspect
-	Inspect.args.enable = ACH:Toggle(L["Enable"], nil, 0, nil, nil, nil, function(info) return E.db.cataarmory.inspect.enable end, function(info, value) E.db.cataarmory.inspect.enable = value module:ToggleItemLevelInfo() end)
+	Inspect.args.enable = ACH:Toggle(L["Enable"], nil, 0, nil, nil, nil, function(info) return E.db.reforgedArmory.inspect.enable end, function(info, value) E.db.reforgedArmory.inspect.enable = value module:ToggleItemLevelInfo() end)
 	Inspect.args.avgItemLevel = GetOptionsTable_AvgItemLevelGroup('inspect', 'avgItemLevel')
 	Inspect.args.enchant = GetOptionsTable_EnchantGroup('inspect', 'enchant')
 	Inspect.args.gems = GetOptionsTable_Gems('inspect', 'gems')
@@ -488,24 +514,33 @@ function Engine.BuildOptions()
 	local StringReplacement = ACH:Group(L["Enchant Strings"], nil, 2)
 	Armory.args.stringReplacement = StringReplacement
 	StringReplacement.args.header3 = ACH:Header(L["Direct Enchant String Replacement"], 21)
+	StringReplacement.args.scope = ACH:Description(L["Replacement text is global. Usage toggles affect only the current profile."], 20)
 	StringReplacement.args.desc = ACH:Description(L["This is the |cff00fc00recommended|r method to keep performance impact to a minimum.\nEnter the |cffFFD100EnchantID|r in the |cffFFD100EnchantID|r input box below. You can obtain the |cffFFD100EnchantID|r in the tooltip of the item.\n\n|cffFFD100Notice|r: You can use this if you find an enchant not in the database currently. This will keep you from having to wait for a new update."], 22, 'medium')
 	StringReplacement.args.spacer1 = ACH:Spacer(24, 'full')
 	StringReplacement.args.selectID = ACH:Input(L["EnchantID"], L["Mouseover an item that has an enchant to view the id in the tooltip. \n|cffFFD100Hint:|r If you do not see it listed, make sure you have the option enabled and that the item even has the enchant on it."], 25, nil, nil, function() return EnchantIDSelected end, function(info, value) EnchantIDSelected = value end, nil, nil, function(_, value) local id = tonumber(value) return (id and id > 0 and id == math.floor(id)) and true or L["Enter a positive enchant ID."] end)
-	StringReplacement.args.string = ACH:Input(function() local enchantName = EnchantIDSelected and EnchantIDSelected ~= '' and E.Libs.GetEnchantList.LibGetEnchantDB[tonumber(EnchantIDSelected)] if EnchantIDSelected and EnchantIDSelected ~= '' then return format(L["|cFFCA3C3CDefault String|r: |cff00fc00%s|r"], enchantName or L["Not In Database"]) else return L["No EnchantID Selected"] end end, function() if EnchantIDSelected and EnchantIDSelected ~= '' then return format(L["|cFFCA3C3CEnchantID:|r |cffFFD100%s|r|n|cFFCA3C3CModified String:|r |cff00fc00%s|r"], EnchantIDSelected, E.global.cataarmory.enchantStrings.UserReplaced[tonumber(EnchantIDSelected)] or L["Not Modified"]) end return '' end, 26, nil, 'full', function() return EnchantIDSelected and EnchantIDSelected ~= '' and (E.global.cataarmory.enchantStrings.UserReplaced[tonumber(EnchantIDSelected)] or E.Libs.GetEnchantList.LibGetEnchantDB[tonumber(EnchantIDSelected)]) or nil end, function(_, value) HandleReplacement(value) end, function() if not EnchantIDSelected or EnchantIDSelected == '' then return true end return false end)
+	StringReplacement.args.string = ACH:Input(function() local enchantName = EnchantIDSelected and EnchantIDSelected ~= '' and E.Libs.GetEnchantList.LibGetEnchantDB[tonumber(EnchantIDSelected)] if EnchantIDSelected and EnchantIDSelected ~= '' then return format(L["|cFFCA3C3CDefault String|r: |cff00fc00%s|r"], enchantName or L["Not In Database"]) else return L["No EnchantID Selected"] end end, function() if EnchantIDSelected and EnchantIDSelected ~= '' then return format(L["|cFFCA3C3CEnchantID:|r |cffFFD100%s|r|n|cFFCA3C3CModified String:|r |cff00fc00%s|r"], EnchantIDSelected, E.global.reforgedArmory.enchantStrings.UserReplaced[tonumber(EnchantIDSelected)] or L["Not Modified"]) end return '' end, 26, nil, 'full', function() return EnchantIDSelected and EnchantIDSelected ~= '' and (E.global.reforgedArmory.enchantStrings.UserReplaced[tonumber(EnchantIDSelected)] or E.Libs.GetEnchantList.LibGetEnchantDB[tonumber(EnchantIDSelected)]) or nil end, function(_, value) HandleReplacement(value) end, function() if not EnchantIDSelected or EnchantIDSelected == '' then return true end return false end)
 
+	StringReplacement.args.useReplacement = ACH:Toggle(L["Use in this profile"], nil, 27, nil, nil, 'full',
+		function() return not E.db.reforgedArmory.enchant.disabledReplacements[tonumber(EnchantIDSelected)] end,
+		function(_, value)
+			E.db.reforgedArmory.enchant.disabledReplacements[tonumber(EnchantIDSelected)] = not value or nil
+			module:UpdateOptions(nil, true)
+		end, function()
+			local id = tonumber(EnchantIDSelected)
+			return not id or E.global.reforgedArmory.enchantStrings.UserReplaced[id] == nil
+		end)
 	StringReplacement.args.header4 = ACH:Header(L["Enchant Abbreviations"], 30)
 	StringReplacement.args.desc2 = ACH:Description(L["This is the |cffFF0000NOT|r recommended method if keeping performance impact to a minimum is a priority.\n\n|cffFFD100Notice|r: This will not work for enchant strings being replaced by the user already with the \"Direct Enchant String Replacement\" method above since the text is being directly replaced and will reduce the performance impact."], 31, 'medium')
 	StringReplacement.args.spacer2 = ACH:Spacer(32, 'full')
-	StringReplacement.args.abbreviate = ACH:Toggle(L["Abbreviate"], L["Abbreviate the enchant strings."], 33, nil, nil, nil, function() return E.db.cataarmory.enchant.abbreviate end, function(info, value) E.db.cataarmory.enchant.abbreviate = value module:UpdateOptions(nil, true) end)
+	StringReplacement.args.abbreviate = ACH:Toggle(L["Abbreviate"], L["Abbreviate the enchant strings."], 33, nil, nil, nil, function() return E.db.reforgedArmory.enchant.abbreviate end, function(info, value) E.db.reforgedArmory.enchant.abbreviate = value module:UpdateOptions(nil, true) end)
 	StringReplacement.args.spacer3 = ACH:Spacer(34, 'full')
 	StringReplacement.args.abbreviations = ACH:Group(L["Abbreviations"], nil, 35, nil, function(info) return actionPath(info, 'enchant', 'abbreviations') end, function(info, ...) actionPath(info, 'enchant', 'abbreviations', nil, ...) end)
 	StringReplacement.args.abbreviations.inline = true
 	StringReplacement.args.abbreviations.args = {}
-	for key, value in pairs(E.global.cataarmory.enchantStrings.Abbreviations) do
-		StringReplacement.args.abbreviations.args[key] = ACH:Input(key, nil, 36, nil, 'full', function() return E.global.cataarmory.enchantStrings.Abbreviations[key] end, function(_, value) E.global.cataarmory.enchantStrings.Abbreviations[key] = value module:UpdateOptions(nil, true) end, nil, nil, function(info, value) local abbreviations = E.global.cataarmory.enchantStrings.Abbreviations for k in pairs(abbreviations) do if string.lower(k) == string.lower(value) then return false end end return true end)
-	end
+	Engine.RefreshReplacementOptions()
 	Armory.args.profiles = E.Libs.AceDBOptions:GetOptionsTable(module.Database)
 	Armory.args.profiles.order = 90
+	Armory.args.sharing = Engine.BuildSharingOptions()
 	Armory.args.datatext = GetDatatextOptions()
 	return Armory
 end

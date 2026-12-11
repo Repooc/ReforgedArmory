@@ -12,6 +12,22 @@ Use `/ra` or `/reforgedarmory` to open settings, or select ReforgedArmory in Bli
 addon settings. ElvUI is optional; required Ace3 libraries are bundled. Profiles
 belong to ReforgedArmory and can be managed through its Profiles tab.
 
+The **Sharing** tab exports the current profile and previews imports before
+creating and activating a new named profile. Existing profiles are preserved.
+Exports include Character, Inspect, warnings, datatext settings, and enchant
+replacement usage. Global replacement definitions are optional; imports keep
+existing conflicting text unless you explicitly enable overwriting. Changes to
+global definitions can affect all profiles using them. Replacement text stays
+global, while each profile can enable or disable individual EnchantID replacements
+and abbreviations. Existing profiles keep all replacements enabled by default.
+
+Sharing strings start with `!ReforgedArmory:1!`, followed by standard Base64 of
+zlib-compressed CBOR. The codec uses native `C_EncodingUtil` APIs on supported
+clients; no serialization or compression libraries are required. CBOR string
+values and map keys use byte strings, while enchant and slot IDs remain numeric.
+The payload includes format version, addon version, game flavor, profile name,
+profile settings, and optional replacement definitions.
+
 The shared code targets Retail, Classic Era/Hardcore/Season of Discovery,
 Anniversary/Burning Crusade Anniversary, Mists Classic, and Wrath Titan. Client
 metadata follows local Blizzard source branches. Controls and equipment slots
@@ -33,7 +49,7 @@ Blizzard and ElvUI retain their native frame layouts.
 
 The rework starts with its own defaults and profiles. Legacy ElvUI armory settings
 and enchant replacements are not imported.
-Disable older Wrath/Cata armory addons while testing. When Armory overlays are
+Disable older armory addons while testing. When Armory overlays are
 enabled, overlapping ElvUI item-information options are disabled with a chat notice.
 Disabling an Armory overlay restores the ElvUI option it changed. Disabling the
 addon also cancels scans and restores native level-text/model-control settings.
@@ -66,10 +82,11 @@ change options and profiles, and reload. Check enchants, gems, durability hover,
 and that disabling either overlay clears its display. Titan requires a tester
 with access before support can be considered verified.
 
-Local addon checks live in ignored `/tests/`; they are not required by CI:
+Local addon checks live in ignored `/tests/`; they are not required by CI.
+The native-codec mock runner requires `lupa` (Lua 5.1) and `cbor2`:
 
 ```sh
-lua5.1 tests/run.lua
+python tests/run_native.py
 python tests/test_locales.py
 ```
 

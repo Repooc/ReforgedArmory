@@ -26,7 +26,7 @@ function module:CreateWarningIndicator(which, slot, info)
 	slot.ReforgedArmory.WarningIndicator = CreateFrame('Frame', nil, slot)
 	slot.ReforgedArmory.WarningIndicator:Hide()
 
-	local db = E.db.cataarmory[string.lower(which)].warningIndicator
+	local db = E.db.reforgedArmory[string.lower(which)].warningIndicator
 	local point1, relativePoint1, point2, relativePoint2, size, x1, y1, x2, y2, spacing = module:GetWarningPoints(info.slotID, db)
 	slot.ReforgedArmory.WarningIndicator:SetPoint(point1, slot, relativePoint1, x1, y1)
 	slot.ReforgedArmory.WarningIndicator:SetPoint(point2, slot, relativePoint2, x2, y2)

@@ -12,13 +12,13 @@ local MIN_BAR_THICKNESS, MAX_BAR_THICKNESS = DurabilityConstants.Bar.Thickness.M
 local function GetDurabilityBarSlotDB(slotID)
 	if not slotID then module:Print('GetDurabilityBarSlotDB: No slotID provided') return end
 	if slotID <= 5 or (slotID == 9 or slotID == 15) or (slotID >= 6 and slotID <= 8) or (slotID >= 10 and slotID <= 14) then --* Left & Right Side
-		return E.db.cataarmory.character.durability
+		return E.db.reforgedArmory.character.durability
 	elseif slotID == 16 then																			--* MainHandSlot
-		return E.db.cataarmory.character.durability.MainHandSlot
+		return E.db.reforgedArmory.character.durability.MainHandSlot
 	elseif slotID == 17 then																			--* SecondaryHandSlot
-		return E.db.cataarmory.character.durability.SecondaryHandSlot
+		return E.db.reforgedArmory.character.durability.SecondaryHandSlot
 	else																								--* RangedSlot
-		return E.db.cataarmory.character.durability.RangedSlot
+		return E.db.reforgedArmory.character.durability.RangedSlot
 	end
 end
 
@@ -73,7 +73,7 @@ function module:CreateDurabilityBar(which, slot)
 	end
 
 	local function OnLeave()
-		if E.db.cataarmory.character.durability.mouseover and not bar:IsMouseOver() and not slot:IsMouseOver() then
+		if E.db.reforgedArmory.character.durability.mouseover and not bar:IsMouseOver() and not slot:IsMouseOver() then
 			bar:SetAlpha(0)
 		end
 	end
@@ -89,7 +89,7 @@ function module:ConfigDurabilityBar(which, slot)
 	if which and string.lower(which) ~= 'character' then return end
 	if not slot or not slot.RA_DurabilityBar then return end
 
-	local db = E.db.cataarmory.character.durability
+	local db = E.db.reforgedArmory.character.durability
 	local slotName = slot:GetName():gsub('Character', ''):gsub('Inspect', '')
 	local info = Engine.GearList[slotName]
 	local bar = slot.RA_DurabilityBar

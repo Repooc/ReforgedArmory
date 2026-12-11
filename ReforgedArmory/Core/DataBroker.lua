@@ -2,12 +2,12 @@ local _, Engine = ...
 local module, E, L = Engine.module, Engine.Runtime, Engine.L
 
 local function Color(text, color)
-    return E.db.cataarmory.datatext.useColors and ('|cff'..color..text..'|r') or text
+    return E.db.reforgedArmory.datatext.useColors and ('|cff'..color..text..'|r') or text
 end
 
 function module:UpdateBrokerText()
     if not self.Broker then return end
-    local options, summary = E.db.cataarmory.datatext, self.PlayerSummary
+    local options, summary = E.db.reforgedArmory.datatext, self.PlayerSummary
     if not self.Initialized or not options.enable then self.Broker.text = L["Disabled"]; return end
     if not summary then self.Broker.text = L["Loading equipment"]; return end
     local text = {}
@@ -34,13 +34,13 @@ function module:UpdateBrokerText()
 end
 
 function module:ShowSummaryTooltip(tooltip)
-    if not self.Initialized or not E.db.cataarmory.datatext.enable then tooltip:AddLine(L["Disabled"]); return end
+    if not self.Initialized or not E.db.reforgedArmory.datatext.enable then tooltip:AddLine(L["Disabled"]); return end
     if not self.PlayerSummary then self:RefreshPlayerSummary() end
     local summary = self.PlayerSummary
     tooltip:AddLine(self.CleanTitle, 0.3, 1, 0.7)
     if not summary then tooltip:AddLine(L["Loading equipment"]); return end
     tooltip:AddDoubleLine(L["Equipped Item Level"], tostring(summary.itemLevel or '--'), 1,1,1, 1,1,1)
-    local warnings = E.db.cataarmory.character.warningIndicator
+    local warnings = E.db.reforgedArmory.character.warningIndicator
     for _, pair in ipairs({ { L["Missing Enchants"], warnings.missingEnchant and summary.missingEnchants or L["Disabled"] },
         { L["Empty Sockets"], warnings.emptySocket and summary.emptySockets or L["Disabled"] },
         { L["Low Durability"], summary.lowDurability }, { L["Unknown Eligibility"], summary.unknown },

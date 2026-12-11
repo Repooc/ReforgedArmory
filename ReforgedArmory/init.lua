@@ -24,8 +24,8 @@ function module:UpdateOptions(unit, force)
 end
 
 function module:BindDatabase()
-    E.db.cataarmory = self.Database.profile
-    E.global.cataarmory = self.Database.global
+    E.db.reforgedArmory = self.Database.profile
+    E.global.reforgedArmory = self.Database.global
 end
 
 function module:OnProfileChanged()
@@ -38,8 +38,8 @@ end
 
 function module:OnInitialize()
     self.Database = LibStub('AceDB-3.0'):New('ReforgedArmoryDB', {
-        profile = Engine.ProfileDefaults.cataarmory or {},
-        global = Engine.GlobalDefaults.cataarmory or {},
+        profile = Engine.ProfileDefaults.reforgedArmory or {},
+        global = Engine.GlobalDefaults.reforgedArmory or {},
     }, true)
     self:BindDatabase()
     self.Database.RegisterCallback(self, 'OnProfileChanged', 'OnProfileChanged')
@@ -74,7 +74,7 @@ function module.GameTooltip_OnTooltipSetItem(tooltip)
     local name = owner and owner.GetName and owner:GetName()
     local which = name and (name:match('Character') or name:match('Inspect'))
     if not which then return end
-    local options = E.db.cataarmory[which:lower()].enchant.enchantID
+    local options = E.db.reforgedArmory[which:lower()].enchant.enchantID
     if not options.enable then return end
     local getItem = TooltipUtil and TooltipUtil.GetDisplayedItem or tooltip.GetItem
     local _, link
@@ -92,7 +92,7 @@ function module:UpdateElvUIConflict()
     local changed
     for which, key in pairs({ character = 'displayCharacterInfo', inspect = 'displayInspectInfo' }) do
         local previous = self.ElvUIConflicts[which]
-        local enabled = self.Initialized and E.db.cataarmory[which].enable
+        local enabled = self.Initialized and E.db.reforgedArmory[which].enable
         if previous and (not enabled or previous.options ~= info) then
             if previous.options[key] == false then previous.options[key] = previous.value; changed = true end
             self.ElvUIConflicts[which] = nil

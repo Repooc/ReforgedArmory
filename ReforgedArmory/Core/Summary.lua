@@ -9,7 +9,7 @@ function module:CachePlayerSlot(slot, link, data)
 end
 
 function module:QueueSummaryRefresh()
-    if not self.Initialized or not self.Broker or not E.db.cataarmory.datatext.enable or self.SummaryTimer then return end
+    if not self.Initialized or not self.Broker or not E.db.reforgedArmory.datatext.enable or self.SummaryTimer then return end
     self.SummaryTimer = E:Delay(0.1, function()
         module.SummaryTimer = nil
         module:RefreshPlayerSummary()
@@ -17,12 +17,12 @@ function module:QueueSummaryRefresh()
 end
 
 function module:RefreshPlayerSummary()
-    if not self.Initialized or not self.Broker or not E.db.cataarmory.datatext.enable then return end
+    if not self.Initialized or not self.Broker or not E.db.reforgedArmory.datatext.enable then return end
     local cache = self.PlayerAuditCache or {}
     self.PlayerAuditCache = cache
     local summary = { equipped = 0, missingEnchants = 0, emptySockets = 0, lowDurability = 0,
         unknown = 0, pending = 0, excluded = 0, entries = {}, levels = {} }
-    local options = E.db.cataarmory.datatext
+    local options = E.db.reforgedArmory.datatext
     local slots = self:GetWarningSlotValues()
     for slot = 1, 18 do
         if slots[slot] then
@@ -87,7 +87,7 @@ function module:RefreshSummaryOptions()
     if self.SummaryRetryTimer then self:CancelTimer(self.SummaryRetryTimer); self.SummaryRetryTimer = nil end
     self.SummaryRetries = 0
     if self.SummaryEvents then self.SummaryEvents:UnregisterAllEvents() end
-    local active = self.Initialized and self.Broker ~= nil and E.db.cataarmory.datatext.enable
+    local active = self.Initialized and self.Broker ~= nil and E.db.reforgedArmory.datatext.enable
     if active and not self.SummaryActive then self.PlayerAuditCache = {} end
     self.SummaryActive = not not active
     self:UpdateBrokerText()

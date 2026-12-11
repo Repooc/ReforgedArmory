@@ -13,6 +13,7 @@ ignore:
   - .tmp
   - tests
   - README.md
+  - docs
   - CHANGELOG.md
   - .release
   - ReforgedArmory/Libs/RepoocReforged-1.0

@@ -5,4 +5,5 @@
 	<Script file='DataBroker.lua'/>
 	<Script file='Core.lua'/>
 	<Include file='Defaults\Load_Defaults.xml'/>
+	<Script file='ProfileSharing.lua'/>
 </Ui>

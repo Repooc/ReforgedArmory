@@ -17,7 +17,7 @@ function module:GetWarningSlotValues()
 end
 
 function module:EvaluateWarnings(which, slot, data, unit, link)
-    local options = E.db.cataarmory[string.lower(which)].warningIndicator
+    local options = E.db.reforgedArmory[string.lower(which)].warningIndicator
     local result = { missingEnchant = false, emptySockets = 0, unknown = false,
         excluded = not not options.excludedSlots[slot] }
     if not link or result.excluded then return result end
@@ -31,9 +31,9 @@ function module:EvaluateWarnings(which, slot, data, unit, link)
 end
 
 function module:CopyCharacterToInspect()
-    local profile = E.db.cataarmory
+    local profile = E.db.reforgedArmory
     local targetAnchor = profile.inspect.avgItemLevel.frame.attachTo
-    for key in pairs(Engine.ProfileDefaults.cataarmory.inspect) do
+    for key in pairs(Engine.ProfileDefaults.reforgedArmory.inspect) do
         local value = profile.character[key]
         if value ~= nil then profile.inspect[key] = type(value) == 'table' and CopyTable(value) or value end
     end

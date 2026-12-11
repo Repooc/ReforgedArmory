@@ -2,7 +2,7 @@ local _, Engine = ...
 local G = {}
 Engine.GlobalDefaults = G
 
-G.cataarmory = {
+G.reforgedArmory = {
 	enchantStrings = {
 		UserReplaced = {}, --* Strings that are in the lib database that the user replaced
 		Abbreviations = {

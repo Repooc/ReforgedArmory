@@ -76,7 +76,7 @@ function module:UpdateAvgItemLevel(which)
 	if not frame or not frame.ReforgedArmory or not frame.ReforgedArmory.AvgItemLevel then return end
 
 	local isCharPage = which == 'Character'
-	local db = E.db.cataarmory[string.lower(which)]
+	local db = E.db.reforgedArmory[string.lower(which)]
 	local textOptions, frameOptions = db.avgItemLevel.text, db.avgItemLevel.frame
 
 	frame.ReforgedArmory.AvgItemLevel:ClearAllPoints()
@@ -102,7 +102,7 @@ end
 function module:UpdateItemLevelText(which, slot)
 	if not which or not slot or not slot.ReforgedArmory or not slot.ReforgedArmory.ItemLevelText then return end
 
-	local db = E.db.cataarmory[string.lower(which)]
+	local db = E.db.reforgedArmory[string.lower(which)]
 
 	slot.ReforgedArmory.ItemLevelText:ClearAllPoints()
 	slot.ReforgedArmory.ItemLevelText:SetPoint('BOTTOM', slot, db.itemLevel.xOffset, db.itemLevel.yOffset)
@@ -197,7 +197,7 @@ end
 
 function module:QueuePageRefresh(frame, which, guid)
 	if not frame or not frame:IsShown() or not frame.ReforgedArmory then return end
-	if not E.db.cataarmory[string.lower(which)].enable then return end
+	if not E.db.reforgedArmory[string.lower(which)].enable then return end
 	local unit = which == 'Character' and 'player' or frame.unit
 	if not unit or (guid and guid ~= UnitGUID(unit)) then return end
 	local data = frame.ReforgedArmory
@@ -225,20 +225,20 @@ end
 
 function module:UpdateDurabilityInfo()
 	local frame = _G.CharacterFrame
-	if not frame or not frame:IsShown() or not E.db.cataarmory.character.enable then return end
+	if not frame or not frame:IsShown() or not E.db.reforgedArmory.character.enable then return end
 	for slotName, info in pairs(Engine.GearList) do
 		local slot = _G['Character'..slotName]
 		if slot and slot.RA_DurabilityBar then
 			local current, maximum = GetInventoryItemDurability(info.slotID)
 			local durability = { current = current or 0, max = maximum or 0, percent = 0 }
 			if current and maximum and maximum > 0 then durability.percent = current / maximum * 100 end
-			UpdateSlotDurabilityBar(slot.RA_DurabilityBar, E.db.cataarmory.character.durability, { durability = durability })
+			UpdateSlotDurabilityBar(slot.RA_DurabilityBar, E.db.reforgedArmory.character.durability, { durability = durability })
 		end
 	end
 end
 
 function module:UpdateCharacterInfo(event)
-	if not _G.CharacterFrame or (not E.db.cataarmory.character.enable)
+	if not _G.CharacterFrame or (not E.db.reforgedArmory.character.enable)
 	or not _G.CharacterFrame:IsShown() then return end
 	if event == 'UPDATE_INVENTORY_DURABILITY' then
 		self:UpdateDurabilityInfo()
@@ -251,7 +251,7 @@ end
 
 function module:UpdateCharacterItemLevel()
 	if not _G.CharacterFrame or not _G.CharacterFrame:IsShown() then return end
-	if not E.db.cataarmory.character.enable then return end
+	if not E.db.reforgedArmory.character.enable then return end
 	module:UpdateAverageString(_G.CharacterFrame, 'Character')
 end
 
@@ -294,7 +294,7 @@ function module:UpdatePageStrings(i, iLevelDB, inspectItem, slotInfo, which)
 
 	local itemLink = GetInventoryItemLink(unit, i)
 	if isCharPage then module:CachePlayerSlot(i, itemLink, slotInfo) end
-	local db = E.db.cataarmory[string.lower(which)]
+	local db = E.db.reforgedArmory[string.lower(which)]
 	local warningMsg = ''
 	local slotName = inspectItem:GetName():gsub('Character', ''):gsub('Inspect', '')
 	local info = Engine.GearList[slotName]
@@ -406,7 +406,7 @@ function module:UpdateAverageString(frame, which, iLevelDB)
 	if not frame or not frame.ReforgedArmory or not frame.ReforgedArmory.AvgItemLevel then return end
 	iLevelDB = iLevelDB or (frame.ReforgedArmory.scan and frame.ReforgedArmory.scan.levels) or {}
 
-	local db = E.db.cataarmory[string.lower(which)]
+	local db = E.db.reforgedArmory[string.lower(which)]
 	local textOptions, frameOptions = db.avgItemLevel.text, db.avgItemLevel.frame
 	local isCharPage, avgItemLevel, avgTotal = which == 'Character'
 
@@ -436,7 +436,7 @@ function module:TryGearAgain(frame, which, i, attempt, scan, inspectItem)
 		if not frame.ReforgedArmory or frame.ReforgedArmory.scan ~= scan then return end
 		local unit = which == 'Character' and 'player' or frame.unit
 		if not unit or UnitGUID(unit) ~= scan.guid then return end
-		if not frame:IsShown() or not E.db.cataarmory[string.lower(which)].enable then return end
+		if not frame:IsShown() or not E.db.reforgedArmory[string.lower(which)].enable then return end
 		if GetInventoryItemLink(unit, i) ~= scan.links[i] then
 			module:QueuePageRefresh(frame, which)
 			return
@@ -453,7 +453,7 @@ end
 
 function module:UpdatePageInfo(frame, which, guid)
 	if not which or not frame or not frame.ReforgedArmory or not frame:IsShown() then return end
-	if not E.db.cataarmory[string.lower(which)].enable then return end
+	if not E.db.reforgedArmory[string.lower(which)].enable then return end
 	local unit = which == 'Character' and 'player' or frame.unit
 	if not unit then return end
 	local currentGUID = UnitGUID(unit)
@@ -490,7 +490,7 @@ local function CreateAvgItemLevel(frame, which)
 	if not frame or not which then return end
 	if frame.ReforgedArmory.AvgItemLevel then return end
 
-	local db = E.db.cataarmory[string.lower(which)]
+	local db = E.db.reforgedArmory[string.lower(which)]
 	local textOptions, frameOptions = db.avgItemLevel.text, db.avgItemLevel.frame
 	local isCharPage = which == 'Character'
 
@@ -558,7 +558,7 @@ function module:RestoreLevelText(which)
 end
 
 function module:UpdateLevelText(which)
-	local db = E.db.cataarmory[string.lower(which)]
+	local db = E.db.reforgedArmory[string.lower(which)]
 	if not db.enable or not db.levelText.enable then self:RestoreLevelText(which); return end
 	local text = _G[which..'LevelText']
 	local anchor = which == 'Character' and _G.CharacterFrameTitleText or _G.InspectNameText
@@ -582,7 +582,7 @@ end
 function module:CreateSlotStrings(frame, which)
 	if not frame or not which then return end
 
-	local db = E.db.cataarmory[string.lower(which)]
+	local db = E.db.reforgedArmory[string.lower(which)]
 	local itemLevel, enchant = db.itemLevel, db.enchant
 	frame.ReforgedArmory = frame.ReforgedArmory or {}
 	if not self:IsHooked(frame, 'OnHide') then
@@ -670,7 +670,7 @@ function module:UpdateInspectPageFonts(which, force)
 
 	local unit = (which == 'Character' and 'player') or frame.unit
 	local isCharPage = which == 'Character'
-	local db = E.db.cataarmory[string.lower(which)]
+	local db = E.db.reforgedArmory[string.lower(which)]
 	if not db.enable then self:ClearPageInfo(frame, which); return end
 	local itemLevel, enchant, durability = db.itemLevel, db.enchant, db.durability
 
@@ -859,15 +859,17 @@ function module:GetGearSlotInfo(unit, slot)
 	local enchantID = tonumber(itemLink:match('item:%d+:(%d*):')) or 0
 	slotInfo.hasEnchant = enchantID > 0 or tooltipEnchant ~= nil
 	if not slotInfo.hasEnchant then return slotInfo end
-	local strings = E.global.cataarmory.enchantStrings
+	local strings = E.global.reforgedArmory.enchantStrings
 	local userText = strings.UserReplaced[enchantID]
+	local enchantOptions = E.db.reforgedArmory.enchant
+	if enchantOptions.disabledReplacements[enchantID] then userText = nil end
 	local libText = E.Libs.GetEnchantList.GetEnchant(enchantID)
 	-- Blizzard supplies current, localized names even when the bundled enchant
 	-- database predates the item. Explicit user replacements retain priority.
 	slotInfo.enchantText = userText and userText ~= '' and userText or tooltipEnchant or libText or tostring(enchantID)
-	if E.db.cataarmory.enchant.abbreviate and (not userText or userText == '') then
+	if enchantOptions.abbreviate and (not userText or userText == '') then
 		for key, value in pairs(strings.Abbreviations) do
-			if value and value ~= '' and not strings.Abbreviations[value] then
+			if value and value ~= '' and not enchantOptions.disabledAbbreviations[key] and not strings.Abbreviations[value] then
 				local literal = key:gsub('([%(%)%.%+%-%*%?%[%]%^%$%%])', '%%%1')
 				slotInfo.enchantText = slotInfo.enchantText:gsub(literal, function() return value end)
 			end
@@ -879,7 +881,7 @@ end
 local function HandleCharacterFrameExpand()
 	local button, pane = _G.CharacterFrameExpandButton, _G.CharacterStatsPane
 	if not button or not pane then return end
-	local db = E.db.cataarmory.character.expandButton
+	local db = E.db.reforgedArmory.character.expandButton
 	if button.ReforgedArmoryShown == nil then button.ReforgedArmoryShown = button:IsShown() end
 	local doll, pet = _G.PaperDollFrame, _G.PetPaperDollFrame
 	if (doll and doll:IsVisible()) or (pet and pet:IsVisible()) then
@@ -889,12 +891,12 @@ local function HandleCharacterFrameExpand()
 end
 
 function module:UpdateModelControls()
-	if not E.db.cataarmory.character.enable then return end
+	if not E.db.reforgedArmory.character.enable then return end
 	self:SetupModelControls()
 	local scene = _G.CharacterModelScene
 	local controls = scene and scene.ControlFrame
 	if not controls then return end
-	local mode = E.db.cataarmory.character.model.controlsDisplayMode
+	local mode = E.db.reforgedArmory.character.model.controlsDisplayMode
 	local over = scene.ReforgedArmoryMouseOver or controls.ReforgedArmoryMouseOver
 	if _G.MouseIsOver then over = MouseIsOver(scene) or MouseIsOver(controls) end
 	controls:SetShown(mode == 'SHOW' or (mode == 'MOUSEOVER' and not not over))
@@ -916,10 +918,10 @@ function module:SetupModelControls()
 		end)
 	end
 	module:SecureHookScript(controls, 'OnShow', function()
-		if E.db.cataarmory.character.enable and E.db.cataarmory.character.model.controlsDisplayMode == 'HIDE' then controls:Hide() end
+		if E.db.reforgedArmory.character.enable and E.db.reforgedArmory.character.model.controlsDisplayMode == 'HIDE' then controls:Hide() end
 	end)
 	module:SecureHookScript(controls, 'OnHide', function()
-		if E.db.cataarmory.character.enable and E.db.cataarmory.character.model.controlsDisplayMode == 'SHOW' then controls:Show() end
+		if E.db.reforgedArmory.character.enable and E.db.reforgedArmory.character.model.controlsDisplayMode == 'SHOW' then controls:Show() end
 	end)
 	scene.ReforgedArmoryModelHooks = true
 end
@@ -956,7 +958,7 @@ function module:ToggleItemLevelInfo(setupCharacterPage)
 		module:CreateSlotStrings(_G.CharacterFrame, 'Character')
 	end
 
-	if E.db.cataarmory.character.enable then
+	if E.db.reforgedArmory.character.enable then
 		module:RegisterEvent('PLAYER_EQUIPMENT_CHANGED', 'UpdateCharacterInfo')
 		module:RegisterEvent('SKILL_LINES_CHANGED', 'UpdateCharacterInfo')
 		module:RegisterEvent('PLAYER_LEVEL_UP', 'UpdateCharacterInfo')
@@ -993,7 +995,7 @@ function module:ToggleItemLevelInfo(setupCharacterPage)
 		module:ClearPageInfo(_G.CharacterFrame, 'Character')
 	end
 
-	if E.db.cataarmory.inspect.enable then
+	if E.db.reforgedArmory.inspect.enable then
 		module:RegisterEvent('INSPECT_READY', 'UpdateInspectInfo')
 		if IsAddOnLoaded('Blizzard_InspectUI') and not module:IsHooked(_G.InspectFrame, 'OnShow') then
 			module:SecureHookScript(_G.InspectFrame, 'OnShow', module.InspectFrame_OnShow)
