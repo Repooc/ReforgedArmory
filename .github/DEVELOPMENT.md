@@ -40,6 +40,22 @@ Blizzard and ElvUI retain their native frame layouts.
 
 New gem hovers keep socket metadata alongside the displayed icons. Unknown or mismatched gem data must not be replaced by a guessed hyperlink. Appearance hovers adapt to table/tuple API returns and require matching INSPECT_READY data before using the inspect appearance cache. Neither feature requests extra inspections.
 
+Appearance indicators depend on the corresponding client APIs; unavailable
+appearance data must not be presented as a known cosmetic change. Inspect does not
+provide another player's durability or profession rank. Profile sharing requires
+the complete native encoding API set checked by `IsProfileSharingAvailable`.
+
+## Translations
+
+Localization lives in `ReforgedArmory/Locales`. English loads first as the fallback;
+each of the 12 files contains the same complete key set, sorted alphabetically by
+English key (case-insensitive). Translate quoted values only. Preserve keys,
+`%s`/`%d` format placeholders, `|c...|r` colors, and `\n`/`|n` line breaks.
+Untranslated values remain English strings rather than AceLocale `true` entries.
+
+Shared Help/category labels prefer ElvUI translations when available, with RA's
+locale values as fallbacks. Core RA strings do not require ElvUI locale tables.
+
 ## Local validation
 
 For PTR verification, test both with ElvUI enabled and disabled: open character and
