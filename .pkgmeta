@@ -1,10 +1,20 @@
 package-as: ReforgedArmory
 enable-nolib-creation: no
-externals:
-  ReforgedArmory/Libs/RepoocReforged-1.0:
-    url: https://github.com/Repooc/RepoocReforged-1.0
 manual-changelog:
-    filename: CHANGELOG.md
+    filename: .release/CHANGELOG.md
     markup-type: markdown
 move-folders:
     ReforgedArmory/ReforgedArmory: ReforgedArmory
+ignore:
+  - .github
+  - .gitignore
+  - .gitmodules
+  - .vscode
+  - .tmp
+  - tests
+  - README.md
+  - CHANGELOG.md
+  - .release
+  - EltreumFade.tga
+  - ReforgedArmory/Libs/RepoocReforged-1.0
+  - ReforgedArmory/Libs/LibGearScore-1.0

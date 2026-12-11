@@ -1,35 +1,69 @@
-name: Push Commits to Discord Webhook
+name: Development Builds
+
 on:
   push:
-    paths-ignore:
-      - '.github/**'
     branches:
-      - "main"
-    tags:
-      - "!**"
+      - '**'
+
+permissions:
+  contents: read
+
+concurrency:
+  group: development-${{ github.ref }}
+  cancel-in-progress: true
+
 jobs:
-  Discord_Notification:
-    runs-on: ubuntu-22.04
+  build:
+    runs-on: ubuntu-24.04
     env:
-      CF_API_KEY: ${{ secrets.CF_API_KEY }}
-      # WOWI_API_TOKEN: ${{ secrets.WOWI_API_TOKEN }}
-      # GITHUB_OAUTH: ${{ secrets.GITHUB_TOKEN }}
+      CF_API_TOKEN: ${{ secrets.CF_API_TOKEN || secrets.CF_API_KEY }}
       WAGO_API_TOKEN: ${{ secrets.WAGO_API_TOKEN }}
+      DISCORD_COMMITS_WEBHOOK: ${{ secrets.DISCORD_COMMITS_WEBHOOK }}
     steps:
-    - name: Checkout Repository
-      uses: actions/checkout@v4
-    - name: Set enviroment
-      shell: bash
-      run: |
-        echo "sha_short=$(git rev-parse --short "$GITHUB_SHA")" >> "$GITHUB_ENV"
-        echo "branch=$(echo ${GITHUB_REF#refs/heads/})" >> "$GITHUB_ENV"
-    - name: Discord Commits
-      uses: Sniddl/discord-commits@v1.6
-      with:
-        webhook: ${{ secrets.DISCORD_COMMITS_WEBHOOK }}
-        message: "\u200B"
-        embed: '{"title": "**{{ commit.title }}**","description": "{{ commit.description }}\u200B","author": {"name": "{{ commit.author.username }}","icon_url": "https://github.com/{{ commit.author.username }}.png","url": "https://github.com/{{ commit.author.username }}"},"image": {"url": "https://repository-images.githubusercontent.com/482364703/3140862c-8faf-45cd-bd5f-7f62968dbd23"},"fields": [{"name": "AddOn","value": "[{{ github.context.payload.repository.name}}]({{ github.context.payload.repository.html_url }})","inline": true},{"name": "Branch","value": "${{ env.branch }}","inline": true},{"name": "SHA","value": "[${{ env.sha_short }}]({{ commit.url }})","inline": true},{"name": "Diff","value": "[Show Diff]({{ github.context.payload.compare }})","inline": true}]}'
-    - name: Package and release
-      uses: BigWigsMods/packager@master
-      with:
-        args: -n "{package-name}-{project-version}"
+      - name: Checkout full history
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - name: Check changelog generator
+        run: python3 .github/scripts/test_changelog.py
+
+      - name: Check source version updater
+        run: python3 .github/scripts/test_update_source_version.py
+
+      - name: Generate development notes
+        run: |
+          mkdir -p .release
+          python3 .github/scripts/changelog.py --output .release/CHANGELOG.md
+
+      - name: Package development build
+        uses: BigWigsMods/packager@master
+        with:
+          args: -n "{package-name}-{project-version}:{package-name}-{project-version}"
+
+      - name: Save packages and changelog
+        uses: actions/upload-artifact@v4
+        with:
+          name: development-${{ github.sha }}
+          path: |
+            .release/*.zip
+            .release/CHANGELOG.md
+          include-hidden-files: true
+          if-no-files-found: error
+
+      - name: Notify development commits
+        if: ${{ env.DISCORD_COMMITS_WEBHOOK != '' }}
+        uses: Sniddl/discord-commits@v1.6
+        with:
+          webhook: ${{ env.DISCORD_COMMITS_WEBHOOK }}
+          message: ''
+          embed: >-
+            {"title":"{{ commit.title }}","description":"{{ commit.description }}",
+            "url":"{{ commit.url }}","color":65432,
+            "author":{"name":"{{ commit.author.name }}","icon_url":"https://github.com/{{ commit.author.username }}.png","url":"https://github.com/{{ commit.author.username }}"},
+            "image":{"url":"https://repository-images.githubusercontent.com/482364703/3140862c-8faf-45cd-bd5f-7f62968dbd23"},
+            "fields":[{"name":"AddOn","value":"[ReforgedArmory]({{ github.context.payload.repository.html_url }})","inline":true},
+            {"name":"Branch","value":"{{ github.context.payload.ref }}","inline":true},
+            {"name":"Commit","value":"[View commit]({{ commit.url }})","inline":true},
+            {"name":"Changes","value":"[Compare commits]({{ github.context.payload.compare }})","inline":true}],
+            "footer":{"text":"Repooc Reforged • Development build packaged"}}
