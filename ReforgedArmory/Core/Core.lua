@@ -10,10 +10,6 @@ local GetItemInfo = (C_Item and C_Item.GetItemInfo) or _G.GetItemInfo
 local GetDetailedItemLevelInfo = (C_Item and C_Item.GetDetailedItemLevelInfo) or _G.GetDetailedItemLevelInfo
 local IsAddOnLoaded = (C_AddOns and C_AddOns.IsAddOnLoaded) or _G.IsAddOnLoaded
 
-local whileOpenEvents = {
-	UPDATE_INVENTORY_DURABILITY = true,
-}
-
 local function SetDurabilityColor(bar)
 	if not bar then return end
 	local text = bar.Text
@@ -61,7 +57,8 @@ local function UpdateSlotDurabilityBar(bar, db, slotInfo)
 		bar:SetMinMaxValues(0, max)
 		bar:SetValue(current)
 		SetDurabilityColor(bar)
-		bar:SetAlpha(db.mouseover and 0 or 1)
+		local slot = bar:GetParent()
+		bar:SetAlpha(db.mouseover and not bar:IsMouseOver() and not slot:IsMouseOver() and 0 or 1)
 	else
 		if text then
 			text:SetText('')
@@ -89,7 +86,7 @@ function module:UpdateAvgItemLevel(which)
 		frame.ReforgedArmory.AvgItemLevel:SetPoint('TOP', (_G[frameOptions.attachTo] or frame), (frameOptions.attachTo == 'InspectLevelText') and 'BOTTOM' or 'TOP', frameOptions.xOffset, frameOptions.yOffset)
 	end
 	frame.ReforgedArmory.AvgItemLevel:SetHeight(textOptions.fontSize + 6)
-	frame.ReforgedArmory.AvgItemLevel:SetShown(db.avgItemLevel.enable)
+	frame.ReforgedArmory.AvgItemLevel:SetShown(db.enable and db.avgItemLevel.enable)
 
 	frame.ReforgedArmory.AvgItemLevel.Background:SetShown(frameOptions.showBGTexture)
 	frame.ReforgedArmory.AvgItemLevel.BottomLine:SetVertexColor(frameOptions.color.r, frameOptions.color.g, frameOptions.color.b, frameOptions.color.a)
@@ -186,31 +183,81 @@ function module:GetWarningPoints(id, db)
 	end
 end
 
-function module:UpdateInspectInfo(_, arg1)
-	if not _G.InspectFrame then return end
+function module:CancelPageWork(frame)
+	local data = frame and frame.ReforgedArmory
+	if not data then return end
+	for _, key in ipairs({ 'refreshTimer', 'inspectTimer' }) do
+		if data[key] then self:CancelTimer(data[key]); data[key] = nil end
+	end
+	if data.scan then
+		for _, timer in pairs(data.scan.timers) do self:CancelTimer(timer) end
+		data.scan = nil
+	end
+end
 
-	E:Delay(0.75, function()
-		if _G.InspectFrame and _G.InspectFrame:IsVisible() then
-			module:UpdatePageInfo(_G.InspectFrame, 'Inspect', arg1)
+function module:QueuePageRefresh(frame, which, guid)
+	if not frame or not frame:IsShown() or not frame.ReforgedArmory then return end
+	if not E.db.cataarmory[string.lower(which)].enable then return end
+	local unit = which == 'Character' and 'player' or frame.unit
+	if not unit or (guid and guid ~= UnitGUID(unit)) then return end
+	local data = frame.ReforgedArmory
+	if data.refreshTimer then data.refreshGUID = guid; return end
+	self:CancelPageWork(frame)
+	data.refreshGUID = guid
+	data.refreshTimer = E:Delay(0.05, function()
+		data.refreshTimer = nil
+		local expectedGUID = data.refreshGUID
+		data.refreshGUID = nil
+		module:UpdatePageInfo(frame, which, expectedGUID)
+		if which == 'Inspect' and data.scan then
+			local expected = data.scan.guid
+			data.inspectTimer = E:Delay(0.75, function()
+				data.inspectTimer = nil
+				module:UpdatePageInfo(frame, which, expected)
+			end)
 		end
 	end)
-	module:UpdatePageInfo(_G.InspectFrame, 'Inspect', arg1)
+end
+
+function module:UpdateInspectInfo(_, guid)
+	self:QueuePageRefresh(_G.InspectFrame, 'Inspect', guid)
+end
+
+function module:UpdateDurabilityInfo()
+	local frame = _G.CharacterFrame
+	if not frame or not frame:IsShown() or not E.db.cataarmory.character.enable then return end
+	for slotName, info in pairs(Engine.GearList) do
+		local slot = _G['Character'..slotName]
+		if slot and slot.RA_DurabilityBar then
+			local current, maximum = GetInventoryItemDurability(info.slotID)
+			local durability = { current = current or 0, max = maximum or 0, percent = 0 }
+			if current and maximum and maximum > 0 then durability.percent = current / maximum * 100 end
+			UpdateSlotDurabilityBar(slot.RA_DurabilityBar, E.db.cataarmory.character.durability, { durability = durability })
+		end
+	end
 end
 
 function module:UpdateCharacterInfo(event)
 	if not _G.CharacterFrame or (not E.db.cataarmory.character.enable)
-	or (whileOpenEvents[event] and not _G.CharacterFrame:IsShown()) then return end
-
-	module:UpdatePageInfo(_G.CharacterFrame, 'Character')
+	or not _G.CharacterFrame:IsShown() then return end
+	if event == 'UPDATE_INVENTORY_DURABILITY' then
+		self:UpdateDurabilityInfo()
+	elseif event then
+		self:QueuePageRefresh(_G.CharacterFrame, 'Character')
+	else
+		self:UpdatePageInfo(_G.CharacterFrame, 'Character')
+	end
 end
 
 function module:UpdateCharacterItemLevel()
+	if not _G.CharacterFrame or not _G.CharacterFrame:IsShown() then return end
+	if not E.db.cataarmory.character.enable then return end
 	module:UpdateAverageString(_G.CharacterFrame, 'Character')
 end
 
 function module:ClearPageInfo(frame, which)
 	if not frame or not which or not frame.ReforgedArmory then return end
-	frame.ReforgedArmory.scan = nil
+	self:CancelPageWork(frame)
 
 	if frame.ReforgedArmory.AvgItemLevel then
 		frame.ReforgedArmory.AvgItemLevel:Hide()
@@ -224,6 +271,8 @@ function module:ClearPageInfo(frame, which)
 			slot.ReforgedArmory.EnchantText:SetText('')
 			slot.ReforgedArmory.ItemLevelText:SetText('')
 			slot.ReforgedArmory.WarningIndicator:Hide()
+			slot.ReforgedArmory.WarningIndicator.showWarning = false
+			slot.ReforgedArmory.WarningIndicator.reason = nil
 			if slot.RA_DurabilityBar then slot.RA_DurabilityBar:Hide() end
 
 			for y = 1, 5 do
@@ -381,17 +430,22 @@ function module:UpdateAverageString(frame, which, iLevelDB)
 	end
 
 	frame.ReforgedArmory.AvgItemLevel:SetHeight(textOptions.fontSize + 6)
-	frame.ReforgedArmory.AvgItemLevel:SetShown(db.avgItemLevel.enable)
+	frame.ReforgedArmory.AvgItemLevel:SetShown(db.enable and db.avgItemLevel.enable)
 end
 
 -- Every refresh owns its result table. Delayed work must still match both the
 -- refresh token and inspected GUID before writing into a visible frame.
 function module:TryGearAgain(frame, which, i, attempt, scan, inspectItem)
-	E:Delay(0.15 * attempt, function()
+	scan.timers[i] = E:Delay(0.15 * attempt, function()
+		scan.timers[i] = nil
 		if not frame.ReforgedArmory or frame.ReforgedArmory.scan ~= scan then return end
 		local unit = which == 'Character' and 'player' or frame.unit
 		if not unit or UnitGUID(unit) ~= scan.guid then return end
-		if which == 'Inspect' and not frame:IsShown() then return end
+		if not frame:IsShown() or not E.db.cataarmory[string.lower(which)].enable then return end
+		if GetInventoryItemLink(unit, i) ~= scan.links[i] then
+			module:QueuePageRefresh(frame, which)
+			return
+		end
 		local slotInfo = module:GetGearSlotInfo(unit, i)
 		if slotInfo == 'tooSoon' then
 			if attempt < 5 then module:TryGearAgain(frame, which, i, attempt + 1, scan, inspectItem) end
@@ -403,21 +457,24 @@ function module:TryGearAgain(frame, which, i, attempt, scan, inspectItem)
 end
 
 function module:UpdatePageInfo(frame, which, guid)
-	if not which or not frame or not frame.ReforgedArmory then return end
+	if not which or not frame or not frame.ReforgedArmory or not frame:IsShown() then return end
 	if not E.db.cataarmory[string.lower(which)].enable then return end
 	local unit = which == 'Character' and 'player' or frame.unit
 	if not unit then return end
 	local currentGUID = UnitGUID(unit)
 	if which == 'Inspect' and guid and guid ~= 'target' and guid ~= currentGUID then return end
-	local scan = { levels = {}, guid = currentGUID }
+	self:CancelPageWork(frame)
+	local scan = { levels = {}, links = {}, timers = {}, guid = currentGUID }
 	frame.ReforgedArmory.scan = scan
 	for slotName, info in pairs(Engine.GearList) do
 		local slot = _G[which..slotName]
 		if slot and slot.ReforgedArmory and not info.ignored then
+			scan.links[info.slotID] = GetInventoryItemLink(unit, info.slotID)
 			slot.ReforgedArmory.EnchantText:SetText('')
 			slot.ReforgedArmory.ItemLevelText:SetText('')
 			slot.ReforgedArmory.WarningIndicator.showWarning = false
 			slot.ReforgedArmory.WarningIndicator:Hide()
+			module:UpdateSlotBackground(which, slot)
 			for index = 1, 5 do
 				slot['RA_GemSlot'..index]:SetTexture(nil)
 				slot['RA_GemSlot'..index..'Backdrop']:Hide()
@@ -518,6 +575,10 @@ function module:CreateSlotStrings(frame, which)
 	local db = E.db.cataarmory[string.lower(which)]
 	local itemLevel, enchant = db.itemLevel, db.enchant
 	frame.ReforgedArmory = frame.ReforgedArmory or {}
+	if not self:IsHooked(frame, 'OnHide') then
+		self:SecureHookScript(frame, 'OnHide', function() module:ClearPageInfo(frame, which) end)
+	end
+	if frame.ReforgedArmory.created then return end
 
 	CreateAvgItemLevel(frame, which)
 
@@ -572,6 +633,7 @@ function module:CreateSlotStrings(frame, which)
 	end
 end
 
+frame.ReforgedArmory.created = true
 end
 
 function module:InspectFrame_OnShow()
@@ -580,8 +642,7 @@ function module:InspectFrame_OnShow()
 	-- Classic and retail use different model controls and slot arrangements.
 	-- Layout ownership stays with Blizzard or the active ElvUI skin.
 	module:SetupInspectPageInfo()
-	module:UpdateInspectPageFonts('Inspect', false)
-	module:UpdatePageInfo(frame, 'Inspect')
+	module:UpdateInspectPageFonts('Inspect', true)
 end
 
 function module:SetupInspectPageInfo()
@@ -600,6 +661,7 @@ function module:UpdateInspectPageFonts(which, force)
 	local unit = (which == 'Character' and 'player') or frame.unit
 	local isCharPage = which == 'Character'
 	local db = E.db.cataarmory[string.lower(which)]
+	if not db.enable then self:ClearPageInfo(frame, which); return end
 	local itemLevel, enchant, durability = db.itemLevel, db.enchant, db.durability
 
 	module:UpdateAvgItemLevel(which)
@@ -831,8 +893,7 @@ local function HookModelControls()
 end
 
 local function CharacterFrame_OnShow()
-	module:UpdateInspectPageFonts('Character', false)
-	module:UpdateCharacterInfo()
+	module:UpdateInspectPageFonts('Character', true)
 	HookModelControls()
 	module:UpdateModelControls()
 	HandleCharacterFrameExpand()
