@@ -31,9 +31,29 @@ local function enchantID(key)
     return type(key) == 'number' and key > 0 and key <= 10000000 and key == math.floor(key)
 end
 
+local alignments = { LEFT = true, CENTER = true, RIGHT = true, LASTTAB = true }
+
+local function renderingValue(key, value, parent, section)
+	local allowed
+	if key == 'anchorPoint' then
+		if section == 'durability' then
+			allowed = Engine.Durability.Bar.SideSlotsValidAnchorPoints.SLOT
+		elseif parent == 'enchant' then
+			allowed = Engine.Values.SIDE_SLOTS_ANCHORPOINTS
+		else
+			allowed = Engine.Values.MIRROR_ANCHORPOINT
+		end
+	elseif key == 'growthDirection' then
+		allowed = parent == 'enchant' and Engine.Values.SIDE_SLOTS_DIRECTION_TO_POINT.LEFT or Engine.Values.DIRECTION_TO_POINT
+	elseif key == 'alignment' then
+		allowed = alignments
+	end
+	if allowed and not allowed[value] then fail() end
+end
+
 -- Copy only known settings. Defaults supply omitted fields without retaining
 -- deserialized references, cycles, metatables, or unknown executable data.
-local function settings(source, defaults, options, exporting)
+local function settings(source, defaults, exporting, parent, section)
     if type(source) ~= 'table' then fail() end
     local result = {}
     for key in pairs(source) do
@@ -42,7 +62,6 @@ local function settings(source, defaults, options, exporting)
     for key, default in pairs(defaults) do
         local value = source[key]
         if value == nil then value = default end
-        local field = options and options.args and options.args[key]
         if key == 'excludedSlots' or key == 'disabledReplacements' or key == 'disabledAbbreviations' then
             if type(value) ~= 'table' then fail() end
             local map, count = {}, 0
@@ -58,25 +77,22 @@ local function settings(source, defaults, options, exporting)
             end
             result[key] = map
         elseif type(default) == 'table' then
-            result[key] = settings(value, default, field, exporting)
+            local childSection = (key == 'enchant' or key == 'durability' or key == 'summary') and key or section
+            result[key] = settings(value, default, exporting, key, childSection)
         else
             if type(value) ~= type(default) then fail() end
             if type(value) == 'number' then
                 if value ~= value or math.abs(value) > 10000 then fail() end
                 if key == 'r' or key == 'g' or key == 'b' or key == 'a' then
                     if value < 0 or value > 1 then fail() end
-                elseif field and field.type == 'range' then
-                    if value < field.min or value > field.max then fail() end
+                elseif key == 'fontSize' or key == 'size' then
+                    if value <= 0 then fail() end
+                elseif key == 'thickness' then
+                    if value < 0 then fail() end
                 end
             elseif type(value) == 'string' then
                 if not text(value, 256, true) then fail() end
-                -- Fonts can come from an optional SharedMedia provider.
-                if field and field.type == 'select' and key ~= 'font' then
-                    local values = type(field.values) == 'function' and field.values() or field.values
-                    if not values[value] then fail() end
-                elseif not field and value ~= default then
-                    fail()
-                end
+                renderingValue(key, value, parent, section)
             end
             result[key] = value
         end
@@ -85,11 +101,7 @@ local function settings(source, defaults, options, exporting)
 end
 
 local function profileSettings(source, exporting)
-    local options = Engine.BuildOptions()
-    return settings(source, Engine.ProfileDefaults.reforgedArmory, { args = {
-        character = options.args.character, inspect = options.args.inspect,
-        datatext = options.args.datatext, enchant = options.args.stringReplacement,
-    } }, exporting)
+    return settings(source, Engine.ProfileDefaults.reforgedArmory, exporting)
 end
 
 local function replacementSettings(source)

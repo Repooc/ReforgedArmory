@@ -435,10 +435,9 @@ local function GetEquipmentSummaryOptions(which)
 		PANEL = L["Panel"], TOOLTIP = L["Item Level Mouseover"],
 	})
 	config.args.position = ACH:Select(L["Position"], nil, 1.6, { TOP = L["Top"], BOTTOM = L["Bottom"] })
-	config.args.alignment = ACH:Select(L["Alignment"], L["After Last Tab places the panel beside the last visible bottom tab, or at bottom right when no bottom tabs are shown."], 1.7, function(info)
+	config.args.alignment = ACH:Select(L["Alignment"], L["After Last Tab places the panel beside the last visible bottom tab, or at bottom right when no bottom tabs are shown."], 1.7, function()
 		local values = { LEFT = L["Left"], CENTER = L["Center"], RIGHT = L["Right"] }
-		-- Profile validation has no UI path and must accept all stored alignments.
-		if not info or E.db.reforgedArmory[which].summary.position == 'BOTTOM' then values.LASTTAB = L["After Last Tab"] end
+		if E.db.reforgedArmory[which].summary.position == 'BOTTOM' then values.LASTTAB = L["After Last Tab"] end
 		return values
 	end)
 	config.args.font = ACH:SharedMediaFont(L["Font"], nil, 2)

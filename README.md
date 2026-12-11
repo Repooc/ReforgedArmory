@@ -14,6 +14,10 @@ belong to ReforgedArmory and can be managed through its Profiles tab.
 
 The **Sharing** tab exports the current profile and previews imports before
 creating and activating a new named profile. Existing profiles are preserved.
+Exports currently include all recognized settings, including effective defaults;
+default-valued settings are not stripped before compression. Import validation
+uses the defaults for structure/types, plus fixed checks for rendering-sensitive
+values, and does not depend on the current profile's options or slider ranges.
 Exports include Character, Inspect, warnings, datatext settings, and enchant
 replacement usage. Global replacement definitions are optional; imports keep
 existing conflicting text unless you explicitly enable overwriting. Changes to
