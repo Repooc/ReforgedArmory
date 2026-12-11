@@ -37,8 +37,12 @@ Character and Inspect layouts can be configured separately. **Copy Character
 Settings** copies shared appearance and warning settings to Inspect.
 
 Under **Enchants**, hide quality icons, use **Short Enchant Names**, or set a
-**Maximum Text Width** to keep labels compact. Hover shortened or clipped labels
-for the full name. A width of `0` leaves labels unrestricted.
+**Maximum Text Width** to keep labels compact. Hover expands shortened or clipped
+labels to their full name; **Full Name on Hover** can use a tooltip instead.
+A width of `0` leaves labels unrestricted.
+
+Under **Warning Indicator**, choose an **Edge Bar** or **Corner Icon**. Corner
+icons support corner selection, size, and X/Y offsets.
 
 **Reset Section** restores only the current window's Enchants, Gems, or Equipment
 Summary settings. Other sections and profiles are kept.
@@ -50,6 +54,7 @@ and X/Y offsets. Mouseover mode requires RA's **Average Item Level** display.
 Use **Layout Preview (Start/Stop)** with Character or Inspect open to try sample
 gear details while adjusting the layout. Preview follows your display settings,
 including durability mouseover, and ends when the window closes or the UI reloads.
+Sample transmog markers also appear on clients that support transmog.
 
 For an ElvUI datatext panel, select **LDB: ReforgedArmory**. Content settings appear
 under both RA's **Datatext** options and **ElvUI → DataTexts → Customization →

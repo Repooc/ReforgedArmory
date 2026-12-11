@@ -59,6 +59,9 @@ function module:UpdateTransmogIndicator(which, slot, id, unit, preview)
 	local options = E.db.reforgedArmory[string.lower(which)].transmog
 	local link = not preview and GetInventoryItemLink(unit, id)
 	local detail = options.enable and not preview and self:GetTransmogDetail(which, unit, id, link)
+	if options.enable and preview and self:HasTransmogSupport(which) and (id == 1 or id == 5 or id == 16) then
+		detail = { label = L["Sample appearance"], title = L["Layout Preview - Sample Data"], preview = true }
+	end
 	if not detail then
 		if marker then marker:Hide() end
 		return

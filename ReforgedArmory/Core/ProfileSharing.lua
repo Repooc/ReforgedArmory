@@ -32,11 +32,14 @@ local function enchantID(key)
 end
 
 local alignments = { LEFT = true, CENTER = true, RIGHT = true, LASTTAB = true }
+local corners = { TOPLEFT = true, TOPRIGHT = true, BOTTOMLEFT = true, BOTTOMRIGHT = true }
 
 local function renderingValue(key, value, parent, section)
 	local allowed
 	if key == 'anchorPoint' then
-		if section == 'durability' then
+		if parent == 'warningIndicator' then
+			allowed = corners
+		elseif section == 'durability' then
 			allowed = Engine.Durability.Bar.SideSlotsValidAnchorPoints.SLOT
 		elseif parent == 'enchant' then
 			allowed = Engine.Values.SIDE_SLOTS_ANCHORPOINTS
@@ -47,6 +50,10 @@ local function renderingValue(key, value, parent, section)
 		allowed = parent == 'enchant' and Engine.Values.SIDE_SLOTS_DIRECTION_TO_POINT.LEFT or Engine.Values.DIRECTION_TO_POINT
 	elseif key == 'alignment' then
 		allowed = alignments
+	elseif key == 'hoverMode' and parent == 'enchant' then
+		allowed = { EXPAND = true, TOOLTIP = true }
+	elseif key == 'style' and parent == 'warningIndicator' then
+		allowed = { BAR = true, ICON = true }
 	end
 	if allowed and not allowed[value] then fail() end
 end

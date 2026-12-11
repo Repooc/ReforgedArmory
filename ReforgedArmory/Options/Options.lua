@@ -281,6 +281,9 @@ local function GetOptionsTable_EnchantGroup(which, groupName)
 	config.args.spacer3 = ACH:Spacer(13, 'full')
 	config.args.shortNames = ACH:Toggle(L["Short Enchant Names"], L["Remove recognized slot prefixes from enchant names. Custom replacements are kept. Hover shortened text for the full name."], 14)
 	config.args.maxWidth = ACH:Range(L["Maximum Text Width"], L["Limit enchant text to one line at this width. Hover clipped text for the full name. Set to 0 for unrestricted width."], 15, { min = 0, max = 600, step = 1 })
+	config.args.hoverMode = ACH:Select(L["Full Name on Hover"], L["Choose whether hovering expands the enchant label or shows its full name in a tooltip."], 16, {
+		EXPAND = L["Expand Text"], TOOLTIP = L["Tooltip"],
+	})
 
 	local EnchantID = ACH:Group(L["Enchant ID Tooltip Info"], nil, 20, nil, function(info) return actionPath(info, which, groupName, 'enchantID') end, function(info, ...) actionPath(info, which, groupName, 'enchantID', ...) end)
 	config.args.enchantID = EnchantID
@@ -413,6 +416,15 @@ local function GetOptionsTable_WarningIndicator(which, groupName)
 			module:UpdateOptions(which == 'character' and 'Character' or 'Inspect', true)
 		end,
 	}
+	config.args.styleSpacer = ACH:Spacer(9, 'full')
+	config.args.style = ACH:Select(L["Style"], nil, 10, { BAR = L["Edge Bar"], ICON = L["Corner Icon"] })
+	local function iconDisabled() return E.db.reforgedArmory[which].warningIndicator.style ~= 'ICON' end
+	config.args.anchorPoint = ACH:Select(L["Corner"], nil, 11, {
+		TOPLEFT = L["Top Left"], TOPRIGHT = L["Top Right"], BOTTOMLEFT = L["Bottom Left"], BOTTOMRIGHT = L["Bottom Right"],
+	}, nil, nil, nil, nil, iconDisabled)
+	config.args.size = ACH:Range(L["Size"], nil, 12, { min = 8, max = 32, step = 1 }, nil, nil, nil, iconDisabled)
+	config.args.xOffset = ACH:Range(L["X-Offset"], nil, 13, { min = -50, max = 50, step = 1 }, nil, nil, nil, iconDisabled)
+	config.args.yOffset = ACH:Range(L["Y-Offset"], nil, 14, { min = -50, max = 50, step = 1 }, nil, nil, nil, iconDisabled)
 
 	return config
 end

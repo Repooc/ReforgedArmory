@@ -279,8 +279,8 @@ function module:ClearPageInfo(frame, which)
 		local slot = _G[which..slotName]
 
 		if slot and slot.ReforgedArmory and not info.ignored then
-			slot.ReforgedArmory.EnchantText:SetText('')
 			if slot.ReforgedArmory.EnchantHover then slot.ReforgedArmory.EnchantHover:Hide() end
+			slot.ReforgedArmory.EnchantText:SetText('')
 			slot.ReforgedArmory.ItemLevelText:SetText('')
 			slot.ReforgedArmory.WarningIndicator:Hide()
 			slot.ReforgedArmory.WarningIndicator.showWarning = false
@@ -338,6 +338,7 @@ function module:UpdatePageStrings(i, iLevelDB, inspectItem, slotInfo, which)
 			--* Slot Background Warning Color
 			module:UpdateSlotBackground(which, inspectItem)
 
+			module:ConfigureWarningIndicator(which, inspectItem, i)
 			inspectItem.ReforgedArmory.WarningIndicator:SetShown(showWarning)
 
 			--* Enchant Text
@@ -494,8 +495,8 @@ function module:UpdatePageInfo(frame, which, guid)
 			if scan.links[info.slotID] or GetInventoryItemTexture(unit, info.slotID) then
 				scan.entries[info.slotID] = { pending = true }
 			end
-			slot.ReforgedArmory.EnchantText:SetText('')
 			if slot.ReforgedArmory.EnchantHover then slot.ReforgedArmory.EnchantHover:Hide() end
+			slot.ReforgedArmory.EnchantText:SetText('')
 			slot.ReforgedArmory.ItemLevelText:SetText('')
 			slot.ReforgedArmory.WarningIndicator.showWarning = false
 			slot.ReforgedArmory.WarningIndicator:Hide()
