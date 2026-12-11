@@ -422,17 +422,33 @@ local function GetEquipmentSummaryOptions(which)
 		function(info) return E.db.reforgedArmory[which].summary[info[#info]] end,
 		function(info, value)
 			E.db.reforgedArmory[which].summary[info[#info]] = value
+			if info[#info] == 'position' and value == 'TOP' and E.db.reforgedArmory[which].summary.alignment == 'LASTTAB' then
+				E.db.reforgedArmory[which].summary.alignment = 'RIGHT'
+			end
 			local page = which == 'character' and 'Character' or 'Inspect'
 			module:UpdateEquipmentSummary(_G[page..'Frame'], page)
 		end,
 		function() return not E.db.reforgedArmory[which].enable end)
 	config.args.description = ACH:Description(L["Show equipment issue counts. Hover for details. Uses this window's warning settings."], 0)
 	config.args.enable = ACH:Toggle(L["Enable"], nil, 1)
+	config.args.display = ACH:Select(L["Display"], L["Mouseover mode requires RA's Average Item Level display to be enabled."], 1.5, {
+		PANEL = L["Panel"], TOOLTIP = L["Item Level Mouseover"],
+	})
+	config.args.position = ACH:Select(L["Position"], nil, 1.6, { TOP = L["Top"], BOTTOM = L["Bottom"] })
+	config.args.alignment = ACH:Select(L["Alignment"], L["After Last Tab places the panel beside the last visible bottom tab, or at bottom right when no bottom tabs are shown."], 1.7, function(info)
+		local values = { LEFT = L["Left"], CENTER = L["Center"], RIGHT = L["Right"] }
+		-- Profile validation has no UI path and must accept all stored alignments.
+		if not info or E.db.reforgedArmory[which].summary.position == 'BOTTOM' then values.LASTTAB = L["After Last Tab"] end
+		return values
+	end)
 	config.args.font = ACH:SharedMediaFont(L["Font"], nil, 2)
 	config.args.fontOutline = ACH:FontFlags(L["Font Outline"], nil, 3)
 	config.args.fontSize = ACH:Range(L["Font Size"], nil, 4, C.Values.FontSize)
 	config.args.xOffset = ACH:Range(L["X-Offset"], nil, 5, { min = -300, max = 300, step = 1 })
 	config.args.yOffset = ACH:Range(L["Y-Offset"], nil, 6, { min = -300, max = 300, step = 1 })
+	for _, key in ipairs({ 'position', 'alignment', 'font', 'fontOutline', 'fontSize', 'xOffset', 'yOffset' }) do
+		config.args[key].hidden = function() return E.db.reforgedArmory[which].summary.display ~= 'PANEL' end
+	end
 	if which == 'character' then
 		config.args.lowDurability = ACH:Range(L["Low Durability Threshold"], L["Equipment at or below this percentage counts as a durability issue."], 7, { min = 0, max = 100, step = 1 })
 	end

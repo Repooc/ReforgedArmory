@@ -68,6 +68,14 @@ items remain separate from confirmed issues. Summaries reuse each window's
 current scan and clear when that window closes or its overlay is disabled.
 Warning-indicator tooltips identify the slot and include empty-socket counts.
 
+**Display** selects **Panel** or **Item Level Mouseover**. Mouseover attaches the
+summary tooltip to RA's average item level and requires that display to be enabled.
+Panel placement supports Top/Bottom, Left/Center/Right alignment, and X/Y offsets.
+Bottom also offers **After Last Tab**, following the rightmost visible bottom tab
+and falling back to bottom right when none are visible. Zero offsets add no gap.
+Panel borders follow the active Character/Inspect skin, including ElvUI's Thin
+Borders setting; unskinned windows use Blizzard tooltip styling.
+
 **Layout Preview (Start/Stop)** displays labeled sample item levels, long enchant
 text, gems, sockets, and warnings in an open Character/Inspect window. Display
 settings and slot exclusions still apply. Preview is session-only and ends when

@@ -4,11 +4,14 @@ Engine.ProfileDefaults = P
 
 local EquipmentSummary = {
 	enable = false,
+	display = 'PANEL',
+	position = 'BOTTOM',
+	alignment = 'RIGHT',
 	font = 'PT Sans Narrow',
 	fontSize = 11,
 	fontOutline = 'OUTLINE',
 	xOffset = 0,
-	yOffset = 4,
+	yOffset = 0,
 	lowDurability = 20,
 }
 

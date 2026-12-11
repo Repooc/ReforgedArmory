@@ -167,7 +167,11 @@ function Engine.CreateFrame(kind, name, parent, template, ...)
     if BackdropTemplateMixin and not (template and template:find('BackdropTemplate', 1, true)) then
         template = template and (template .. ',BackdropTemplate') or 'BackdropTemplate'
     end
-    return Decorate(CreateFrame(kind, name, parent, template, ...))
+    local frame = CreateFrame(kind, name, parent, template, ...)
+    if Engine.ElvUI and type(frame.SetTemplate) == 'function' then
+        frame.ElvUISetTemplate = frame.SetTemplate
+    end
+    return Decorate(frame)
 end
 
 function Engine.CreateTexture(parent, ...) return Decorate(parent:CreateTexture(...)) end

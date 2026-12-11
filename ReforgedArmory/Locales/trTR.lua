@@ -190,9 +190,26 @@ L["Show equipment issue counts. Hover for details. Uses this window's warning se
 
 L["Sample enchant with a long name"] = "Sample enchant with a long name"
 L["Layout Preview - Sample Data"] = "Layout Preview - Sample Data"
+
+L["Open the %s window before starting layout preview."] = "Open the %s window before starting layout preview."
+L["Enable the %s overlay before starting layout preview."] = "Enable the %s overlay before starting layout preview."
+L["Position"] = "Position"
+L["Open the Character or Inspect window, then start preview. Display settings still apply. Close the window or reload to stop. Preview state is not saved."] = "Open the Character or Inspect window, then start preview. Display settings still apply. Close the window or reload to stop. Preview state is not saved."
+
 L["Layout Preview (%s)"] = "Layout Preview (%s)"
 L["Start"] = "Start"
 L["Stop"] = "Stop"
-L["Open the %s window before starting layout preview."] = "Open the %s window before starting layout preview."
-L["Enable the %s overlay before starting layout preview."] = "Enable the %s overlay before starting layout preview."
-L["Open the Character or Inspect window, then start preview. Display settings still apply. Close the window or reload to stop. Preview state is not saved."] = "Open the Character or Inspect window, then start preview. Display settings still apply. Close the window or reload to stop. Preview state is not saved."
+
+
+L["Display"] = "Display"
+L["Panel"] = "Panel"
+L["Item Level Mouseover"] = "Item Level Mouseover"
+L["Top"] = "Top"
+L["Bottom"] = "Bottom"
+L["Alignment"] = "Alignment"
+L["Left"] = "Left"
+L["Center"] = "Center"
+L["Right"] = "Right"
+L["Mouseover mode requires RA's Average Item Level display to be enabled."] = "Mouseover mode requires RA's Average Item Level display to be enabled."
+L["After Last Tab"] = "After Last Tab"
+L["After Last Tab places the panel beside the last visible bottom tab, or at bottom right when no bottom tabs are shown."] = "After Last Tab places the panel beside the last visible bottom tab, or at bottom right when no bottom tabs are shown."

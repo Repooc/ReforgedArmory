@@ -26,6 +26,9 @@ end
 function module:BindDatabase()
     E.db.reforgedArmory = self.Database.profile
     E.global.reforgedArmory = self.Database.global
+	for _, which in ipairs({ 'character', 'inspect' }) do
+		self:NormalizeEquipmentSummaryOptions(E.db.reforgedArmory[which].summary)
+	end
 end
 
 function module:OnProfileChanged()

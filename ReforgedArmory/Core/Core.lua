@@ -187,7 +187,7 @@ end
 function module:CancelPageWork(frame)
 	local data = frame and frame.ReforgedArmory
 	if not data then return end
-	for _, key in ipairs({ 'refreshTimer', 'inspectTimer' }) do
+	for _, key in ipairs({ 'refreshTimer', 'inspectTimer', 'summaryAnchorTimer' }) do
 		if data[key] then self:CancelTimer(data[key]); data[key] = nil end
 	end
 	if data.scan then
@@ -649,7 +649,6 @@ function module:CreateSlotStrings(frame, which)
 
 		--* Slot Background
 		if info.direction then
-			-- print('CreateSlotBackground', which, slotName)
 			module:CreateSlotBackground(which, slot)
 			module:ConfigureSlotBackground(which, slot)
 		end
