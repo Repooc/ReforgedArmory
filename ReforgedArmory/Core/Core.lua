@@ -553,20 +553,35 @@ local function CreateAvgItemLevel(frame, which)
 	textFrame:Hide()
 end
 
-function module:PaperDollFrame_SetLevel()
-	local db = E.db.cataarmory.character.levelText
-	if not db.enable or not _G.CharacterLevelText or not _G.CharacterFrameTitleText then return end
-
-	_G.CharacterLevelText:ClearAllPoints()
-	_G.CharacterLevelText:SetPoint('TOP', _G.CharacterFrameTitleText, 'BOTTOM', db.xOffset, db.yOffset)
+function module:RestoreLevelText(which)
+	local text = _G[which..'LevelText']
+	local points = text and text.ReforgedArmoryPoints
+	if not points then return end
+	text:ClearAllPoints()
+	for _, point in ipairs(points) do text:SetPoint(unpack(point)) end
+	text.ReforgedArmoryPoints = nil
 end
 
-function module:InspectPaperDollFrame_SetLevel()
-	local db = E.db.cataarmory.inspect.levelText
-	if not db.enable or not InspectLevelText or not InspectNameText then return end
+function module:UpdateLevelText(which)
+	local db = E.db.cataarmory[string.lower(which)]
+	if not db.enable or not db.levelText.enable then self:RestoreLevelText(which); return end
+	local text = _G[which..'LevelText']
+	local anchor = which == 'Character' and _G.CharacterFrameTitleText or _G.InspectNameText
+	if not text or not anchor then return end
+	if not text.ReforgedArmoryPoints then
+		text.ReforgedArmoryPoints = {}
+		for index=1,text:GetNumPoints() do text.ReforgedArmoryPoints[index] = { text:GetPoint(index) } end
+	end
+	text:ClearAllPoints()
+	text:SetPoint('TOP', anchor, 'BOTTOM', db.levelText.xOffset, db.levelText.yOffset)
+end
 
-	_G.InspectLevelText:ClearAllPoints()
-	_G.InspectLevelText:SetPoint('TOP', _G.InspectNameText, 'BOTTOM', db.xOffset, db.yOffset)
+function module.PaperDollFrame_SetLevel()
+	module:UpdateLevelText('Character')
+end
+
+function module.InspectPaperDollFrame_SetLevel()
+	module:UpdateLevelText('Inspect')
 end
 
 function module:CreateSlotStrings(frame, which)
@@ -870,6 +885,7 @@ local function HandleCharacterFrameExpand()
 	local button, pane = _G.CharacterFrameExpandButton, _G.CharacterStatsPane
 	if not button or not pane then return end
 	local db = E.db.cataarmory.character.expandButton
+	if button.ReforgedArmoryShown == nil then button.ReforgedArmoryShown = button:IsShown() end
 	local doll, pet = _G.PaperDollFrame, _G.PetPaperDollFrame
 	if (doll and doll:IsVisible()) or (pet and pet:IsVisible()) then
 		if pane:IsShown() ~= db.autoExpand then button:Click() end
@@ -878,6 +894,8 @@ local function HandleCharacterFrameExpand()
 end
 
 function module:UpdateModelControls()
+	if not E.db.cataarmory.character.enable then return end
+	self:SetupModelControls()
 	local scene = _G.CharacterModelScene
 	local controls = scene and scene.ControlFrame
 	if not controls then return end
@@ -887,10 +905,11 @@ function module:UpdateModelControls()
 	controls:SetShown(mode == 'SHOW' or (mode == 'MOUSEOVER' and not not over))
 end
 
-local function HookModelControls()
+function module:SetupModelControls()
 	local scene = _G.CharacterModelScene
 	local controls = scene and scene.ControlFrame
 	if not controls or scene.ReforgedArmoryModelHooks then return end
+	scene.ReforgedArmoryModelControlsShown = controls:IsShown()
 	for _, region in ipairs({ scene, controls }) do
 		module:SecureHookScript(region, 'OnEnter', function(self)
 			self.ReforgedArmoryMouseOver = true
@@ -902,7 +921,7 @@ local function HookModelControls()
 		end)
 	end
 	module:SecureHookScript(controls, 'OnShow', function()
-		if E.db.cataarmory.character.model.controlsDisplayMode == 'HIDE' then controls:Hide() end
+		if E.db.cataarmory.character.enable and E.db.cataarmory.character.model.controlsDisplayMode == 'HIDE' then controls:Hide() end
 	end)
 	module:SecureHookScript(controls, 'OnHide', function()
 		if E.db.cataarmory.character.enable and E.db.cataarmory.character.model.controlsDisplayMode == 'SHOW' then controls:Show() end
@@ -910,9 +929,29 @@ local function HookModelControls()
 	scene.ReforgedArmoryModelHooks = true
 end
 
+function module:RestoreCharacterLayout()
+	local scene = _G.CharacterModelScene
+	local controls = scene and scene.ControlFrame
+	if scene and scene.ReforgedArmoryModelHooks then
+		for _, region in ipairs({ scene, controls }) do
+			for _, script in ipairs({ 'OnEnter', 'OnLeave', 'OnShow', 'OnHide' }) do
+				if self:IsHooked(region, script) then self:Unhook(region, script) end
+			end
+			region.ReforgedArmoryMouseOver = nil
+		end
+		scene.ReforgedArmoryModelHooks = nil
+		if controls then controls:SetShown(scene.ReforgedArmoryModelControlsShown) end
+		scene.ReforgedArmoryModelControlsShown = nil
+	end
+	local button = _G.CharacterFrameExpandButton
+	if button and button.ReforgedArmoryShown ~= nil then
+		button:SetShown(button.ReforgedArmoryShown)
+		button.ReforgedArmoryShown = nil
+	end
+end
+
 local function CharacterFrame_OnShow()
 	module:UpdateInspectPageFonts('Character', true)
-	HookModelControls()
 	module:UpdateModelControls()
 	HandleCharacterFrameExpand()
 end
@@ -940,6 +979,8 @@ function module:ToggleItemLevelInfo(setupCharacterPage)
 			module:UpdateCharacterInfo()
 		end
 	else
+		self:RestoreCharacterLayout()
+		self:RestoreLevelText('Character')
 		module:UnregisterEvent('PLAYER_EQUIPMENT_CHANGED')
 		module:UnregisterEvent('SKILL_LINES_CHANGED')
 		module:UnregisterEvent('UPDATE_INVENTORY_DURABILITY')
@@ -962,6 +1003,7 @@ function module:ToggleItemLevelInfo(setupCharacterPage)
 		end
 		module:UpdateInspectInfo()
 	else
+		self:RestoreLevelText('Inspect')
 		module:UnregisterEvent('INSPECT_READY')
 		if IsAddOnLoaded('Blizzard_InspectUI') and module:IsHooked(_G.InspectFrame, 'OnShow') then
 			module:Unhook(_G.InspectFrame, 'OnShow')

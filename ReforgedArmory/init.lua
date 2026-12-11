@@ -85,15 +85,22 @@ end
 function module:UpdateElvUIConflict()
     local actual = Engine.ElvUI
     local info = actual and actual.db and actual.db.general and actual.db.general.itemLevel
-    if not info then return end
+    self.ElvUIConflicts = self.ElvUIConflicts or {}
     local changed
     for which, key in pairs({ character = 'displayCharacterInfo', inspect = 'displayInspectInfo' }) do
-        if E.db.cataarmory[which].enable and info[key] then
+        local previous = self.ElvUIConflicts[which]
+        local enabled = self.Initialized and E.db.cataarmory[which].enable
+        if previous and (not enabled or previous.options ~= info) then
+            if previous.options[key] == false then previous.options[key] = previous.value; changed = true end
+            self.ElvUIConflicts[which] = nil
+        end
+        if info and enabled and info[key] then
+            self.ElvUIConflicts[which] = { options = info, value = info[key] }
             info[key], changed = false, true
             self:Print(Engine.L['ElvUI item information disabled to prevent overlapping displays.'])
         end
     end
-    local misc = actual.Misc or actual.GetModule and actual:GetModule('Misc', true)
+    local misc = actual and (actual.Misc or actual.GetModule and actual:GetModule('Misc', true))
     if changed and misc and misc.ToggleItemLevelInfo then misc:ToggleItemLevelInfo() end
 end
 
@@ -104,14 +111,38 @@ function module:Initialize()
     self:RegisterEvent('ADDON_LOADED')
     self:UpdateElvUIConflict()
     self:SecureHook(self, 'ToggleItemLevelInfo', function() module:UpdateElvUIConflict() end)
+    local actual = Engine.ElvUI
+    if actual and type(actual.UpdateDB) == 'function' then
+        self:SecureHook(actual, 'UpdateDB', function()
+            Engine.RefreshElvUI()
+            module:UpdateElvUIConflict()
+        end)
+    end
     self:ToggleItemLevelInfo(true)
     if _G.InspectFrame or IsLoaded('Blizzard_InspectUI') then self:SetupInspectHooks() end
+    self:UpdateOptions(nil, true)
     HookIfPresent('PaperDollFrame_SetLevel', self.PaperDollFrame_SetLevel)
     if TooltipDataProcessor and TooltipDataProcessor.AddTooltipPostCall and Enum and Enum.TooltipDataType then
-        TooltipDataProcessor.AddTooltipPostCall(Enum.TooltipDataType.Item, self.GameTooltip_OnTooltipSetItem)
+        if not self.TooltipPostCallRegistered then
+            TooltipDataProcessor.AddTooltipPostCall(Enum.TooltipDataType.Item, self.GameTooltip_OnTooltipSetItem)
+            self.TooltipPostCallRegistered = true
+        end
     elseif _G.GameTooltip and _G.GameTooltip:HasScript('OnTooltipSetItem') then
         self:SecureHookScript(_G.GameTooltip, 'OnTooltipSetItem', self.GameTooltip_OnTooltipSetItem)
     end
+end
+
+function module:OnDisable()
+    self.Initialized = false
+    self:UnregisterAllEvents()
+    self:UnhookAll()
+    self:CancelAllTimers()
+    self:ClearPageInfo(_G.CharacterFrame, 'Character')
+    self:ClearPageInfo(_G.InspectFrame, 'Inspect')
+    self:RestoreCharacterLayout()
+    self:RestoreLevelText('Character')
+    self:RestoreLevelText('Inspect')
+    self:UpdateElvUIConflict()
 end
 
 function module:OnEnable()

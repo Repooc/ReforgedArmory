@@ -8,11 +8,13 @@ local function OnEnter(frame)
 	if not frame or not frame.reason then return end
 
 	_G.GameTooltip:SetOwner(frame, 'ANCHOR_RIGHT')
+	_G.GameTooltip:ClearLines()
 	_G.GameTooltip:AddLine(frame.reason, 1, 1, 1)
 	_G.GameTooltip:Show()
 end
 
-local function OnLeave()
+local function OnLeave(frame)
+	if _G.GameTooltip:GetOwner() ~= frame then return end
 	_G.GameTooltip:ClearLines()
 	_G.GameTooltip:Hide()
 end
@@ -33,7 +35,9 @@ function module:CreateWarningIndicator(which, slot, info)
 	slot.ReforgedArmory.WarningIndicator.texture:SetInside()
 	slot.ReforgedArmory.WarningIndicator.texture:SetTexture(WarningTexture)
 	slot.ReforgedArmory.WarningIndicator.texture:SetVertexColor(1, 0, 0, 1)
-	slot.ReforgedArmory.WarningIndicator:SetFrameLevel(3)
+	slot.ReforgedArmory.WarningIndicator:SetFrameLevel(slot:GetFrameLevel() + 3)
+	slot.ReforgedArmory.WarningIndicator:EnableMouse(true)
 	slot.ReforgedArmory.WarningIndicator:SetScript('OnEnter', OnEnter)
 	slot.ReforgedArmory.WarningIndicator:SetScript('OnLeave', OnLeave)
+	slot.ReforgedArmory.WarningIndicator:SetScript('OnHide', OnLeave)
 end

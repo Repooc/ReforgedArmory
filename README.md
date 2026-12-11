@@ -35,6 +35,8 @@ The rework starts with its own defaults and profiles. Legacy ElvUI armory settin
 and enchant replacements are not imported.
 Disable older Wrath/Cata armory addons while testing. When Armory overlays are
 enabled, overlapping ElvUI item-information options are disabled with a chat notice.
+Disabling an Armory overlay restores the ElvUI option it changed. Disabling the
+addon also cancels scans and restores native level-text/model-control settings.
 
 Localization lives in `ReforgedArmory/Locales`, with English loaded first and
 12 locale files. Non-English entries currently use English placeholders. Replace
