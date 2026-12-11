@@ -318,8 +318,6 @@ function module:UpdatePageStrings(i, iLevelDB, inspectItem, slotInfo, which)
 	local isSkinned = E.private.skins.blizzard.enable and E.private.skins.blizzard.inspect and inspectItem.backdrop
 	module:UpdateTransmogIndicator(which, inspectItem, i, unit, slotInfo.preview)
 
-	if not isCharPage then module:ConfigureSlotBackground(which, inspectItem) end
-
 	if not info.ignored then
 		do
 			local point, relativePoint, x, y = module:GetEnchantPoints(i, db)
@@ -474,6 +472,13 @@ end
 function module:UpdatePageInfo(frame, which, guid)
 	if not which or not frame or not frame.ReforgedArmory or not frame:IsShown() then return end
 	if not E.db.reforgedArmory[string.lower(which)].enable then return end
+	-- Clearing a page hides its backgrounds, so restore them for both real and preview data.
+	for slotName in pairs(Engine.GearList) do
+		local slot = _G[which..slotName]
+		if slot and slot.ReforgedArmory then
+			self:ConfigureSlotBackground(which, slot)
+		end
+	end
 	if self:RenderLayoutPreview(frame, which) then return end
 	local unit = which == 'Character' and 'player' or frame.unit
 	if not unit then return end
