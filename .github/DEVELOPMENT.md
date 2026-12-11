@@ -1,0 +1,76 @@
+# ReforgedArmory development notes
+
+User-facing installation and feature information lives in [README.md](../README.md).
+
+## Profile encoding and validation
+
+Sharing strings start with `!ReforgedArmory:1!`, followed by standard Base64 of
+zlib-compressed CBOR. The codec uses native `C_EncodingUtil` APIs on supported
+clients; no serialization or compression libraries are required. CBOR string
+values and map keys use byte strings, while enchant and slot IDs remain numeric.
+The payload includes format version, addon version, game flavor, profile name,
+profile settings, and optional replacement definitions.
+
+Imports validate structure and types against addon defaults, with fixed renderer checks. They do not query the current options tree. Exports retain effective defaults rather than stripping them. The native codec is compressed/encoded data, not encryption.
+
+## Client rules and known limitations
+
+Missing-enchant warnings follow client slots, item type and applicable item-level
+limits, with no max-character-level restriction. Midnight supports helm, shoulders,
+chest, legs, feet, rings and weapons; older retail enhancements retain their
+item-level limits. Mists supports shoulder inscriptions but removes head enchants.
+Classic ring checks require your own Enchanting rank; inspect does not expose
+another player's profession rank. Forever has separate neck/offhand rules; ring
+warnings remain off until its ring eligibility can be verified. These rules do
+not validate every individual recipe or special item. Belt-buckle warnings remain
+disabled because socket counts cannot reliably identify a buckle. Enchants use
+Blizzard's localized tooltip names when available, with library and numeric ID
+fallbacks. Custom replacements take priority.
+Blizzard and ElvUI retain their native frame layouts.
+
+New gem hovers keep socket metadata alongside the displayed icons. Unknown or mismatched gem data must not be replaced by a guessed hyperlink. Appearance hovers adapt to table/tuple API returns and require matching INSPECT_READY data before using the inspect appearance cache. Neither feature requests extra inspections.
+
+## Local validation
+
+For PTR verification, test both with ElvUI enabled and disabled: open character and
+inspect windows, switch inspected players while items load, equip/unequip gear,
+change options and profiles, and reload. Check enchants, gems, durability hover,
+and that disabling either overlay clears its display. Titan requires a tester
+with access before support can be considered verified.
+
+Local addon checks live in ignored `/tests/`; they are not required by CI.
+The native-codec mock runner requires `lupa` (Lua 5.1) and `cbor2`:
+
+```sh
+python tests/run_native.py
+python tests/test_locales.py
+```
+
+Tracked release-tool checks run locally and in CI:
+
+```sh
+python .github/scripts/test_changelog.py
+python .github/scripts/test_announce_release.py
+python .github/scripts/test_update_source_version.py
+```
+
+Additional ignored checks: `python tests/test_locale_format.py` verifies sorted keys, formatting markers, and standalone locale loading. `python tests/test_package.py` validates a BigWigs-filtered package tree, builds a ZIP, extracts it into a clean temporary directory, and runs mocked startup/feature checks against that extraction. Set `RA_TEST_RELEASE_ROOT` to test a separate packaging directory. Set `PYTHONPATH=.tmp/test-tools` when using the locally installed test dependencies.
+
+## Packaging and release
+
+Branch pushes build development ZIPs. Version tags such as `v2.0.0` publish releases
+using BigWigs Packager. Both workflows generate notes in `.release/CHANGELOG.md`
+from `feat:`, `fix:`, and `perf:` commit subjects; `(internal)` changes are omitted.
+Historical `CHANGELOG.md` remains separate. Published ZIPs replace
+`@project-version@`; source checkouts use `X-PreviousVersion` with a `-git` suffix.
+
+Uploads use repository secrets `CF_API_TOKEN` (or `CF_API_KEY`) and
+`WAGO_API_TOKEN`; GitHub publication uses `GITHUB_TOKEN`. Optional Discord notices
+use `DISCORD_COMMITS_WEBHOOK` for development and `ANNOUNCER_BOT_TOKEN` for release
+announcements. `DISCORD_RELEASE_FORMAT` selects `embed` (default) or `v2`.
+Announcements follow successful packaging. A failed crosspost can be retried with
+`--message-id` without posting another message; `--dry-run` previews without sending.
+Stable releases also update the source version on `main`; repository rules must
+allow the workflow bot to push that metadata change.
+
+Local validation uses BigWigs Packager with `-d -e -l -z`: no uploads, external checkouts, localization replacement, or packager ZIP creation. The local package check creates and verifies the ZIP. Do not describe these mocked checks as a live game-client test.
