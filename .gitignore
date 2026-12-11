@@ -187,3 +187,4 @@ __pycache__/
 
 # Local addon checks
 /tests/
+/docs/
