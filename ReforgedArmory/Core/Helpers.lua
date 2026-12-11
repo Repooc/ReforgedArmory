@@ -144,18 +144,32 @@ function methods:SetTemplate()
     self:SetBackdropBorderColor(unpack(E.media.bordercolor))
 end
 
+local FontStyles = {
+	NONE = { '', false },
+	OUTLINE = { 'OUTLINE', false },
+	THICKOUTLINE = { 'THICKOUTLINE', false },
+	MONOCHROME = { 'MONOCHROME', false },
+	MONOCHROMEOUTLINE = { 'MONOCHROME,OUTLINE', false },
+	MONOCHROMETHICKOUTLINE = { 'MONOCHROME,THICKOUTLINE', false },
+	SHADOW = { '', true },
+	SHADOWOUTLINE = { 'OUTLINE', true },
+	SHADOWTHICKOUTLINE = { 'THICKOUTLINE', true },
+	['MONOCHROME,OUTLINE'] = { 'MONOCHROME,OUTLINE', false },
+	['MONOCHROME,THICKOUTLINE'] = { 'MONOCHROME,THICKOUTLINE', false },
+}
+
+function Engine.ApplyFont(region, font, size, flags)
+	local style = FontStyles[flags] or FontStyles.NONE
+	font = font or STANDARD_TEXT_FONT or 'Fonts\\FRIZQT__.TTF'
+	if not region:SetFont(font, size or 12, style[1]) then
+		region:SetFont(STANDARD_TEXT_FONT or 'Fonts\\FRIZQT__.TTF', size or 12, style[1])
+	end
+	region:SetShadowColor(0, 0, 0, 1)
+	region:SetShadowOffset(style[2] and 1 or 0, style[2] and -1 or 0)
+end
+
 function methods:FontTemplate(font, size, flags)
-    font = font or STANDARD_TEXT_FONT or 'Fonts\\FRIZQT__.TTF'
-    flags = flags or ''
-    local shadow = flags:find('SHADOW', 1, true)
-    local monochrome = flags:find('MONOCHROME', 1, true)
-    local outline = flags:find('THICKOUTLINE', 1, true) and 'THICKOUTLINE' or flags:find('OUTLINE', 1, true) and 'OUTLINE' or ''
-    flags = monochrome and ('MONOCHROME' .. (outline ~= '' and ',' .. outline or '')) or outline
-    if not self:SetFont(font, size or 12, flags) then
-        self:SetFont(STANDARD_TEXT_FONT or 'Fonts\\FRIZQT__.TTF', size or 12, flags)
-    end
-    self:SetShadowColor(0, 0, 0, 1)
-    self:SetShadowOffset(shadow and 1 or 0, shadow and -1 or 0)
+	Engine.ApplyFont(self, font, size, flags)
 end
 
 local function Decorate(region)

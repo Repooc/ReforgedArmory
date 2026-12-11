@@ -122,14 +122,8 @@ function module:StyleStatsRegion(region, kind)
 			offset = region.GetShadowOffset and { region:GetShadowOffset() } }
 	end
 	local db = Settings()
-	local flags = db.fontOutline
-	local outline = flags:find('THICKOUTLINE', 1, true) and 'THICKOUTLINE' or flags:find('OUTLINE', 1, true) and 'OUTLINE' or ''
-	if flags:find('MONOCHROME', 1, true) then outline = 'MONOCHROME'..(outline ~= '' and ','..outline or '') end
 	local font = E.Libs.LSM:Fetch('font', db[kind..'Font'])
-	if not region:SetFont(font, db[kind..'Size'], outline) then region:SetFont(STANDARD_TEXT_FONT, db[kind..'Size'], outline) end
-	region:SetShadowColor(0, 0, 0, 1)
-	local shadow = flags:find('SHADOW', 1, true)
-	region:SetShadowOffset(shadow and 1 or 0, shadow and -1 or 0)
+	Engine.ApplyFont(region, font, db[kind..'Size'], db.fontOutline)
 end
 
 function module:RestoreStatsFonts()
