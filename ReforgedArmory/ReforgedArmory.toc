@@ -1,9 +1,11 @@
-﻿## Interface: 50504
+## Interface: 11509, 16001, 20506, 38002, 50504, 120107, 120200
 ## Title: |cff00FF98Reforged|r|cffA330C9Armory|r
 ## Author: Repooc
-## Version: 1.15
-## RequiredDeps: ElvUI
-## OptionalDeps: ElvUI_WrathArmory, ElvUI_CataArmory
+## Version: @project-version@
+## X-PreviousVersion: 1.15
+## OptionalDeps: ElvUI, ElvUI_WrathArmory, ElvUI_CataArmory
+## SavedVariables: ReforgedArmoryDB
+## Notes: Character and inspect equipment details, standalone or integrated with ElvUI.
 ## DefaultState: Enabled
 ## X-CleanTitle: ReforgedArmory
 ## X-Curse-Project-ID: 678586
@@ -11,6 +13,11 @@
 ## IconTexture: Interface\AddOns\ReforgedArmory\Logo
 
 Libs\Load_Libs.xml
+Bootstrap.lua
+Locales\Load_Locales.xml
+Constants.lua
+Runtime.lua
 init.lua
+Modules\Load_Modules.xml
 Core\Load_Core.xml
 Options\Load_Options.xml

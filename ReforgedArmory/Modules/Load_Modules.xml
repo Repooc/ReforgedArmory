@@ -1,0 +1,5 @@
+<Ui xmlns='http://www.blizzard.com/wow/ui/'>
+	<Script file='DurabilityBar.lua'/>
+	<Script file='SlotBackground.lua'/>
+	<Script file='WarningIndicator.lua'/>
+</Ui>

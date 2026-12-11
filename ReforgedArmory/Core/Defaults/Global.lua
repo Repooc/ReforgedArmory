@@ -1,4 +1,6 @@
-local _, _, _, _, G = unpack(ElvUI)
+local _, Engine = ...
+local G = {}
+Engine.GlobalDefaults = G
 
 G.cataarmory = {
 	enchantStrings = {

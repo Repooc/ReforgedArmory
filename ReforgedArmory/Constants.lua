@@ -1,5 +1,5 @@
-local E, L = unpack(ElvUI)
 local _, Engine = ...
+local L = Engine.L
 
 Engine.Durability = {
 	Bar = {
@@ -47,6 +47,15 @@ Engine.Values = {
 		TOP = 'TOP',
 		TOPOUTSIDE = 'TOPOUTSIDE',
 		TOPINSIDE = 'TOPINSIDE',
+	},
+	Durability = {
+		TextFormat = {
+			--* CURRENT, CURRENT_MAX CURRENT_MAX_PERCENT, PERCENT
+			CURRENT = 'Current',
+			CURRENT_MAX = 'Current/Max',
+			CURRENT_MAX_PERCENT = 'Current/Max (Percent%)',
+			PERCENT = 'Percent%',
+		},
 	},
 	SIDE_SLOTS_ANCHORPOINTS = {
 		BOTTOM = 'BOTTOM',
@@ -114,35 +123,9 @@ Engine.Values = {
 	}
 }
 
-local ProfessionIDs = {
-	Blacksmithing = 164,
-	Enchanting = 333,
-	Engineering = 202,
-}
-
-local function CheckProf(profession)
-	local profID = ProfessionIDs[profession]
-	if not profID then return false end
-
-	local prof1, prof2 = GetProfessions()
-	if not prof1 and not prof2 then return false end
-
-	local prof1Name, _, _, _, _, _, prof1ID = prof1 and GetProfessionInfo(prof1)
-	local prof2Name, _, _, _, _, _, prof2ID = prof2 and GetProfessionInfo(prof2)
-
-	if prof1ID == profID then
-		return prof1Name
-	elseif prof2ID == profID then
-		return prof2Name
-	end
-
-	return false
-end
-
 Engine.GearList = {
 	HeadSlot = {
 		slotID = 1,
-		canEnchant = false,
 		direction = 'LEFT',
 	},
 	NeckSlot = {
@@ -151,12 +134,10 @@ Engine.GearList = {
 	},
 	ShoulderSlot = {
 		slotID = 3,
-		canEnchant = true,
 		direction = 'LEFT',
 	},
 	ChestSlot = {
 		slotID = 5,
-		canEnchant = true,
 		direction = 'LEFT',
 	},
 	ShirtSlot = {
@@ -175,34 +156,26 @@ Engine.GearList = {
 	},
 	LegsSlot = {
 		slotID = 7,
-		canEnchant = true,
 		direction = 'RIGHT',
 	},
 	FeetSlot = {
 		slotID = 8,
-		canEnchant = true,
 		direction = 'RIGHT',
 	},
 	WristSlot = {
 		slotID = 9,
-		canEnchant = true,
 		direction = 'LEFT',
 	},
 	HandsSlot = {
 		slotID = 10,
-		canEnchant = true,
 		direction = 'RIGHT',
 	},
 	Finger0Slot = {
 		slotID = 11,
-		isCharProf = CheckProf,
-		canEnchant = false,
 		direction = 'RIGHT',
 	},
 	Finger1Slot = {
 		slotID = 12,
-		isCharProf = CheckProf,
-		canEnchant = false,
 		direction = 'RIGHT',
 	},
 	Trinket0Slot = {
@@ -215,17 +188,14 @@ Engine.GearList = {
 	},
 	BackSlot = {
 		slotID = 15,
-		canEnchant = true,
 		direction = 'LEFT',
 	},
 	MainHandSlot = {
 		slotID = 16,
-		canEnchant = true,
 		direction = 'RIGHT',
 	},
 	SecondaryHandSlot = {
 		slotID = 17,
-		canEnchant = true,
 	},
 	RangedSlot = {
 		slotID = 18,

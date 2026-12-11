@@ -1,144 +1,125 @@
-local E, L = unpack(ElvUI)
-local EP = E.Libs.EP
-local M = E.Misc
 local AddOnName, Engine = ...
-
-local DisableAddOn = C_AddOns.DisableAddOn
-local GetAddOnMetadata = C_AddOns.GetAddOnMetadata
-local IsAddOnLoaded = C_AddOns.IsAddOnLoaded
-
-local module = E:NewModule(AddOnName, 'AceHook-3.0', 'AceEvent-3.0')
-module.Title = GetAddOnMetadata('ReforgedArmory', 'Title')
-module.CleanTitle = GetAddOnMetadata('ReforgedArmory', 'X-CleanTitle')
-module.Version = GetAddOnMetadata('ReforgedArmory', 'Version')
-module.Configs = {}
-Engine.EnchantsTable = {
-	UserReplaced = {},
-}
-
-Engine.ScanTooltip = CreateFrame('GameTooltip', 'RA_ScanTooltip', UIParent, 'GameTooltipTemplate')
-
-local TooltipDataType = Enum.TooltipDataType
-local AddTooltipPostCall = TooltipDataProcessor and TooltipDataProcessor.AddTooltipPostCall
-local GetDisplayedItem = TooltipUtil and TooltipUtil.GetDisplayedItem
-
-
-do
-	--* Disable the old versions which were named differently
-	local oldArmoryNames = {
-		'ElvUI_WrathArmory',
-		'ElvUI_CataArmory',
-	}
-
-	for _, addon in next, oldArmoryNames do
-		DisableAddOn(addon)
-	end
-end
+local E, module = Engine.Runtime, Engine.module
+local IsLoaded = C_AddOns and C_AddOns.IsAddOnLoaded or IsAddOnLoaded
 
 function module:Print(...)
-	(E.db and _G[E.db.general.messageRedirect] or _G.DEFAULT_CHAT_FRAME):AddMessage(strjoin('', '|cff00FF98Reforged|r|cffA330C9Armory|r ', E.media.hexvaluecolor or '|cff16c3f2', module.Version, ':|r ', ...)) -- I put DEFAULT_CHAT_FRAME as a fail safe.
+    local values = {}
+    for index = 1, select('#', ...) do values[index] = tostring(select(index, ...)) end
+    if DEFAULT_CHAT_FRAME then DEFAULT_CHAT_FRAME:AddMessage(module.Title .. ' ' .. module.Version .. ': ' .. table.concat(values, ' ')) end
 end
 
-function module:Clamp(value, min, max)
-	return math.min(max, math.max(value, min))
-end
-
-local function GetOptions()
-	for _, func in pairs(module.Configs) do
-		func()
-	end
+function module:Clamp(value, minimum, maximum)
+    return math.min(maximum, math.max(value, minimum))
 end
 
 function module:UpdateOptions(unit, force)
-	if unit then
-		module:UpdateInspectPageFonts(unit, force)
-		if unit == 'Character' then
-			module.PaperDollFrame_SetLevel()
-		elseif unit == 'Inspect' then
-			module.InspectPaperDollFrame_SetLevel()
-		end
-	else
-		module:UpdateInspectPageFonts('Character', force)
-		module.PaperDollFrame_SetLevel()
-
-		module:UpdateInspectPageFonts('Inspect', force)
-		module.InspectPaperDollFrame_SetLevel()
-	end
+    if not self.Initialized then return end
+    local function Update(which)
+        module:UpdateInspectPageFonts(which, force)
+        local callback = which == 'Character' and module.PaperDollFrame_SetLevel or module.InspectPaperDollFrame_SetLevel
+        if callback then callback() end
+    end
+    if unit then Update(unit) else Update('Character'); Update('Inspect') end
 end
 
-function module:ADDON_LOADED(_, addon)
-	if addon == 'Blizzard_InspectUI' then
-		module:SetupInspectPageInfo()
-		module:SecureHook('InspectPaperDollFrame_SetLevel', module.InspectPaperDollFrame_SetLevel)
-
-		if not module:IsHooked(_G.InspectFrame, 'OnShow') then
-			module:SecureHookScript(_G.InspectFrame, 'OnShow', module.InspectFrame_OnShow)
-		end
-	end
+function module:BindDatabase()
+    E.db.cataarmory = self.Database.profile
+    E.global.cataarmory = self.Database.global
 end
 
-function module:GameTooltip_OnTooltipSetItem()
-	if (self ~= GameTooltip and self ~= _G.ShoppingTooltip1 and self ~= _G.ShoppingTooltip2) or self:IsForbidden() then return end
-
-	local owner = self:GetOwner()
-	local ownerName = owner and owner.GetName and owner:GetName()
-	if not ownerName then return end
-	if ownerName and not (strfind(ownerName, 'Character') or strfind(ownerName, 'Inspect')) then return end
-
-	local unit = string.match(ownerName, 'Character') or string.match(ownerName, 'Inspect')
-	if not unit then return end
-	unit = string.lower(unit)
-	local db = E.db.cataarmory[unit].enchant.enchantID
-	if not db.enable then return end
-
-	local GetItem = GetDisplayedItem or self.GetItem
-	if GetItem then
-		local name, link = GetItem(self)
-		if not link then return end
-		local enchantID = tonumber(string.match(link, 'item:%d+:(%d+):'))
-		if not enchantID or (db.missingOnly and E.Libs.GetEnchantList.GetEnchant(enchantID)) then return end
-
-		self:AddLine(format('|cFFCA3C3C%s:|r %s', 'Enchant ID', enchantID))
-	end
+function module:OnProfileChanged()
+    self:BindDatabase()
+    if self.Initialized then
+        self:ToggleItemLevelInfo()
+        self:UpdateOptions(nil, true)
+    end
 end
 
-local function DisableElvUIInfo(which, db)
-	if E.db.cataarmory[which].enable and E.db.general.itemLevel[db] then
-		E.db.general.itemLevel[db] = false
+function module:OnInitialize()
+    self.Database = LibStub('AceDB-3.0'):New('ReforgedArmoryDB', {
+        profile = Engine.ProfileDefaults.cataarmory or {},
+        global = Engine.GlobalDefaults.cataarmory or {},
+    }, true)
+    self:BindDatabase()
+    self.Database.RegisterCallback(self, 'OnProfileChanged', 'OnProfileChanged')
+    self.Database.RegisterCallback(self, 'OnProfileCopied', 'OnProfileChanged')
+    self.Database.RegisterCallback(self, 'OnProfileReset', 'OnProfileChanged')
+    Engine.RefreshElvUI()
+    if Engine.RegisterOptions then Engine.RegisterOptions() end
+end
 
-		module:Print(format('ElvUI\'s %sDisplay %s Info|r option was |cffFF3300DISABLED|r automatically to prevent conflict with our module.', E.media.hexvaluecolor or '|cff16c3f2', gsub(which, '^%l', string.upper)))
-	end
+local function HookIfPresent(name, callback)
+    if type(_G[name]) == 'function' and not module:IsHooked(name) then module:SecureHook(name, callback) end
+end
+
+function module:SetupInspectHooks()
+    if not _G.InspectFrame then return end
+    self:SetupInspectPageInfo()
+    HookIfPresent('InspectPaperDollFrame_SetLevel', self.InspectPaperDollFrame_SetLevel)
+    if not self:IsHooked(_G.InspectFrame, 'OnShow') then
+        self:SecureHookScript(_G.InspectFrame, 'OnShow', self.InspectFrame_OnShow)
+    end
+end
+
+function module:ADDON_LOADED(_, name)
+    if name == 'Blizzard_InspectUI' and self.Initialized then self:SetupInspectHooks() end
+end
+
+function module.GameTooltip_OnTooltipSetItem(tooltip)
+    if not module.Initialized or not tooltip or tooltip.IsForbidden and tooltip:IsForbidden() then return end
+    local owner = tooltip:GetOwner()
+    local name = owner and owner.GetName and owner:GetName()
+    local which = name and (name:match('Character') or name:match('Inspect'))
+    if not which then return end
+    local options = E.db.cataarmory[which:lower()].enchant.enchantID
+    if not options.enable then return end
+    local getItem = TooltipUtil and TooltipUtil.GetDisplayedItem or tooltip.GetItem
+    local _, link
+    if getItem then _, link = getItem(tooltip) end
+    if not link then return end
+    local enchant = tonumber(link:match('item:%d+:(%d+):'))
+    if not enchant or enchant == 0 or options.missingOnly and E.Libs.GetEnchantList.GetEnchant(enchant) then return end
+    tooltip:AddLine(string.format('|cFFCA3C3C%s:|r %s', Engine.L['Enchant ID'], enchant))
+end
+
+function module:UpdateElvUIConflict()
+    local actual = Engine.ElvUI
+    local info = actual and actual.db and actual.db.general and actual.db.general.itemLevel
+    if not info then return end
+    local changed
+    for which, key in pairs({ character = 'displayCharacterInfo', inspect = 'displayInspectInfo' }) do
+        if E.db.cataarmory[which].enable and info[key] then
+            info[key], changed = false, true
+            self:Print(Engine.L['ElvUI item information disabled to prevent overlapping displays.'])
+        end
+    end
+    local misc = actual.Misc or actual.GetModule and actual:GetModule('Misc', true)
+    if changed and misc and misc.ToggleItemLevelInfo then misc:ToggleItemLevelInfo() end
 end
 
 function module:Initialize()
-	EP:RegisterPlugin(AddOnName, GetOptions)
-	E:AddLib('GetEnchantList', 'LibGetEnchant-1.0-ReforgedArmory')
-
-	DisableElvUIInfo('character', 'displayCharacterInfo')
-	DisableElvUIInfo('inspect', 'displayInspectInfo')
-	M:ToggleItemLevelInfo()
-
-	if IsAddOnLoaded('Blizzard_InspectUI') then
-		module:SetupInspectPageInfo()
-		module:SecureHook('InspectPaperDollFrame_SetLevel', module.InspectPaperDollFrame_SetLevel)
-		if not module:IsHooked(_G.InspectFrame, 'OnShow') then
-			module:SecureHookScript(_G.InspectFrame, 'OnShow', module.InspectFrame_OnShow)
-		end
-	else
-		module:RegisterEvent('ADDON_LOADED')
-	end
-
-	module:ToggleItemLevelInfo(true)
-
-	--* In case I am to make this work for retail and classic/sod
-	-- if AddTooltipPostCall and not E.Mists then
-	-- 	AddTooltipPostCall(TooltipDataType.Item, module.GameTooltip_OnTooltipSetItem)
-	-- else
-		module:SecureHookScript(GameTooltip, 'OnTooltipSetItem', module.GameTooltip_OnTooltipSetItem)
-	-- end
-
-	module:SecureHook('PaperDollFrame_SetLevel', module.PaperDollFrame_SetLevel)
-	module:SecureHook(E, 'UpdateDB', module.UpdateOptions)
+    if self.Initialized then return end
+    Engine.RefreshElvUI()
+    self.Initialized = true
+    self:RegisterEvent('ADDON_LOADED')
+    self:UpdateElvUIConflict()
+    self:SecureHook(self, 'ToggleItemLevelInfo', function() module:UpdateElvUIConflict() end)
+    self:ToggleItemLevelInfo(true)
+    if _G.InspectFrame or IsLoaded('Blizzard_InspectUI') then self:SetupInspectHooks() end
+    HookIfPresent('PaperDollFrame_SetLevel', self.PaperDollFrame_SetLevel)
+    if TooltipDataProcessor and TooltipDataProcessor.AddTooltipPostCall and Enum and Enum.TooltipDataType then
+        TooltipDataProcessor.AddTooltipPostCall(Enum.TooltipDataType.Item, self.GameTooltip_OnTooltipSetItem)
+    elseif _G.GameTooltip and _G.GameTooltip:HasScript('OnTooltipSetItem') then
+        self:SecureHookScript(_G.GameTooltip, 'OnTooltipSetItem', self.GameTooltip_OnTooltipSetItem)
+    end
 end
 
-E.Libs.EP:HookInitialize(module, module.Initialize)
+function module:OnEnable()
+    Engine.RefreshElvUI()
+    local actual = Engine.ElvUI
+    if actual and not actual.Initialized and actual.Libs and actual.Libs.EP then
+        actual.Libs.EP:HookInitialize(self, self.Initialize)
+    else
+        self:Initialize()
+    end
+end

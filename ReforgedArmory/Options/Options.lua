@@ -1,9 +1,72 @@
-local E, L, _, P = unpack(ElvUI)
-local module = E:GetModule('ReforgedArmory')
-local RRP = LibStub('RepoocReforged-1.0'):LoadMainCategory()
-local ACH = E.Libs.ACH
-local C
-local _, Engine = ...
+local AddOnName, Engine = ...
+local E, L, P = Engine.Runtime, Engine.L, Engine.ProfileDefaults
+local module = Engine.module
+
+-- Small, addon-owned constructors keep the same settings tree in every host.
+local ACH = {}
+local function option(kind, name, desc, order, width, get, set, disabled, hidden)
+    return { type = kind, name = name, desc = desc, order = order, width = width,
+        get = get, set = set, disabled = disabled, hidden = hidden }
+end
+function ACH:Group(name, desc, order, childGroups, get, set, disabled, hidden)
+    local result = option('group', name, desc, order, nil, get, set, disabled, hidden)
+    result.args, result.childGroups = {}, childGroups
+    return result
+end
+function ACH:Toggle(name, desc, order, tristate, confirm, width, get, set, disabled, hidden)
+    local result = option('toggle', name, desc, order, width, get, set, disabled, hidden)
+    result.tristate, result.confirm = tristate, confirm
+    return result
+end
+function ACH:Range(name, desc, order, values, width, get, set, disabled, hidden)
+    local result = option('range', name, desc, order, width, get, set, disabled, hidden)
+    for key, value in pairs(values) do result[key] = value end
+    return result
+end
+function ACH:Select(name, desc, order, values, confirm, width, get, set, disabled, hidden)
+    local result = option('select', name, desc, order, width, get, set, disabled, hidden)
+    result.values, result.confirm = values, confirm
+    return result
+end
+function ACH:Color(name, desc, order, alpha, width, get, set, disabled, hidden)
+    local result = option('color', name, desc, order, width, get, set, disabled, hidden)
+    result.hasAlpha = alpha
+    return result
+end
+function ACH:Input(name, desc, order, multiline, width, get, set, disabled, hidden, validate)
+    local result = option('input', name, desc, order, width, get, set, disabled, hidden)
+    result.multiline, result.validate = multiline, validate
+    return result
+end
+function ACH:Description(name, order, fontSize)
+    local result = option('description', name, nil, order)
+    result.fontSize = fontSize
+    return result
+end
+function ACH:Spacer(order, width) return option('description', ' ', nil, order, width) end
+function ACH:Header(name, order) return option('header', name, nil, order) end
+function ACH:SharedMediaFont(name, desc, order)
+    return self:Select(name, desc, order, function()
+        local values = {}
+        for key in pairs(E.Libs.LSM:HashTable('font')) do values[key] = key end
+        -- Old ElvUI-only fonts remain selectable until the player replaces them.
+        values['PT Sans Narrow'] = values['PT Sans Narrow'] or 'PT Sans Narrow'
+        return values
+    end)
+end
+function ACH:FontFlags(name, desc, order)
+    return self:Select(name, desc, order, {
+        NONE = L["None"], OUTLINE = L["Outline"], THICKOUTLINE = L["Thick Outline"],
+        MONOCHROME = L["Monochrome"], MONOCHROMEOUTLINE = L["Monochrome Outline"],
+        MONOCHROMETHICKOUTLINE = L["Monochrome Thick Outline"],
+        SHADOW = L["Shadow"], SHADOWOUTLINE = L["Shadow Outline"], SHADOWTHICKOUTLINE = L["Shadow Thick Outline"],
+    })
+end
+local C = { Values = {
+    FontSize = { min = 6, max = 64, step = 1 },
+    Anchors = { TOPLEFT = 'TOPLEFT', TOP = 'TOP', TOPRIGHT = 'TOPRIGHT', LEFT = 'LEFT', CENTER = 'CENTER', RIGHT = 'RIGHT', BOTTOMLEFT = 'BOTTOMLEFT', BOTTOM = 'BOTTOM', BOTTOMRIGHT = 'BOTTOMRIGHT' },
+    GrowthDirection = { DOWN_RIGHT = 'DOWN_RIGHT', DOWN_LEFT = 'DOWN_LEFT', UP_RIGHT = 'UP_RIGHT', UP_LEFT = 'UP_LEFT', RIGHT_DOWN = 'RIGHT_DOWN', RIGHT_UP = 'RIGHT_UP', LEFT_DOWN = 'LEFT_DOWN', LEFT_UP = 'LEFT_UP' },
+} }
 
 local DurabilityConstants = Engine.Durability
 local DurabilityBarOffsets = DurabilityConstants.Bar.OffSets
@@ -42,7 +105,7 @@ local function actionPath(info, which, groupName, subPath, ...)
 
 	local key = info[#info]
 
-	if info.type == 'color' then
+	if type(db[key]) == 'table' and db[key].r then
 		local color = db[key]
 		local r, g, b, a = ...
 		if r then
@@ -71,7 +134,9 @@ local SharedOptions = {
 	yOffset = ACH:Range(L["Y-Offset"], nil, 7, { min = -300, max = 300, step = 1 })
 }
 
-local function disableCheck(info, which, groupName) if info and info[#info] == groupName then return false else return not E.db.cataarmory[which][groupName].enable or not E.db.cataarmory[which].enable end end
+local function disableCheck(info, which, groupName)
+	return not E.db.cataarmory[which].enable or (info[#info] ~= 'enable' and not E.db.cataarmory[which][groupName].enable)
+end
 
 local function GetOptionsTable_AvgItemLevelGroup(which, groupName)
 
@@ -117,6 +182,10 @@ local function GetOptionsTable_DurabilityTextGroup(which, groupName, order, subP
 	text.args.fontOutline = ACH:FontFlags(L["Font Outline"], nil, 7)
 	text.args.fontSize = ACH:Range(L["Font Size"], nil, 8, C.Values.FontSize)
 	text.args.spacer3 = ACH:Spacer(10, 'full')
+	-- text.args.xOffset = ACH:Range(L["X-Offset"], nil, 6, { min = -100, max = 100, step = 1 })
+	-- text.args.yOffset = ACH:Range(L["Y-Offset"], nil, 7, { min = -100, max = 100, step = 1 })
+
+	text.args.format = ACH:Select(L["Format"], nil, 10, Engine.Values.Durability.TextFormat)
 
 	return text
 end
@@ -149,6 +218,8 @@ local function GetOptionsTable_DurabilityGroup(which, groupName)
 	MainHandSlot.args.lengthOffset = ACH:Range(L["Length Offset"], L["This will allow you to adjust the length of the durability bar on the frame you have it attached to so it can fit better with the border of the equipment slot."], 16, { min = MIN_BAR_LENGTHOFFSET, max = MAX_BAR_LENGTHOFFSET, step = 1 })
 	MainHandSlot.args.thickness = ACH:Range(L["Thickness"], L["This will be how thick the bar is."], 17, { min = MIN_BAR_THICKNESS, max = MAX_BAR_THICKNESS, step = 1 })
 
+	-- MainHandSlot.args.text = ACH:Group(L["Text Options"], nil, 18, nil, function(info) return actionPath(info, which, groupName, 'MainHandSlot,text') end, function(info, ...) actionPath(info, which, groupName, 'MainHandSlot', 'text', ...) end)
+	-- MainHandSlot.args.text.inline = true
 	MainHandSlot.args.text = GetOptionsTable_DurabilityTextGroup(which, groupName, 20,'MainHandSlot,text')
 
 	--* Secondary Hand Slot
@@ -162,11 +233,14 @@ local function GetOptionsTable_DurabilityGroup(which, groupName)
 	SecondaryHandSlot.args.lengthOffset = ACH:Range(L["Length Offset"], L["This will allow you to adjust the length of the durability bar on the frame you have it attached to so it can fit better with the border of the equipment slot."], 16, { min = MIN_BAR_LENGTHOFFSET, max = MAX_BAR_LENGTHOFFSET, step = 1 })
 	SecondaryHandSlot.args.thickness = ACH:Range(L["Thickness"], L["This will be how thick the bar is."], 17, { min = MIN_BAR_THICKNESS, max = MAX_BAR_THICKNESS, step = 1 })
 
+	-- SecondaryHandSlot.args.text = ACH:Group(L["Text Options"], nil, 18, nil, function(info) return actionPath(info, which, groupName, 'MainHandSlot,text') end, function(info, ...) actionPath(info, which, groupName, 'MainHandSlot', 'text', ...) end)
+	-- SecondaryHandSlot.args.text.inline = true
 	SecondaryHandSlot.args.text = GetOptionsTable_DurabilityTextGroup(which, groupName, 20, 'SecondaryHandSlot,text')
 
 	--* Ranged Slot
 	local RangedSlot = ACH:Group(L["Ranged Slot"], nil, 40, nil, function(info) return actionPath(info, which, groupName, 'RangedSlot') end, function(info, ...) actionPath(info, which, groupName, 'RangedSlot', ...) end)
 	config.args.RangedSlot = RangedSlot
+	RangedSlot.hidden = function() return not _G.CharacterRangedSlot end
 	RangedSlot.args.anchorPoint = ACH:Select(L["Anchor Point"], L["What point to anchor to the frame you set to attach to."], 7, Engine.Durability.Bar.MHOHRangedSlotsValidAnchorPoints.SLOT)
 	RangedSlot.args.spacer2 = ACH:Spacer(10, 'full')
 	RangedSlot.args.xOffset = ACH:Range(L["X-Offset"], nil, 11, { min = -300, max = 300, step = 1 })
@@ -175,6 +249,8 @@ local function GetOptionsTable_DurabilityGroup(which, groupName)
 	RangedSlot.args.lengthOffset = ACH:Range(L["Length Offset"], L["This will allow you to adjust the length of the durability bar on the frame you have it attached to so it can fit better with the border of the equipment slot."], 16, { min = MIN_BAR_LENGTHOFFSET, max = MAX_BAR_LENGTHOFFSET, step = 1 })
 	RangedSlot.args.thickness = ACH:Range(L["Thickness"], L["This will be how thick the bar is."], 17, { min = MIN_BAR_THICKNESS, max = MAX_BAR_THICKNESS, step = 1 })
 
+	-- RangedSlot.args.text = ACH:Group(L["Text Options"], nil, 18, nil, function(info) return actionPath(info, which, groupName, 'MainHandSlot,text') end, function(info, ...) actionPath(info, which, groupName, 'MainHandSlot', 'text', ...) end)
+	-- RangedSlot.args.text.inline = true
 	RangedSlot.args.text = GetOptionsTable_DurabilityTextGroup(which, groupName, 20, 'RangedSlot,text')
 
 	return config
@@ -193,7 +269,7 @@ local function GetOptionsTable_EnchantGroup(which, groupName)
 	config.args.qualityColor = ACH:Toggle(L["Quality Color"], L["Use the same color as the quality color of the equipped item."], 10)
 	config.args.color = ACH:Color(L["Color"], nil, 11, nil, nil, nil, nil, function() return E.db.cataarmory[which][groupName].qualityColor end)
 
-	local EnchantID = ACH:Group(L["EnchantID Tooltip Info"], 'test', 20, nil, function(info) return actionPath(info, which, groupName, 'enchantID') end, function(info, ...) actionPath(info, which, groupName, 'enchantID', ...) end)
+	local EnchantID = ACH:Group(L["EnchantID Tooltip Info"], nil, 20, nil, function(info) return actionPath(info, which, groupName, 'enchantID') end, function(info, ...) actionPath(info, which, groupName, 'enchantID', ...) end)
 	config.args.enchantID = EnchantID
 	EnchantID.inline = true
 	EnchantID.args.enable = ACH:Toggle(L["Enable"], L["Displays the enchant id in the tooltip of gear that has an enchant id in the itemlink."], 0)
@@ -218,6 +294,7 @@ local function GetOptionsTable_EnchantGroup(which, groupName)
 	--* Ranged Slot
 	local RangedSlot = ACH:Group(L["Ranged Slot"], nil, 32, nil, function(info) return actionPath(info, which, groupName, 'RangedSlot') end, function(info, ...) actionPath(info, which, groupName, 'RangedSlot', ...) end)
 	config.args.RangedSlot = RangedSlot
+	RangedSlot.hidden = function() return not _G.CharacterRangedSlot end
 	RangedSlot.args.xOffset = ACH:Range(L["X-Offset"], nil, 6, { min = -300, max = 300, step = 1 })
 	RangedSlot.args.yOffset = ACH:Range(L["Y-Offset"], nil, 7, { min = -300, max = 300, step = 1 })
 	RangedSlot.args.growthDirection = ACH:Select(L["Growth Direction"], nil, 8, C.Values.GrowthDirection)
@@ -228,6 +305,7 @@ end
 
 local function GetOptionsTable_ExpandButton(which, groupName)
 	local config = ACH:Group(L["Expand Button"], nil, 5, 'tab', function(info) return actionPath(info, which, groupName) end, function(info, ...) actionPath(info, which, groupName, nil, ...) end)
+	config.hidden = function() return not _G.CharacterFrameExpandButton end
 	config.args.hide = ACH:Toggle(L["Hide"], nil, 0)
 	config.args.autoExpand = ACH:Toggle(L["Auto Expand"], nil, 1)
 
@@ -237,7 +315,7 @@ end
 local function GetOptionsTable_Gems(which, groupName)
 	local config = ACH:Group(L["Gems"], nil, 10, 'tab', function(info) return actionPath(info, which, groupName) end, function(info, ...) actionPath(info, which, groupName, nil, ...) end)
 	config.args = CopyTable(SharedOptions)
-	config.args.size = ACH:Range(L["Size"], nil, 2, {min = 8, softMax = 75, max = 50, step = 1 })
+	config.args.size = ACH:Range(L["Size"], nil, 2, {min = 8, softMax = 50, max = 75, step = 1 })
 	config.args.spacing = ACH:Range(L["Spacing"], nil, 3, {min = 0, softMax = 15, max = 100, step = 1 })
 
 	--* Main Hand Slot
@@ -255,6 +333,7 @@ local function GetOptionsTable_Gems(which, groupName)
 	--* Ranged Slot
 	local RangedSlot = ACH:Group(L["Ranged Slot"], nil, 12, nil, function(info) return actionPath(info, which, groupName, 'RangedSlot') end, function(info, ...) actionPath(info, which, groupName, 'RangedSlot', ...) end)
 	config.args.RangedSlot = RangedSlot
+	RangedSlot.hidden = function() return not _G.CharacterRangedSlot end
 	RangedSlot.args.xOffset = ACH:Range(L["X-Offset"], nil, 6, { min = -300, max = 300, step = 1 })
 	RangedSlot.args.yOffset = ACH:Range(L["Y-Offset"], nil, 7, { min = -300, max = 300, step = 1 })
 
@@ -283,6 +362,7 @@ end
 
 local function GetOptionsTable_Model(which, groupName)
 	local config = ACH:Group(L["Model"], nil, 5, 'tab', function(info) return actionPath(info, which, groupName) end, function(info, ...) actionPath(info, which, groupName, nil, ...) end)
+	config.hidden = function() return not (_G.CharacterModelScene and _G.CharacterModelScene.ControlFrame) end
 	config.args.controlsDisplayMode = ACH:Select(L["Model Controls Display Mode"], nil, 0, { ['SHOW'] = L["Show"], ['HIDE'] = L["Hide"], ['MOUSEOVER'] = L["Mouseover"] })
 
 	return config
@@ -314,7 +394,7 @@ end
 local EnchantIDSelected = ''
 
 local function HandleReplacement(newEnchantString)
-	if not EnchantIDSelected or EnchantIDSelected == '' then return module:Print('No enchant id selected.') end
+	if not EnchantIDSelected or EnchantIDSelected == '' then return module:Print(L["No enchant id selected."]) end
 	local defaultEnchantString = E.Libs.GetEnchantList.LibGetEnchantDB[tonumber(EnchantIDSelected)]
 
 	if newEnchantString and newEnchantString ~= '' then
@@ -336,14 +416,10 @@ local function HandleReplacement(newEnchantString)
 	module:UpdateOptions(nil, true)
 end
 
-local function configTable()
-	C = unpack(E.Config)
-	--* Repooc Reforged Plugin section
-	local rrp = E.Options.args.rrp
-	if not rrp then print("Error Loading Repooc Reforged Plugin Library") return end
-
-	local Armory = ACH:Group(module.Title, nil, 6, 'tab')
-	rrp.args.cataarmory = Armory
+function Engine.BuildOptions()
+    if Engine.Options then return Engine.Options end
+    local Armory = ACH:Group(module.Title or 'ReforgedArmory', nil, 6, 'tab')
+    Engine.Options = Armory
 
 	--* Character Frame
 	local Character = ACH:Group(L["Character"], nil, 0)
@@ -378,8 +454,8 @@ local function configTable()
 	StringReplacement.args.header3 = ACH:Header(L["Direct Enchant String Replacement"], 21)
 	StringReplacement.args.desc = ACH:Description(L["This is the |cff00fc00recommended|r method to keep performance impact to a minimum.\nEnter the |cffFFD100EnchantID|r in the |cffFFD100EnchantID|r input box below. You can obtain the |cffFFD100EnchantID|r in the tooltip of the item.\n\n|cffFFD100Notice|r: You can use this if you find an enchant not in the database currently. This will keep you from having to wait for a new update."], 22, 'medium')
 	StringReplacement.args.spacer1 = ACH:Spacer(24, 'full')
-	StringReplacement.args.selectID = ACH:Input(L["EnchantID"], L["Mouseover an item that has an enchant to view the id in the tooltip. \n|cffFFD100Hint:|r If you do not see it listed, make sure you have the option enabled and that the item even has the enchant on it."], 25, nil, nil, function() return EnchantIDSelected end, function(info, value) EnchantIDSelected = value end)
-	StringReplacement.args.string = ACH:Input(function() local enchantName = EnchantIDSelected and EnchantIDSelected ~= '' and E.Libs.GetEnchantList.LibGetEnchantDB[tonumber(EnchantIDSelected)] if EnchantIDSelected and EnchantIDSelected ~= '' then return format(L["|cFFCA3C3CDefault String|r: |cff00fc00%s|r"], enchantName or 'Not In Database') else return L["No EnchantID Selected"] end end, function() if EnchantIDSelected and EnchantIDSelected ~= '' then return format(L["|cFFCA3C3CEnchantID:|r |cffFFD100%s|r|n|cFFCA3C3CModified String:|r |cff00fc00%s|r"], EnchantIDSelected, E.global.cataarmory.enchantStrings.UserReplaced[tonumber(EnchantIDSelected)] or L["Not Modified"]) end return '' end, 26, nil, 'full', function() return EnchantIDSelected and EnchantIDSelected ~= '' and (E.global.cataarmory.enchantStrings.UserReplaced[tonumber(EnchantIDSelected)] or E.Libs.GetEnchantList.LibGetEnchantDB[tonumber(EnchantIDSelected)]) or nil end, function(_, value) HandleReplacement(value) end, function() if not EnchantIDSelected or EnchantIDSelected == '' then return true end return false end)
+	StringReplacement.args.selectID = ACH:Input(L["EnchantID"], L["Mouseover an item that has an enchant to view the id in the tooltip. \n|cffFFD100Hint:|r If you do not see it listed, make sure you have the option enabled and that the item even has the enchant on it."], 25, nil, nil, function() return EnchantIDSelected end, function(info, value) EnchantIDSelected = value end, nil, nil, function(_, value) local id = tonumber(value) return (id and id > 0 and id == math.floor(id)) and true or L["Enter a positive enchant ID."] end)
+	StringReplacement.args.string = ACH:Input(function() local enchantName = EnchantIDSelected and EnchantIDSelected ~= '' and E.Libs.GetEnchantList.LibGetEnchantDB[tonumber(EnchantIDSelected)] if EnchantIDSelected and EnchantIDSelected ~= '' then return format(L["|cFFCA3C3CDefault String|r: |cff00fc00%s|r"], enchantName or L["Not In Database"]) else return L["No EnchantID Selected"] end end, function() if EnchantIDSelected and EnchantIDSelected ~= '' then return format(L["|cFFCA3C3CEnchantID:|r |cffFFD100%s|r|n|cFFCA3C3CModified String:|r |cff00fc00%s|r"], EnchantIDSelected, E.global.cataarmory.enchantStrings.UserReplaced[tonumber(EnchantIDSelected)] or L["Not Modified"]) end return '' end, 26, nil, 'full', function() return EnchantIDSelected and EnchantIDSelected ~= '' and (E.global.cataarmory.enchantStrings.UserReplaced[tonumber(EnchantIDSelected)] or E.Libs.GetEnchantList.LibGetEnchantDB[tonumber(EnchantIDSelected)]) or nil end, function(_, value) HandleReplacement(value) end, function() if not EnchantIDSelected or EnchantIDSelected == '' then return true end return false end)
 
 	StringReplacement.args.header4 = ACH:Header(L["Enchant Abbreviations"], 30)
 	StringReplacement.args.desc2 = ACH:Description(L["This is the |cffFF0000NOT|r recommended method if keeping performance impact to a minimum is a priority.\n\n|cffFFD100Notice|r: This will not work for enchant strings being replaced by the user already with the \"Direct Enchant String Replacement\" method above since the text is being directly replaced and will reduce the performance impact."], 31, 'medium')
@@ -392,6 +468,25 @@ local function configTable()
 	for key, value in pairs(E.global.cataarmory.enchantStrings.Abbreviations) do
 		StringReplacement.args.abbreviations.args[key] = ACH:Input(key, nil, 36, nil, 'full', function() return E.global.cataarmory.enchantStrings.Abbreviations[key] end, function(_, value) E.global.cataarmory.enchantStrings.Abbreviations[key] = value module:UpdateOptions(nil, true) end, nil, nil, function(info, value) local abbreviations = E.global.cataarmory.enchantStrings.Abbreviations for k in pairs(abbreviations) do if string.lower(k) == string.lower(value) then return false end end return true end)
 	end
+	Armory.args.profiles = E.Libs.AceDBOptions:GetOptionsTable(module.Database)
+	Armory.args.profiles.order = 90
+	return Armory
 end
 
-tinsert(module.Configs, configTable)
+function Engine.RegisterOptions()
+    local options = Engine.BuildOptions()
+    E.Libs.AceConfig:RegisterOptionsTable(AddOnName, options)
+    E.Libs.AceConfigDialog:SetDefaultSize(AddOnName, 900, 650)
+    module:RegisterChatCommand('ra', function() E.Libs.AceConfigDialog:Open(AddOnName) end)
+    module:RegisterChatCommand('reforgedarmory', function() E.Libs.AceConfigDialog:Open(AddOnName) end)
+    Engine.SettingsCategory = E.Libs.AceConfigDialog:AddToBlizOptions(AddOnName, 'ReforgedArmory')
+
+    local elv = Engine.ElvUI
+    local plugins = elv and elv.Libs and elv.Libs.EP
+    if plugins then
+        plugins:RegisterPlugin(AddOnName, function()
+            elv.Options.args.rrp = elv.Options.args.rrp or { type = 'group', name = 'Repooc Reforged', order = 6, args = {} }
+            elv.Options.args.rrp.args.cataarmory = options
+        end, nil, module.Version)
+    end
+end

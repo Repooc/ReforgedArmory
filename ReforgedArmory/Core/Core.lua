@@ -1,233 +1,82 @@
-local E, L = unpack(ElvUI)
 local _, Engine = ...
-local module = E:GetModule('ReforgedArmory')
-local S = E:GetModule('Skins')
+local E, L = Engine.Runtime, Engine.L
+local module = Engine.module
+local CreateFrame = Engine.CreateFrame
 local LSM = E.Libs.LSM
 
-local GetItemQualityColor = C_Item and C_Item.GetItemQualityColor
-local IsAddOnLoaded = C_AddOns.IsAddOnLoaded
-
-local GradientTexture = [[Interface\AddOns\ReforgedArmory\Media\Gradient]]
-local ReversedGradientTexture = [[Interface\AddOns\ReforgedArmory\Media\Gradient-Reversed]]
-local WarningTexture = [[Interface\AddOns\ElvUI\Game\Shared\Media\Textures\Minimalist]]
-
-local DurabilityConstants = Engine.Durability
-local DurabilityBarOffsets = DurabilityConstants.Bar.OffSets
-local MIN_BAR_LENGTHOFFSET, MAX_BAR_LENGTHOFFSET = DurabilityBarOffsets.MIN_BAR_LENGTHOFFSET, DurabilityBarOffsets.MAX_BAR_LENGTHOFFSET
-local MIN_BAR_THICKNESS, MAX_BAR_THICKNESS = DurabilityConstants.Bar.Thickness.MIN_BAR_THICKNESS, DurabilityConstants.Bar.Thickness.MAX_BAR_THICKNESS
+local GetItemQualityColor = (C_Item and C_Item.GetItemQualityColor) or _G.GetItemQualityColor
+local GetItemGem = (C_Item and C_Item.GetItemGem) or _G.GetItemGem
+local GetItemInfo = (C_Item and C_Item.GetItemInfo) or _G.GetItemInfo
+local GetDetailedItemLevelInfo = (C_Item and C_Item.GetDetailedItemLevelInfo) or _G.GetDetailedItemLevelInfo
+local IsAddOnLoaded = (C_AddOns and C_AddOns.IsAddOnLoaded) or _G.IsAddOnLoaded
 
 local whileOpenEvents = {
-    UPDATE_INVENTORY_DURABILITY = true,
+	UPDATE_INVENTORY_DURABILITY = true,
 }
 
 local function SetDurabilityColor(bar)
-    if not bar then return end
-    local text = bar.Text
-    local db = bar.barDB
+	if not bar then return end
+	local text = bar.Text
+	local db = bar.barDB
 
-    local percent = bar.percent
-    percent = math.min(math.max(percent * 0.01, 0), 1)
+	local percent = bar.percent or 0
+	percent = math.min(math.max(percent * 0.01, 0), 1)
 
-    -- RGB gradient: green → yellow → red
-    local r, g, b = E:ColorGradient(percent, 1, 0.1, 0.1, 1, 1, 0.1, 0.1, 1, 0.1)
-    bar:SetStatusBarColor(r, g, b)
+	-- RGB gradient: green → yellow → red
+	local r, g, b = E:ColorGradient(percent, 1, 0.1, 0.1, 1, 1, 0.1, 0.1, 1, 0.1)
+	bar:SetStatusBarColor(r, g, b)
 
-    if text then
-        if db.text.useCustomColor then
-            local color = db.text.color
-            text:SetTextColor(color.r, color.g, color.b)
-        else
-            text:SetTextColor(r, g, b)
-        end
-    end
+	if text then
+		if db.text.useCustomColor then
+			local color = db.text.color
+			text:SetTextColor(color.r, color.g, color.b)
+		else
+			text:SetTextColor(r, g, b)
+		end
+	end
 end
-
 local function UpdateSlotDurabilityBar(bar, db, slotInfo)
-    if not bar then return end
+	if not bar then return end
 
-    local text = bar.Text
-    local durability = slotInfo.durability
-    local current, max, percent = durability.current, durability.max, durability.percent
+	local text = bar.Text
+	local durability = slotInfo.durability
+	local current, max, percent = durability.current, durability.max, durability.percent
 
-    bar.current = current
-    bar.max = max
-    bar.percent = percent
+	bar.current = current
+	bar.max = max
+	bar.percent = percent
 
-    if current and max and max > 0 then
-        text:SetFormattedText('%d%%', percent)
-
-        bar:SetMinMaxValues(0, max)
-        bar:SetValue(current)
-        SetDurabilityColor(bar)
-        bar:SetAlpha(db.mouseover and 0 or 1)
-    else
-        if text then
-            text:SetText('')
-        end
-
-        bar:SetValue(0)
-        bar:SetAlpha(0)
-    end
-    bar:SetShown(db.enable)
-end
-
-local function GetDurabilityBarSlotDB(slotID)
-    if not slotID then module:Print('GetDurabilityBarSlotDB: No slotID provided') return end
-    if slotID <= 5 or (slotID == 9 or slotID == 15) or (slotID >= 6 and slotID <= 8) or (slotID >= 10 and slotID <= 14) then --* Left & Right Side
-        return E.db.cataarmory.character.durability
-    elseif slotID == 16 then																			--* MainHandSlot
-        return E.db.cataarmory.character.durability.MainHandSlot
-    elseif slotID == 17 then																			--* SecondaryHandSlot
-        return E.db.cataarmory.character.durability.SecondaryHandSlot
-    else																								--* RangedSlot
-        return E.db.cataarmory.character.durability.RangedSlot
-    end
-end
-
-local function CreateDurabilityBar(which, slot)
-    if which and string.lower(which) ~= 'character' then return end
-    if not slot or slot.RA_DurabilityBar then return end
-
-	local slotName = slot:GetName():gsub('Character', ''):gsub('Inspect', '')
-	local info = Engine.GearList[slotName]
-
-	local bar = CreateFrame('StatusBar', '$parent.RA_DurabilityBar', slot)
-	slot.RA_DurabilityBar = bar
-	bar:Hide()
-	bar:SetStatusBarTexture([[Interface\TargetingFrame\UI-StatusBar]])
-	bar:SetFrameStrata('HIGH')
-    bar:SetFrameLevel(5)
-	bar:CreateBackdrop('Transparent', nil, true)
-
-	--! Disabled for now
-	bar.Text = bar:CreateFontString(nil, 'OVERLAY')
-	bar.Text:FontTemplate(LSM:Fetch('font', 'PT Sans Narrow'), 9, 'OUTLINE')
-	bar.Text:SetPoint('CENTER')
-	bar.Text:SetText('')
-
-	local holder = CreateFrame('Frame', nil, bar)
-	bar.Holder = holder
-	bar.Holder:Point('TOPLEFT', slot, 'TOPLEFT', 0, 0 - (E.Border * 2))
-	bar.Holder:Point('BOTTOMLEFT', slot, 'BOTTOMLEFT', 0, 0 + (E.Border * 2))
-	bar.Holder:Point('RIGHT', slot, 'LEFT', 5, 0)
-	bar:SetOrientation('VERTICAL')
-
-	bar:SetAllPoints(bar.Holder)
-
-	local function OnEnter()
-		if bar.max and bar.max > 0 then
-			bar:SetAlpha(1)
-		end
-	end
-
-	local function OnLeave()
-		if E.db.cataarmory.character.durability.mouseover and not bar:IsMouseOver() and not slot:IsMouseOver() then
-			bar:SetAlpha(0)
-		end
-	end
-
-	slot:HookScript('OnEnter', OnEnter)
-    slot:HookScript('OnLeave', OnLeave)
-
-    bar:HookScript('OnEnter', OnEnter)
-    bar:HookScript('OnLeave', OnLeave)
-end
-
-function module:ConfigDurabilityBar(which, slot)
-    if which and string.lower(which) ~= 'character' then return end
-    if not slot or not slot.RA_DurabilityBar then return end
-
-    local db = E.db.cataarmory.character.durability
-    local slotName = slot:GetName():gsub('Character', ''):gsub('Inspect', '')
-    local info = Engine.GearList[slotName]
-    local bar = slot.RA_DurabilityBar
-    local barDB = GetDurabilityBarSlotDB(info.slotID)
-    bar.db, bar.barDB = db, barDB
-
-    local direction = info.direction
-
-    --! Attached to slot
-    local barThickness = module:Clamp(barDB.thickness or MIN_BAR_THICKNESS, MIN_BAR_THICKNESS, MAX_BAR_THICKNESS)
-    local lengthOffset = module:Clamp(barDB.lengthOffset or 0, MIN_BAR_LENGTHOFFSET, MAX_BAR_LENGTHOFFSET)
-    local myX, myY = barDB.xOffset, barDB.yOffset
-
-	bar:SetFrameStrata(db.frameStrata)
-    bar:SetFrameLevel(db.frameLevel)
-
-	bar.Holder:ClearAllPoints()
-	if barDB.anchorPoint == 'LEFT' then
-		--* All Slots
-		--* Vertical Bar on LEFT
-		bar.Holder:Point('TOPLEFT', slot, 'TOPLEFT', 0 + E.Border + myX, 0 - E.Border + myY + lengthOffset)
-		bar.Holder:Point('BOTTOMLEFT', slot, 'BOTTOMLEFT', 0 + E.Border + myX, 0 + E.Border + myY - lengthOffset)
-		bar.Holder:Point('RIGHT', slot, 'LEFT', barThickness + myX, 0 + myY)
-	elseif barDB.anchorPoint == 'RIGHT' then
-		--* All Slots
-		--* Vertical Bar on RIGHT
-		bar.Holder:Point('TOPRIGHT', slot, 'TOPRIGHT', 0 - E.Border + myX, 0 - E.Border + myY + lengthOffset)
-		bar.Holder:Point('BOTTOMRIGHT', slot, 'BOTTOMRIGHT', 0 - E.Border + myX, 0 + E.Border + myY - lengthOffset)
-		bar.Holder:Point('LEFT', slot, 'RIGHT', - barThickness + myX, 0 + myY)
-	elseif barDB.anchorPoint == 'TOP' then
-		--* All Slots
-		--* Horizontal Bar on TOP
-		bar.Holder:Point('TOPLEFT', slot, 'TOPLEFT', 0 + E.Border + myX - lengthOffset, 0 - E.Border + myY)
-		bar.Holder:Point('TOPRIGHT', slot, 'TOPRIGHT', 0 - E.Border + myX + lengthOffset, 0 - E.Border + myY)
-		bar.Holder:Point('BOTTOM', slot, 'TOP', 0 + myX, - barThickness + myY)
-	elseif barDB.anchorPoint == 'BOTTOM' then
-		--* All Slots
-		--* Horizontal Bar on BOTTOM
-		bar.Holder:Point('BOTTOMLEFT', slot, 'BOTTOMLEFT', 0 + E.Border + myX - lengthOffset, 0 + E.Border + myY)
-		bar.Holder:Point('BOTTOMRIGHT', slot, 'BOTTOMRIGHT', 0 - E.Border + myX + lengthOffset, 0 + E.Border + myY)
-		bar.Holder:Point('TOP', slot, 'BOTTOM', 0 + myX, barThickness + myY)
-	elseif barDB.anchorPoint == 'INSIDE' then
-		--* Side Slots Only
-		--* Vertical Bar on INSIDE
-		if slot.IsLeftSide then
-			--* Left Slots (Vertical Bar on RIGHT Side)
-			bar.Holder:Point('TOPRIGHT', slot, 'TOPRIGHT', 0 - E.Border + myX, 0 - E.Border + myY + lengthOffset)
-			bar.Holder:Point('BOTTOMRIGHT', slot, 'BOTTOMRIGHT', 0 - E.Border + myX, 0 + E.Border + myY - lengthOffset)
-			bar.Holder:Point('LEFT', slot, 'RIGHT', - barThickness + myX, 0 + myY)
+	if current and max and max > 0 then
+		local textFormat = bar.barDB.text.format
+		if textFormat == 'CURRENT' then
+			text:SetFormattedText('%d', current)
+		elseif textFormat == 'CURRENT_MAX' or textFormat == 'FULL' then
+			text:SetFormattedText('%d/%d', current, max)
+		elseif textFormat == 'CURRENT_MAX_PERCENT' or textFormat == 'BOTH' then
+			text:SetFormattedText('%d/%d (%d%%)', current, max, math.floor(percent + 0.5))
 		else
-			--* Right Slots (Vertical Bar on LEFT Side)
-			bar.Holder:Point('TOPLEFT', slot, 'TOPLEFT', 0 + E.Border - myX, 0 - E.Border + myY + lengthOffset)
-			bar.Holder:Point('BOTTOMLEFT', slot, 'BOTTOMLEFT', 0 + E.Border - myX, 0 + E.Border + myY - lengthOffset)
-			bar.Holder:Point('RIGHT', slot, 'LEFT', barThickness - myX, 0 + myY)
+			text:SetFormattedText('%d%%', math.floor(percent + 0.5))
 		end
-	elseif barDB.anchorPoint == 'OUTSIDE' then
-		--* Side Slots Only
-		--* Vertical Bar on OUTSIDE
-		if slot.IsLeftSide then
-			--* Left Slots (Vertical Bar on LEFT Side)
-			bar.Holder:Point('TOPLEFT', slot, 'TOPLEFT', 0 + E.Border + myX, 0 - E.Border + myY + lengthOffset)
-			bar.Holder:Point('BOTTOMLEFT', slot, 'BOTTOMLEFT', 0 + E.Border + myX, 0 + E.Border + myY - lengthOffset)
-			bar.Holder:Point('RIGHT', slot, 'LEFT', barThickness + myX, 0 + myY)
-		else
-			--* Right Slots (Vertical Bar on RIGHT Side)
-			bar.Holder:Point('TOPRIGHT', slot, 'TOPRIGHT', 0 - E.Border - myX, 0 - E.Border + myY + lengthOffset)
-			bar.Holder:Point('BOTTOMRIGHT', slot, 'BOTTOMRIGHT', 0 - E.Border - myX, 0 + E.Border + myY - lengthOffset)
-			bar.Holder:Point('LEFT', slot, 'RIGHT', - barThickness - myX, 0 + myY)
-		end
+
+		bar:SetMinMaxValues(0, max)
+		bar:SetValue(current)
+		SetDurabilityColor(bar)
+		bar:SetAlpha(db.mouseover and 0 or 1)
 	else
-		--* Fallback if invalid anchorPoint
-		bar.Holder:Point('TOPLEFT', slot, 'TOPLEFT', 0 + E.Border, 0 - E.Border + lengthOffset)
-		bar.Holder:Point('BOTTOMLEFT', slot, 'BOTTOMLEFT', 0 + E.Border, 0 + E.Border - lengthOffset)
-		bar.Holder:Point('RIGHT', slot, 'LEFT', barThickness, 0)
+		if text then
+			text:SetText('')
+		end
+
+		bar:SetValue(0)
+		bar:SetAlpha(0)
 	end
-
-	local isBarHorizontal = barDB.anchorPoint == 'TOP' or barDB.anchorPoint == 'BOTTOM'
-	bar:SetOrientation(isBarHorizontal and 'HORIZONTAL' or 'VERTICAL')
-
-	bar.Text:FontTemplate(LSM:Fetch('font', barDB.text.font), barDB.text.fontSize, barDB.text.fontOutline)
-	bar.Text:SetRotation(math.rad(barDB.text.rotation))
-
-	bar.Text:SetShown(barDB.text.enable)
 	bar:SetShown(db.enable)
 end
 
 function module:UpdateAvgItemLevel(which)
 	if not which then return end
 	local frame = _G[which..'Frame']
-	if not frame then return end
+	if not frame or not frame.ReforgedArmory or not frame.ReforgedArmory.AvgItemLevel then return end
 
 	local isCharPage = which == 'Character'
 	local db = E.db.cataarmory[string.lower(which)]
@@ -235,9 +84,9 @@ function module:UpdateAvgItemLevel(which)
 
 	frame.ReforgedArmory.AvgItemLevel:ClearAllPoints()
 	if isCharPage then
-		frame.ReforgedArmory.AvgItemLevel:SetPoint((frameOptions.attachTo == 'CharacterLevelText' or frameOptions.attachTo == 'PaperDollFrame') and 'TOP' or 'BOTTOM', frameOptions.attachTo, (frameOptions.attachTo == 'CharacterLevelText') and 'BOTTOM' or 'TOP', frameOptions.xOffset, frameOptions.yOffset)
+		frame.ReforgedArmory.AvgItemLevel:SetPoint((frameOptions.attachTo == 'CharacterLevelText' or frameOptions.attachTo == 'PaperDollFrame') and 'TOP' or 'BOTTOM', (_G[frameOptions.attachTo] or frame), (frameOptions.attachTo == 'CharacterLevelText') and 'BOTTOM' or 'TOP', frameOptions.xOffset, frameOptions.yOffset)
 	else
-		frame.ReforgedArmory.AvgItemLevel:SetPoint('TOP', frameOptions.attachTo, (frameOptions.attachTo == 'InspectLevelText') and 'BOTTOM' or 'TOP', frameOptions.xOffset, frameOptions.yOffset)
+		frame.ReforgedArmory.AvgItemLevel:SetPoint('TOP', (_G[frameOptions.attachTo] or frame), (frameOptions.attachTo == 'InspectLevelText') and 'BOTTOM' or 'TOP', frameOptions.xOffset, frameOptions.yOffset)
 	end
 	frame.ReforgedArmory.AvgItemLevel:SetHeight(textOptions.fontSize + 6)
 	frame.ReforgedArmory.AvgItemLevel:SetShown(db.avgItemLevel.enable)
@@ -253,127 +102,53 @@ function module:UpdateAvgItemLevel(which)
 	frame.ReforgedArmory.AvgItemLevel.Text:SetPoint('CENTER', frame.ReforgedArmory.AvgItemLevel, 'CENTER', textOptions.xOffset, textOptions.yOffset)
 end
 
-function module:CreateSlotBackground(which, slot)
-	if not which or not slot then return end
-	if slot.ReforgedArmory.SlotBackground then return end
-
-	slot.ReforgedArmory.SlotBackground = slot:CreateTexture(nil, 'BACKGROUND')
-
-	local db = E.db.cataarmory[string.lower(which)].slotBackground
-	local slotName = slot:GetName():gsub('Character', ''):gsub('Inspect', '')
-	local info = Engine.GearList[slotName]
-	local direction = info.direction
-
-	if direction then
-		local color = db.color
-		local point, relativePoint, x, y = module:GetSlotBackgroundPoints(info.slotID, db)
-
-		slot.ReforgedArmory.SlotBackground:ClearAllPoints()
-		slot.ReforgedArmory.SlotBackground:SetPoint(point, slot, relativePoint, x, y)
-		slot.ReforgedArmory.SlotBackground:Size(132, 41)
-		slot.ReforgedArmory.SlotBackground:SetTexture(GradientTexture)
-		slot.ReforgedArmory.SlotBackground:SetVertexColor(color.r, color.g, color.b)
-		if direction == 'LEFT' then
-			slot.ReforgedArmory.SlotBackground:SetTexCoord(0, 1, 0, 1)
-		else
-			slot.ReforgedArmory.SlotBackground:SetTexCoord(1, 0, 0, 1)
-		end
-
-		slot.ReforgedArmory.SlotBackground:Hide()
-	end
-end
-
-function module:ConfigureSlotBackground(which, slot)
-	if not which or not slot then return end
-	if not slot.ReforgedArmory.SlotBackground then return end
-
-	local db = E.db.cataarmory[string.lower(which)].slotBackground
-	local slotName = slot:GetName():gsub('Character', ''):gsub('Inspect', '')
-	local info = Engine.GearList[slotName]
-	local direction = info.direction
-
-	if direction then
-		local color = db.color
-		local point, relativePoint, x, y = module:GetSlotBackgroundPoints(info.slotID, db)
-
-		slot.ReforgedArmory.SlotBackground:ClearAllPoints()
-		slot.ReforgedArmory.SlotBackground:SetPoint(point, slot, relativePoint, x, y)
-		slot.ReforgedArmory.SlotBackground:Size(132, 41)
-		slot.ReforgedArmory.SlotBackground:SetTexture(GradientTexture)
-		slot.ReforgedArmory.SlotBackground:SetVertexColor(color.r, color.g, color.b)
-		if direction == 'LEFT' then
-			slot.ReforgedArmory.SlotBackground:SetTexCoord(0, 1, 0, 1)
-		else
-			slot.ReforgedArmory.SlotBackground:SetTexCoord(1, 0, 0, 1)
-		end
-
-		slot.ReforgedArmory.SlotBackground:SetShown(db.enable)
-	end
-end
-
-function module:UpdateSlotBackground(which, slot)
-	if not which or not slot then return end
-	if not slot.ReforgedArmory.SlotBackground then return end
+function module:UpdateItemLevelText(which, slot)
+	if not which or not slot or not slot.ReforgedArmory or not slot.ReforgedArmory.ItemLevelText then return end
 
 	local db = E.db.cataarmory[string.lower(which)]
-	local slotName = slot:GetName():gsub('Character', ''):gsub('Inspect', '')
-	local info = Engine.GearList[slotName]
-	local direction = info.direction
 
-	if direction and not info.ignored then
-		local showWarning = slot.ReforgedArmory.Warning.showWarning
-		local warnColor = (showWarning and db.slotBackground.warning.enable) and db.slotBackground.warning.color or db.slotBackground.color
-		slot.ReforgedArmory.SlotBackground:SetVertexColor(warnColor.r, warnColor.g, warnColor.b)
-	end
-end
-
-function module:UpdateItemLevelText(which, slot)
-    if not which or not slot.ReforgedArmory.ItemLevelText then return end
-
-    local db = E.db.cataarmory[string.lower(which)]
-
-    slot.ReforgedArmory.ItemLevelText:ClearAllPoints()
-    slot.ReforgedArmory.ItemLevelText:SetPoint('BOTTOM', slot, db.itemLevel.xOffset, db.itemLevel.yOffset)
-    slot.ReforgedArmory.ItemLevelText:FontTemplate(LSM:Fetch('font', db.itemLevel.font), db.itemLevel.fontSize, db.itemLevel.fontOutline)
-    slot.ReforgedArmory.ItemLevelText:SetShown(db.itemLevel.enable)
+	slot.ReforgedArmory.ItemLevelText:ClearAllPoints()
+	slot.ReforgedArmory.ItemLevelText:SetPoint('BOTTOM', slot, db.itemLevel.xOffset, db.itemLevel.yOffset)
+	slot.ReforgedArmory.ItemLevelText:FontTemplate(LSM:Fetch('font', db.itemLevel.font), db.itemLevel.fontSize, db.itemLevel.fontOutline)
+	slot.ReforgedArmory.ItemLevelText:SetShown(db.itemLevel.enable)
 end
 
 function module:CreateGemTexture(slot, point, relativePoint, x, y, gemStep, spacing)
-    local prevGem = gemStep - 1
-    local texture = slot:CreateTexture()
-    texture:SetPoint(point, (gemStep == 1 and slot) or slot['RA_GemSlot'..prevGem], relativePoint, (gemStep == 1 and x) or spacing, (gemStep == 1 and x) or y)
-    texture:SetTexCoord(unpack(E.TexCoords))
-    texture:Size(14)
+	local prevGem = gemStep - 1
+	local texture = Engine.CreateTexture(slot)
+	texture:SetPoint(point, (gemStep == 1 and slot) or slot['RA_GemSlot'..prevGem], relativePoint, (gemStep == 1 and x) or spacing, (gemStep == 1 and x) or y)
+	texture:SetTexCoord(unpack(E.TexCoords))
+	texture:Size(14)
 
-    local backdrop = CreateFrame('Frame', nil, (gemStep == 1 and slot) or slot['RA_GemSlot'..prevGem..'Backdrop'])
-    backdrop:SetTemplate(nil, nil, true)
-    backdrop:SetBackdropColor(0,0,0,0)
-    backdrop:SetOutside(texture)
-    backdrop:Hide()
+	local backdrop = CreateFrame('Frame', nil, (gemStep == 1 and slot) or slot['RA_GemSlot'..prevGem..'Backdrop'])
+	backdrop:SetTemplate(nil, nil, true)
+	backdrop:SetBackdropColor(0,0,0,0)
+	backdrop:SetOutside(texture)
+	backdrop:Hide()
 
-    return texture, backdrop
+	return texture, backdrop
 end
 
 function module:GetEnchantPoints(id, db)
-    if not id or not db then return end
-    local x, y = db.enchant.xOffset, db.enchant.yOffset
-    local spacing = db.enchant.spacing or 0
+	if not id or not db then return end
+	local x, y = db.enchant.xOffset, db.enchant.yOffset
+	local spacing = db.enchant.spacing or 0
 
-    local MainHandSlot = db.enchant.MainHandSlot
-    local SecondaryHandSlot = db.enchant.SecondaryHandSlot
-    local RangedSlot = db.enchant.RangedSlot
+	local MainHandSlot = db.enchant.MainHandSlot
+	local SecondaryHandSlot = db.enchant.SecondaryHandSlot
+	local RangedSlot = db.enchant.RangedSlot
 
-    if id <= 5 or (id == 9 or id == 15) then						--* Left Side
-        return Engine.Values.SIDE_SLOTS_DIRECTION_TO_POINT['LEFT'][db.enchant.growthDirection], Engine.Values.SIDE_SLOTS_ANCHORPOINTS[db.enchant.anchorPoint], x, y, spacing
-    elseif (id >= 6 and id <= 8) or (id >= 10 and id <= 14) then	--* Right Side
-        return Engine.Values.SIDE_SLOTS_DIRECTION_TO_POINT['RIGHT'][db.enchant.growthDirection], Engine.Values.MIRROR_ANCHORPOINT[Engine.Values.SIDE_SLOTS_ANCHORPOINTS[db.enchant.anchorPoint]], -x, y, -spacing
-    elseif id == 16 then											--* MainHandSlot
-        return Engine.Values.DIRECTION_TO_POINT[MainHandSlot.growthDirection], MainHandSlot.anchorPoint, MainHandSlot.xOffset, MainHandSlot.yOffset, -spacing
-    elseif id == 17 then											--* SecondaryHandSlot
-        return Engine.Values.DIRECTION_TO_POINT[SecondaryHandSlot.growthDirection], SecondaryHandSlot.anchorPoint, SecondaryHandSlot.xOffset, SecondaryHandSlot.yOffset, -spacing
-    else															--* RangedSlot
-        return Engine.Values.DIRECTION_TO_POINT[RangedSlot.growthDirection], RangedSlot.anchorPoint, RangedSlot.xOffset, RangedSlot.yOffset, spacing
-    end
+	if id <= 5 or (id == 9 or id == 15) then						--* Left Side
+		return Engine.Values.SIDE_SLOTS_DIRECTION_TO_POINT['LEFT'][db.enchant.growthDirection], Engine.Values.SIDE_SLOTS_ANCHORPOINTS[db.enchant.anchorPoint], x, y, spacing
+	elseif (id >= 6 and id <= 8) or (id >= 10 and id <= 14) then	--* Right Side
+		return Engine.Values.SIDE_SLOTS_DIRECTION_TO_POINT['RIGHT'][db.enchant.growthDirection], Engine.Values.MIRROR_ANCHORPOINT[Engine.Values.SIDE_SLOTS_ANCHORPOINTS[db.enchant.anchorPoint]], -x, y, -spacing
+	elseif id == 16 then											--* MainHandSlot
+		return Engine.Values.DIRECTION_TO_POINT[MainHandSlot.growthDirection], MainHandSlot.anchorPoint, MainHandSlot.xOffset, MainHandSlot.yOffset, -spacing
+	elseif id == 17 then											--* SecondaryHandSlot
+		return Engine.Values.DIRECTION_TO_POINT[SecondaryHandSlot.growthDirection], SecondaryHandSlot.anchorPoint, SecondaryHandSlot.xOffset, SecondaryHandSlot.yOffset, -spacing
+	else															--* RangedSlot
+		return Engine.Values.DIRECTION_TO_POINT[RangedSlot.growthDirection], RangedSlot.anchorPoint, RangedSlot.xOffset, RangedSlot.yOffset, spacing
+	end
 end
 
 function module:GetGemPoints(id, db)
@@ -396,58 +171,46 @@ function module:GetGemPoints(id, db)
 	end
 end
 
-function module:GetSlotBackgroundPoints(id, db)
+function module:GetWarningPoints(id, db)
 	if not id or not db then return end
-	local x, y = db.xOffset, db.yOffset
-
-	if id <= 5 or (id == 9 or id == 15) then --* Left Side
-		return 'LEFT', 'LEFT', x, y
-	elseif (id >= 6 and id <= 8) or (id >= 10 and id <= 14) or id == 16 then	--* Right Side
-		return 'RIGHT', 'RIGHT', -x, y
-	else									 --* Left Side (RangedSlot)
-		return 'LEFT', 'LEFT', x, y
+	if id <= 5 or (id == 9 or id == 15) then						--* Left Side
+		return 'TOPRIGHT', 'TOPLEFT', 'BOTTOMRIGHT', 'BOTTOMLEFT', 8, 0, E.Border, 0, -E.Border, 0
+	elseif (id >= 6 and id <= 8) or (id >= 10 and id <= 14) then	--* Right Side
+		return 'TOPLEFT', 'TOPRIGHT', 'BOTTOMLEFT', 'BOTTOMRIGHT', 8, 0, E.Border, 0, -E.Border, 0
+	elseif id == 16 then											--* MainHandSlot
+		return 'TOPLEFT', 'BOTTOMLEFT', 'TOPRIGHT', 'BOTTOMRIGHT', 8, 0, 0, 0, 0, 0
+	elseif id == 17 then											--* SecondaryHandSlot
+		return 'TOPLEFT', 'BOTTOMLEFT', 'TOPRIGHT', 'BOTTOMRIGHT', 8, 0, 0, 0, 0, 0
+	else															--* RangedSlot
+		return 'TOPLEFT', 'BOTTOMLEFT', 'TOPRIGHT', 'BOTTOMRIGHT', 8, 0, 0, 0, 0, 0
 	end
 end
 
-function module:GetWarningPoints(id, db)
-    if not id or not db then return end
-    if id <= 5 or (id == 9 or id == 15) then						--* Left Side
-        return 'TOPRIGHT', 'TOPLEFT', 'BOTTOMRIGHT', 'BOTTOMLEFT', 8, 0, E.Border, 0, -E.Border, 0
-    elseif (id >= 6 and id <= 8) or (id >= 10 and id <= 14) then	--* Right Side
-        return 'TOPLEFT', 'TOPRIGHT', 'BOTTOMLEFT', 'BOTTOMRIGHT', 8, 0, E.Border, 0, -E.Border, 0
-    elseif id == 16 then											--* MainHandSlot
-        return 'TOPLEFT', 'BOTTOMLEFT', 'TOPRIGHT', 'BOTTOMRIGHT', 8, 0, 0, 0, 0, 0
-    elseif id == 17 then											--* SecondaryHandSlot
-        return 'TOPLEFT', 'BOTTOMLEFT', 'TOPRIGHT', 'BOTTOMRIGHT', 8, 0, 0, 0, 0, 0
-    else															--* RangedSlot
-        return 'TOPLEFT', 'BOTTOMLEFT', 'TOPRIGHT', 'BOTTOMRIGHT', 8, 0, 0, 0, 0, 0
-    end
-end
-
 function module:UpdateInspectInfo(_, arg1)
-    if not _G.InspectFrame then return end
+	if not _G.InspectFrame then return end
 
-    E:Delay(0.75, function()
-        if _G.InspectFrame and _G.InspectFrame:IsVisible() then
-            module:UpdatePageInfo(_G.InspectFrame, 'Inspect', arg1)
-        end
-    end)
-    module:UpdatePageInfo(_G.InspectFrame, 'Inspect', arg1)
+	E:Delay(0.75, function()
+		if _G.InspectFrame and _G.InspectFrame:IsVisible() then
+			module:UpdatePageInfo(_G.InspectFrame, 'Inspect', arg1)
+		end
+	end)
+	module:UpdatePageInfo(_G.InspectFrame, 'Inspect', arg1)
 end
 
 function module:UpdateCharacterInfo(event)
-    if (not E.db.cataarmory.character.enable)
-    or (whileOpenEvents[event] and not _G.CharacterFrame:IsShown()) then return end
+	if not _G.CharacterFrame or (not E.db.cataarmory.character.enable)
+	or (whileOpenEvents[event] and not _G.CharacterFrame:IsShown()) then return end
 
-    module:UpdatePageInfo(_G.CharacterFrame, 'Character')
+	module:UpdatePageInfo(_G.CharacterFrame, 'Character')
 end
 
 function module:UpdateCharacterItemLevel()
-    module:UpdateAverageString(_G.CharacterFrame, 'Character')
+	module:UpdateAverageString(_G.CharacterFrame, 'Character')
 end
 
 function module:ClearPageInfo(frame, which)
-	if not frame or not which then return end
+	if not frame or not which or not frame.ReforgedArmory then return end
+	frame.ReforgedArmory.scan = nil
 
 	if frame.ReforgedArmory.AvgItemLevel then
 		frame.ReforgedArmory.AvgItemLevel:Hide()
@@ -457,17 +220,18 @@ function module:ClearPageInfo(frame, which)
 	for slotName, info in pairs(Engine.GearList) do
 		local slot = _G[which..slotName]
 
-		if not info.ignored then
+		if slot and slot.ReforgedArmory and not info.ignored then
 			slot.ReforgedArmory.EnchantText:SetText('')
 			slot.ReforgedArmory.ItemLevelText:SetText('')
-			slot.ReforgedArmory.Warning:Hide()
+			slot.ReforgedArmory.WarningIndicator:Hide()
+			if slot.RA_DurabilityBar then slot.RA_DurabilityBar:Hide() end
 
 			for y = 1, 5 do
 				slot['RA_GemSlot'..y]:SetTexture()
 				slot['RA_GemSlot'..y..'Backdrop']:Hide()
 			end
 		end
-		if slot.ReforgedArmory.SlotBackground then
+		if slot and slot.ReforgedArmory and slot.ReforgedArmory.SlotBackground then
 			slot.ReforgedArmory.SlotBackground:Hide()
 		end
 	end
@@ -484,9 +248,11 @@ function module:UpdatePageStrings(i, iLevelDB, inspectItem, slotInfo, which)
 	local missingBuckle, missingGem, missingEnchant, warningMsg = false, false, false, ''
 	local slotName = inspectItem:GetName():gsub('Character', ''):gsub('Inspect', '')
 	local info = Engine.GearList[slotName]
-	local canEnchant = (which == 'Character' and info.isCharProf and info.isCharProf('Enchanting')) or info.canEnchant
+	local canEnchant = module:CanEnchantSlot(i, unit, info, itemLink, slotInfo.itemLevel)
 	local direction = info.direction
-	local isSkinned = E.private.skins.blizzard.enable and E.private.skins.blizzard.inpsect
+	local isSkinned = E.private.skins.blizzard.enable and E.private.skins.blizzard.inspect and inspectItem.backdrop
+
+	if not isCharPage then module:ConfigureSlotBackground(which, inspectItem) end
 
 	if not info.ignored then
 		do
@@ -495,8 +261,10 @@ function module:UpdatePageStrings(i, iLevelDB, inspectItem, slotInfo, which)
 			inspectItem.ReforgedArmory.EnchantText:SetPoint(point, inspectItem, relativePoint, x, y)
 			inspectItem.ReforgedArmory.EnchantText:FontTemplate(LSM:Fetch('font', db.enchant.font), db.enchant.fontSize, db.enchant.fontOutline)
 
+			inspectItem.ReforgedArmory.WarningIndicator.reason = ''
+			inspectItem.ReforgedArmory.WarningIndicator.showWarning = false
 			if itemLink then
-				if slotInfo.enchantText == '' and canEnchant then
+				if not slotInfo.hasEnchant and canEnchant then
 					missingEnchant = true
 					warningMsg = strjoin('', warningMsg, '|cffff0000', L["Not Enchanted"], '|r\n')
 				end
@@ -509,15 +277,15 @@ function module:UpdatePageStrings(i, iLevelDB, inspectItem, slotInfo, which)
 					missingBuckle = true
 					warningMsg = strjoin('', warningMsg, '|cffff0000', L["Missing Belt Buckle"], '|r\n')
 				end
-				inspectItem.ReforgedArmory.Warning.reason = warningMsg
-				inspectItem.ReforgedArmory.Warning.showWarning = missingEnchant or missingGem or missingBuckle or false
+				inspectItem.ReforgedArmory.WarningIndicator.reason = warningMsg
+				inspectItem.ReforgedArmory.WarningIndicator.showWarning = missingEnchant or missingGem or missingBuckle or false
 			end
-			local showWarning = db.warningIndicator.enable and inspectItem.ReforgedArmory.Warning.showWarning
+			local showWarning = db.warningIndicator.enable and inspectItem.ReforgedArmory.WarningIndicator.showWarning
 
 			--* Slot Background Warning Color
 			module:UpdateSlotBackground(which, inspectItem)
 
-			inspectItem.ReforgedArmory.Warning:SetShown(showWarning)
+			inspectItem.ReforgedArmory.WarningIndicator:SetShown(showWarning)
 
 			--* Enchant Text
 			inspectItem.ReforgedArmory.EnchantText:SetText(slotInfo.enchantText)
@@ -547,6 +315,7 @@ function module:UpdatePageStrings(i, iLevelDB, inspectItem, slotInfo, which)
 			inspectItem.backdrop:SetBackdropBorderColor(unpack(E.media.bordercolor))
 		end
 	else
+		if inspectItem.IconBorder then
 		if quality and quality > 1 then
 			r, g, b = GetItemQualityColor(quality)
 			inspectItem.IconBorder:SetVertexColor(r, g, b)
@@ -556,6 +325,7 @@ function module:UpdatePageStrings(i, iLevelDB, inspectItem, slotInfo, which)
 			inspectItem.IconBorder:SetShown(itemLink and true or false)
 		end
 
+		end
 		--* Durability
 		UpdateSlotDurabilityBar(inspectItem.RA_DurabilityBar, db.durability, slotInfo)
 	end
@@ -589,78 +359,84 @@ function module:UpdatePageStrings(i, iLevelDB, inspectItem, slotInfo, which)
 end
 
 function module:UpdateAverageString(frame, which, iLevelDB)
-    if not iLevelDB or not frame then return end
+	if not frame or not frame.ReforgedArmory or not frame.ReforgedArmory.AvgItemLevel then return end
+	iLevelDB = iLevelDB or (frame.ReforgedArmory.scan and frame.ReforgedArmory.scan.levels) or {}
 
-    local db = E.db.cataarmory[string.lower(which)]
-    local textOptions, frameOptions = db.avgItemLevel.text, db.avgItemLevel.frame
-    local isCharPage, avgItemLevel, avgTotal = which == 'Character'
+	local db = E.db.cataarmory[string.lower(which)]
+	local textOptions, frameOptions = db.avgItemLevel.text, db.avgItemLevel.frame
+	local isCharPage, avgItemLevel, avgTotal = which == 'Character'
 
-    if isCharPage then
-        --* Option to show one or the other or both?
-        avgTotal, avgItemLevel = E:GetPlayerItemLevel() -- rounded average, rounded equipped
-    else
-        avgItemLevel = E:CalculateAverageItemLevel(iLevelDB, frame.unit or 'target')
-    end
+	if isCharPage then
+		avgTotal, avgItemLevel = E:GetPlayerItemLevel() -- rounded average, rounded equipped
+		if not avgItemLevel then avgItemLevel = E:CalculateAverageItemLevel(iLevelDB, 'player') end
+	else
+		avgItemLevel = E:CalculateAverageItemLevel(iLevelDB, frame.unit or 'target')
+	end
 
-    if avgItemLevel then
-        frame.ReforgedArmory.AvgItemLevel.Text:SetText(avgItemLevel)
-        frame.ReforgedArmory.AvgItemLevel.Text:SetTextColor(textOptions.color.r, textOptions.color.g, textOptions.color.b)
-    else
-        frame.ReforgedArmory.AvgItemLevel.Text:SetText('')
-    end
+	if avgItemLevel then
+		frame.ReforgedArmory.AvgItemLevel.Text:SetText(avgItemLevel)
+		frame.ReforgedArmory.AvgItemLevel.Text:SetTextColor(textOptions.color.r, textOptions.color.g, textOptions.color.b)
+	else
+		frame.ReforgedArmory.AvgItemLevel.Text:SetText('')
+	end
 
-    frame.ReforgedArmory.AvgItemLevel:SetHeight(textOptions.fontSize + 6)
-    frame.ReforgedArmory.AvgItemLevel:SetShown(db.avgItemLevel.enable)
+	frame.ReforgedArmory.AvgItemLevel:SetHeight(textOptions.fontSize + 6)
+	frame.ReforgedArmory.AvgItemLevel:SetShown(db.avgItemLevel.enable)
 end
 
-function module:TryGearAgain(frame, which, i, iLevelDB, inspectItem)
-    E:Delay(0.05, function()
-        if which == 'Inspect' and (not frame or not frame.unit) then return end
-
-        local unit = (which == 'Character' and 'player') or frame.unit
-        local slotInfo = module:GetGearSlotInfo(unit, i)
-        if slotInfo == 'tooSoon' then return end
-
-        module:UpdatePageStrings(i, iLevelDB, inspectItem, slotInfo, which)
-    end)
+-- Every refresh owns its result table. Delayed work must still match both the
+-- refresh token and inspected GUID before writing into a visible frame.
+function module:TryGearAgain(frame, which, i, attempt, scan, inspectItem)
+	E:Delay(0.15 * attempt, function()
+		if not frame.ReforgedArmory or frame.ReforgedArmory.scan ~= scan then return end
+		local unit = which == 'Character' and 'player' or frame.unit
+		if not unit or UnitGUID(unit) ~= scan.guid then return end
+		if which == 'Inspect' and not frame:IsShown() then return end
+		local slotInfo = module:GetGearSlotInfo(unit, i)
+		if slotInfo == 'tooSoon' then
+			if attempt < 5 then module:TryGearAgain(frame, which, i, attempt + 1, scan, inspectItem) end
+			return
+		end
+		module:UpdatePageStrings(i, scan.levels, inspectItem, slotInfo, which)
+		module:UpdateAverageString(frame, which, scan.levels)
+	end)
 end
 
-do
-	local iLevelDB = {}
-	function module:UpdatePageInfo(frame, which, guid)
-		if not which or not frame then return end
-		if which == 'Inspect' and (not frame or not frame.unit or (guid and guid ~= 'target' and frame:IsShown() and UnitGUID(frame.unit) ~= guid)) then return end
-
-		wipe(iLevelDB)
-
-		local waitForItems
-		for slotName, info in pairs(Engine.GearList) do
-			local slot = _G[which..slotName]
-			if not info.ignored then
-				slot.ReforgedArmory.EnchantText:SetText('')
-				slot.ReforgedArmory.ItemLevelText:SetText('')
-
-				local unit = (which == 'Character' and 'player') or frame.unit
-				local slotInfo = module:GetGearSlotInfo(unit, info.slotID)
-				if slotInfo == 'tooSoon' then
-					if not waitForItems then waitForItems = true end
-					module:TryGearAgain(frame, which, info.slotID, iLevelDB, slot)
-				else
-					module:UpdatePageStrings(info.slotID, iLevelDB, slot, slotInfo, which)
-				end
+function module:UpdatePageInfo(frame, which, guid)
+	if not which or not frame or not frame.ReforgedArmory then return end
+	if not E.db.cataarmory[string.lower(which)].enable then return end
+	local unit = which == 'Character' and 'player' or frame.unit
+	if not unit then return end
+	local currentGUID = UnitGUID(unit)
+	if which == 'Inspect' and guid and guid ~= 'target' and guid ~= currentGUID then return end
+	local scan = { levels = {}, guid = currentGUID }
+	frame.ReforgedArmory.scan = scan
+	for slotName, info in pairs(Engine.GearList) do
+		local slot = _G[which..slotName]
+		if slot and slot.ReforgedArmory and not info.ignored then
+			slot.ReforgedArmory.EnchantText:SetText('')
+			slot.ReforgedArmory.ItemLevelText:SetText('')
+			slot.ReforgedArmory.WarningIndicator.showWarning = false
+			slot.ReforgedArmory.WarningIndicator:Hide()
+			for index = 1, 5 do
+				slot['RA_GemSlot'..index]:SetTexture(nil)
+				slot['RA_GemSlot'..index..'Backdrop']:Hide()
+			end
+			if slot.RA_DurabilityBar then slot.RA_DurabilityBar:Hide() end
+			local slotInfo = module:GetGearSlotInfo(unit, info.slotID)
+			if slotInfo == 'tooSoon' then
+				module:TryGearAgain(frame, which, info.slotID, 1, scan, slot)
+			else
+				module:UpdatePageStrings(info.slotID, scan.levels, slot, slotInfo, which)
 			end
 		end
-
-		if waitForItems then
-			E:Delay(0.10, module.UpdateAverageString, module, frame, which, iLevelDB)
-		else
-			module:UpdateAverageString(frame, which, iLevelDB)
-		end
 	end
+	module:UpdateAverageString(frame, which, scan.levels)
 end
 
 local function CreateAvgItemLevel(frame, which)
 	if not frame or not which then return end
+	if frame.ReforgedArmory.AvgItemLevel then return end
 
 	local db = E.db.cataarmory[string.lower(which)]
 	local textOptions, frameOptions = db.avgItemLevel.text, db.avgItemLevel.frame
@@ -670,13 +446,13 @@ local function CreateAvgItemLevel(frame, which)
 	textFrame:Size(170, 30)
 	textFrame:ClearAllPoints()
 	if isCharPage then
-		textFrame:SetPoint((frameOptions.attachTo == 'CharacterLevelText' or frameOptions.attachTo == 'PaperDollFrame') and 'TOP' or 'BOTTOM', frameOptions.attachTo, (frameOptions.attachTo == 'CharacterLevelText') and 'BOTTOM' or 'TOP', frameOptions.xOffset, frameOptions.yOffset)
+		textFrame:SetPoint((frameOptions.attachTo == 'CharacterLevelText' or frameOptions.attachTo == 'PaperDollFrame') and 'TOP' or 'BOTTOM', (_G[frameOptions.attachTo] or frame), (frameOptions.attachTo == 'CharacterLevelText') and 'BOTTOM' or 'TOP', frameOptions.xOffset, frameOptions.yOffset)
 	else
-		textFrame:SetPoint('TOP', frameOptions.attachTo, (frameOptions.attachTo == 'InspectLevelText') and 'BOTTOM' or 'TOP', frameOptions.xOffset, frameOptions.yOffset)
+		textFrame:SetPoint('TOP', (_G[frameOptions.attachTo] or frame), (frameOptions.attachTo == 'InspectLevelText') and 'BOTTOM' or 'TOP', frameOptions.xOffset, frameOptions.yOffset)
 	end
 
 	if not textFrame.Background then
-		textFrame.Background = textFrame:CreateTexture(nil, 'BACKGROUND')
+		textFrame.Background = Engine.CreateTexture(textFrame, nil, 'BACKGROUND')
 	end
 	textFrame.Background:SetTexture([[Interface\LevelUp\LevelUpTex]])
 	textFrame.Background:ClearAllPoints()
@@ -687,7 +463,7 @@ local function CreateAvgItemLevel(frame, which)
 	textFrame.Background:SetVertexColor(1, 1, 1, 0.7)
 
 	if not textFrame.TopLine then
-		textFrame.TopLine = textFrame:CreateTexture(nil, 'BACKGROUND')
+		textFrame.TopLine = Engine.CreateTexture(textFrame, nil, 'BACKGROUND')
 	end
 	textFrame.TopLine:SetDrawLayer('BACKGROUND', 2)
 	textFrame.TopLine:SetTexture([[Interface\LevelUp\LevelUpTex]])
@@ -698,7 +474,7 @@ local function CreateAvgItemLevel(frame, which)
 	textFrame.TopLine:Size(textFrame:GetWidth(), 7)
 
 	if not textFrame.BottomLine then
-		textFrame.BottomLine = textFrame:CreateTexture(nil, 'BACKGROUND')
+		textFrame.BottomLine = Engine.CreateTexture(textFrame, nil, 'BACKGROUND')
 	end
 	textFrame.BottomLine:SetDrawLayer('BACKGROUND', 2)
 	textFrame.BottomLine:SetTexture([[Interface\LevelUp\LevelUpTex]])
@@ -708,7 +484,7 @@ local function CreateAvgItemLevel(frame, which)
 	textFrame.BottomLine:SetVertexColor(frameOptions.color.r, frameOptions.color.g, frameOptions.color.b, frameOptions.color.a)
 	textFrame.BottomLine:Size(textFrame:GetWidth(), 7)
 
-	local text = textFrame:CreateFontString(nil, 'OVERLAY')
+	local text = Engine.CreateFontString(textFrame, nil, 'OVERLAY')
 	text:FontTemplate(LSM:Fetch('font', textOptions.font), textOptions.fontSize, textOptions.fontOutline)
 	text:SetText('')
 	text:SetPoint('CENTER', textOptions.xOffset, textOptions.yOffset)
@@ -720,32 +496,20 @@ local function CreateAvgItemLevel(frame, which)
 	textFrame:Hide()
 end
 
-local function Warning_OnEnter(frame)
-	if frame.reason then
-		_G.GameTooltip:SetOwner(frame, 'ANCHOR_RIGHT')
-		_G.GameTooltip:AddLine(frame.reason, 1, 1, 1)
-		_G.GameTooltip:Show()
-	end
-end
-
-local function Warning_OnLeave()
-	_G.GameTooltip:Hide()
-end
-
 function module:PaperDollFrame_SetLevel()
-    local db = E.db.cataarmory.character.levelText
-    if not db.enable then return end
+	local db = E.db.cataarmory.character.levelText
+	if not db.enable or not _G.CharacterLevelText or not _G.CharacterFrameTitleText then return end
 
-    _G.CharacterLevelText:ClearAllPoints()
-    _G.CharacterLevelText:SetPoint('TOP', _G.CharacterFrameTitleText, 'BOTTOM', db.xOffset, db.yOffset)
+	_G.CharacterLevelText:ClearAllPoints()
+	_G.CharacterLevelText:SetPoint('TOP', _G.CharacterFrameTitleText, 'BOTTOM', db.xOffset, db.yOffset)
 end
 
 function module:InspectPaperDollFrame_SetLevel()
-    local db = E.db.cataarmory.inspect.levelText
-    if not db.enable or not InspectLevelText then return end
+	local db = E.db.cataarmory.inspect.levelText
+	if not db.enable or not InspectLevelText or not InspectNameText then return end
 
-    _G.InspectLevelText:ClearAllPoints()
-    _G.InspectLevelText:SetPoint('TOP', _G.InspectNameText, 'BOTTOM', db.xOffset, db.yOffset)
+	_G.InspectLevelText:ClearAllPoints()
+	_G.InspectLevelText:SetPoint('TOP', _G.InspectNameText, 'BOTTOM', db.xOffset, db.yOffset)
 end
 
 function module:CreateSlotStrings(frame, which)
@@ -759,38 +523,21 @@ function module:CreateSlotStrings(frame, which)
 
 	for slotName, info in pairs(Engine.GearList) do
 		local slot = _G[which..slotName]
+		if slot then
 		slot.ReforgedArmory = slot.ReforgedArmory or {}
 
 		if not info.ignored then
 			--* Item Level
 			if not slot.ReforgedArmory.ItemLevelText then
-				slot.ReforgedArmory.ItemLevelText = slot:CreateFontString(nil, 'OVERLAY')
+				slot.ReforgedArmory.ItemLevelText = Engine.CreateFontString(slot, nil, 'OVERLAY')
 			end
 			module:UpdateItemLevelText(which, slot)
 
-			--* Warning
-			if not slot.ReforgedArmory.Warning then
-				slot.ReforgedArmory.Warning = CreateFrame('Frame', nil, slot)
-			end
-
-			do
-				local point1, relativePoint1, point2, relativePoint2, size, x1, y1, x2, y2, spacing = module:GetWarningPoints(info.slotID, db)
-				slot.ReforgedArmory.Warning:SetPoint(point1, slot, relativePoint1, x1, y1)
-				slot.ReforgedArmory.Warning:SetPoint(point2, slot, relativePoint2, x2, y2)
-				slot.ReforgedArmory.Warning:Size(size)
-				slot.ReforgedArmory.Warning.texture = slot.ReforgedArmory.Warning:CreateTexture(nil, 'BACKGROUND')
-				slot.ReforgedArmory.Warning.texture:SetInside()
-				slot.ReforgedArmory.Warning.texture:SetTexture(WarningTexture)
-				slot.ReforgedArmory.Warning.texture:SetVertexColor(1, 0, 0, 1)
-				slot.ReforgedArmory.Warning:SetFrameLevel(3)
-				slot.ReforgedArmory.Warning:SetScript('OnEnter', Warning_OnEnter)
-				slot.ReforgedArmory.Warning:SetScript('OnLeave', Warning_OnLeave)
-				slot.ReforgedArmory.Warning:Hide()
-			end
-
+			--* Warning Indicator
+			module:CreateWarningIndicator(which, slot, info)
 			--* Enchant Text
 			if not slot.ReforgedArmory.EnchantText then
-				slot.ReforgedArmory.EnchantText = slot:CreateFontString(nil, 'OVERLAY')
+				slot.ReforgedArmory.EnchantText = Engine.CreateFontString(slot, nil, 'OVERLAY')
 			end
 			slot.ReforgedArmory.EnchantText:FontTemplate(LSM:Fetch('font', enchant.font), enchant.fontSize, enchant.fontOutline)
 
@@ -803,465 +550,343 @@ function module:CreateSlotStrings(frame, which)
 			do
 				local point, relativePoint, x, y, spacing = module:GetGemPoints(info.slotID, db)
 				for u = 1, 5 do
-					slot['RA_GemSlot'..u], slot['RA_GemSlot'..u..'Backdrop'] = module:CreateGemTexture(slot, point, relativePoint, x, y, u, spacing)
+					if not slot['RA_GemSlot'..u] then
+						slot['RA_GemSlot'..u], slot['RA_GemSlot'..u..'Backdrop'] = module:CreateGemTexture(slot, point, relativePoint, x, y, u, spacing)
+					end
 				end
 			end
 
 			if which == 'Character' then
 				--* Durability Bar
-				CreateDurabilityBar(which, slot)
+				module:CreateDurabilityBar(which, slot)
 				module:ConfigDurabilityBar(which, slot)
 			end
 		end
 
 		--* Slot Background
 		if info.direction then
+			-- print('CreateSlotBackground', which, slotName)
 			module:CreateSlotBackground(which, slot)
 			module:ConfigureSlotBackground(which, slot)
 		end
 	end
 end
 
+end
+
 function module:InspectFrame_OnShow()
 	local frame = _G.InspectFrame
-	if not frame or frame.InspectInfoHooked then return end
-	local isSkinned = E.private.skins.blizzard.enable and E.private.skins.blizzard.inspect
-
-	--* Move Rotate Buttons on InspectFrame
-	if isSkinned then
-		_G.InspectModelFrameRotateLeftButton:ClearAllPoints()
-		_G.InspectModelFrameRotateLeftButton:SetPoint('TOPLEFT', _G.InspectFrame, 'TOPLEFT', 3, -3)
-		_G.InspectModelFrameRotateLeftButton:Show()
-		_G.InspectModelFrameRotateRightButton:ClearAllPoints()
-		_G.InspectModelFrameRotateRightButton:Point('TOPLEFT', _G.InspectModelFrameRotateLeftButton, 'TOPRIGHT', 3, 0)
-		_G.InspectModelFrameRotateRightButton:Show()
-
-		_G.InspectModelFrame:ClearAllPoints()
-		_G.InspectModelFrame:SetPoint('TOP', 0, -78)
-
-		_G.InspectSecondaryHandSlot:ClearAllPoints()
-		_G.InspectSecondaryHandSlot:SetPoint('BOTTOM', frame, 'BOTTOM', 0, 20)
-		_G.InspectMainHandSlot:ClearAllPoints()
-		_G.InspectMainHandSlot:SetPoint('TOPRIGHT', _G.InspectSecondaryHandSlot, 'TOPLEFT', -5, 0)
-
-		_G.InspectFrameCloseButton:ClearAllPoints()
-		_G.InspectFrameCloseButton:SetPoint('TOPRIGHT', frame, 'TOPRIGHT', -4, -4)
-
-		if frame.backdrop then
-			_G.InspectModelFrame:ClearAllPoints()
-			_G.InspectModelFrame:SetPoint('TOP', _G.InspectPaperDollFrame, 'TOP', -5, -88)
-
-			frame.backdrop:ClearAllPoints()
-			frame.backdrop:SetPoint('TOPLEFT', frame, 'TOPLEFT', 11, -12)
-			frame.backdrop:SetPoint('BOTTOMRIGHT', frame, 'BOTTOMRIGHT', 0, 50)
-
-			_G.InspectFrameTab1:ClearAllPoints(); _G.InspectFrameTab1:SetPoint('TOPLEFT', frame, 'BOTTOMLEFT', 1, 26)
-			_G.InspectFrameTab1:SetPoint('TOPLEFT', frame, 'BOTTOMLEFT', 1, 52)
-
-			_G.InspectHeadSlot:ClearAllPoints()
-			_G.InspectHeadSlot:SetPoint('TOPLEFT', _G.InspectPaperDollItemsFrame, 'TOPLEFT', 26, -74)
-			_G.InspectHandsSlot:ClearAllPoints()
-			_G.InspectHandsSlot:SetPoint('TOPRIGHT', _G.InspectPaperDollItemsFrame, 'TOPRIGHT', -15, -74)
-		end
-	else
-		_G.InspectModelFrameRotateLeftButton:ClearAllPoints()
-		_G.InspectModelFrameRotateLeftButton:SetPoint('BOTTOMLEFT', _G.InspectModelFrame, 'TOPLEFT', 0, -1)
-		_G.InspectModelFrameRotateRightButton:ClearAllPoints()
-		_G.InspectModelFrameRotateRightButton:Point('TOPLEFT', _G.InspectModelFrameRotateLeftButton, 'TOPRIGHT', -6, 0)
-	end
-
-	frame.InspectInfoHooked = true
+	if not frame then return end
+	-- Classic and retail use different model controls and slot arrangements.
+	-- Layout ownership stays with Blizzard or the active ElvUI skin.
+	module:SetupInspectPageInfo()
+	module:UpdateInspectPageFonts('Inspect', false)
+	module:UpdatePageInfo(frame, 'Inspect')
 end
 
 function module:SetupInspectPageInfo()
-    local frame = _G.InspectFrame
-    if frame then
-        module:CreateSlotStrings(frame, 'Inspect')
-    end
+	local frame = _G.InspectFrame
+	if frame then
+		module:CreateSlotStrings(frame, 'Inspect')
+	end
 end
 
 function module:UpdateInspectPageFonts(which, force)
-    if not which then return end
-    local frame = _G[which..'Frame']
-    if not frame then return end
-    if not frame:IsShown() then return end
+	if not which then return end
+	local frame = _G[which..'Frame']
+	if not frame or not frame.ReforgedArmory then return end
+	if not frame:IsShown() then return end
 
-    local unit = (which == 'Character' and 'player') or frame.unit
-    local isCharPage = which == 'Character'
-    local db = E.db.cataarmory[string.lower(which)]
-    local itemLevel, enchant, durability = db.itemLevel, db.enchant, db.durability
+	local unit = (which == 'Character' and 'player') or frame.unit
+	local isCharPage = which == 'Character'
+	local db = E.db.cataarmory[string.lower(which)]
+	local itemLevel, enchant, durability = db.itemLevel, db.enchant, db.durability
 
-    module:UpdateAvgItemLevel(which)
-    if isCharPage then
-        local controlsDisplayMode = db.model.controlsDisplayMode
-        if controlsDisplayMode == 'SHOW' then
-            _G.CharacterModelScene.ControlFrame:Show()
-        else
-            _G.CharacterModelScene.ControlFrame:Hide()
-        end
-    end
+	module:UpdateAvgItemLevel(which)
+	if isCharPage then module:UpdateModelControls() end
 
-    local slot, quality, iLvlTextColor, enchantTextColor
-    local qualityColor = {}
-    for slotName, info in pairs(Engine.GearList) do
-        slot = _G[which..slotName]
-        if slot then
-            if not info.ignored then
-                quality = GetInventoryItemQuality(unit, info.slotID)
-                if quality then
-                    qualityColor.r, qualityColor.g, qualityColor.b = GetItemQualityColor(quality)
-                end
+	local slot, quality, iLvlTextColor, enchantTextColor
+	local qualityColor = {}
+	for slotName, info in pairs(Engine.GearList) do
+		slot = _G[which..slotName]
+		if slot and slot.ReforgedArmory then
+			if not info.ignored then
+				wipe(qualityColor)
+				quality = GetInventoryItemQuality(unit, info.slotID)
+				if quality then
+					qualityColor.r, qualityColor.g, qualityColor.b = GetItemQualityColor(quality)
+				end
 
-                module:UpdateItemLevelText(which, slot)
-                iLvlTextColor = (itemLevel.qualityColor and qualityColor) or itemLevel.color
-                if iLvlTextColor and next(iLvlTextColor) then
-                    slot.ReforgedArmory.ItemLevelText:SetTextColor(iLvlTextColor.r, iLvlTextColor.g, iLvlTextColor.b)
-                end
+				module:UpdateItemLevelText(which, slot)
+				iLvlTextColor = (itemLevel.qualityColor and qualityColor) or itemLevel.color
+				if iLvlTextColor and next(iLvlTextColor) then
+					slot.ReforgedArmory.ItemLevelText:SetTextColor(iLvlTextColor.r, iLvlTextColor.g, iLvlTextColor.b)
+				end
 
-                do
-                    local point, relativePoint, x, y = module:GetEnchantPoints(info.slotID, db)
-                    slot.ReforgedArmory.EnchantText:ClearAllPoints()
-                    slot.ReforgedArmory.EnchantText:SetPoint(point, slot, relativePoint, x, y)
-                end
+				do
+					local point, relativePoint, x, y = module:GetEnchantPoints(info.slotID, db)
+					slot.ReforgedArmory.EnchantText:ClearAllPoints()
+					slot.ReforgedArmory.EnchantText:SetPoint(point, slot, relativePoint, x, y)
+				end
 
-                slot.ReforgedArmory.EnchantText:FontTemplate(LSM:Fetch('font', enchant.font), enchant.fontSize, enchant.fontOutline)
-                enchantTextColor = (enchant.qualityColor and qualityColor) or enchant.color
-                if enchantTextColor and next(enchantTextColor) then
-                    slot.ReforgedArmory.EnchantText:SetTextColor(enchantTextColor.r, enchantTextColor.g, enchantTextColor.b)
-                end
-                slot.ReforgedArmory.EnchantText:SetShown(enchant.enable)
+				slot.ReforgedArmory.EnchantText:FontTemplate(LSM:Fetch('font', enchant.font), enchant.fontSize, enchant.fontOutline)
+				enchantTextColor = (enchant.qualityColor and qualityColor) or enchant.color
+				if enchantTextColor and next(enchantTextColor) then
+					slot.ReforgedArmory.EnchantText:SetTextColor(enchantTextColor.r, enchantTextColor.g, enchantTextColor.b)
+				end
+				slot.ReforgedArmory.EnchantText:SetShown(enchant.enable)
 
-                if force then
-                    --* Durability Bar
-                    module:ConfigDurabilityBar(which, slot)
-                end
-            end
+				if force then
+					--* Durability Bar
+					module:ConfigDurabilityBar(which, slot)
+				end
+			end
 
-            if force then
-                --* Slot Background
-                module:ConfigureSlotBackground(which, slot)
-                module:UpdateSlotBackground(which, slot)
-            end
-        end
-    end
+			if force then
+				--* Slot Background
+				module:ConfigureSlotBackground(which, slot)
+				module:UpdateSlotBackground(which, slot)
+			end
+		end
+	end
 
-    if force then
-        module:UpdatePageInfo(frame, which, unit)
-    end
+	if force then
+		module:UpdatePageInfo(frame, which)
+	end
 end
 
---* Makes a table with Blizzards locale of the empty gem sockets which is used to help determine if missing a socket from a belt buckle
-local socketNames, socketTypes = {}, { EMPTY_SOCKET_META, EMPTY_SOCKET_BLUE, EMPTY_SOCKET_RED, EMPTY_SOCKET_YELLOW, EMPTY_SOCKET_NO_COLOR, EMPTY_SOCKET_PRISMATIC, EMPTY_SOCKET_COGWHEEL, EMPTY_SOCKET_HYDRAULIC }
-for _, socketName in pairs(socketTypes) do
-    socketNames[socketName] = true
+-- Read tooltip lines through structured data when available, otherwise the
+-- named GameTooltip font strings used by older clients.
+local socketNames = {}
+for _, name in pairs({ EMPTY_SOCKET_META, EMPTY_SOCKET_BLUE, EMPTY_SOCKET_RED,
+	EMPTY_SOCKET_YELLOW, EMPTY_SOCKET_NO_COLOR, EMPTY_SOCKET_PRISMATIC,
+	EMPTY_SOCKET_COGWHEEL, EMPTY_SOCKET_HYDRAULIC, EMPTY_SOCKET_TINKER,
+	EMPTY_SOCKET_DOMINATION, EMPTY_SOCKET_PUNCHCARD_RED, EMPTY_SOCKET_PUNCHCARD_YELLOW,
+	EMPTY_SOCKET_PUNCHCARD_BLUE, EMPTY_SOCKET_CYPHER }) do
+	if name then socketNames[name] = true end
 end
 
-local temp = {}
-temp.gems, temp.emptySockets, temp.filledSockets, temp.baseSocketCount = {}, {}, {}, 0
-function module:AcquireGemInfo(itemLink)
-    wipe(temp.gems)
-    wipe(temp.emptySockets)
-    wipe(temp.filledSockets)
-    temp.baseSocketCount = 0
-
-    local tt = E.ScanTooltip
-    for x = 1, tt:NumLines() do
-        local line = _G['ElvUI_ScanTooltipTextLeft'..x]
-        if line then
-            local lineText = line:GetText()
-            if x == 1 and lineText == RETRIEVING_ITEM_INFO then break end
-            if socketNames[lineText] then
-                temp.baseSocketCount = temp.baseSocketCount + 1
-                tinsert(temp.emptySockets, lineText)
-            end
-        end
-    end
-
-    for i = 1, 4 do
-        local tex = _G['ElvUI_ScanTooltipTexture'..i]
-        local texture = tex and tex:IsShown() and tex:GetTexture()
-        if texture then temp.gems[i] = texture end
-        if itemLink then
-            local gemName, gemLink = GetItemGem(itemLink, i)
-            if gemName then tinsert(temp.filledSockets, gemLink) end
-        end
-    end
-
-    return temp.gems, temp.emptySockets, temp.filledSockets, temp.baseSocketCount
+local function TooltipLines(tt)
+	if tt.GetTooltipData then
+		local data = tt:GetTooltipData()
+		if data and data.lines then return data.lines end
+	end
+	local lines = {}
+	for i = 1, tt:NumLines() do
+		local line = _G[tt:GetName()..'TextLeft'..i]
+		lines[i] = { leftText = line and line:GetText() }
+	end
+	return lines
 end
 
-local githubURL = 'https://github.com/Repooc/ReforgedArmory/issues'
-local missingIDs = {}
-local MATCH_ITEM_LEVEL = ITEM_LEVEL:gsub('%%d', '(%%d+)')
-local MATCH_ITEM_LEVEL_ALT = ITEM_LEVEL_ALT:gsub('%%d(%s?)%(%%d%)', '%%d+%1%%((%%d+)%%)')
-local MATCH_ITEM_UPGRADE = ITEM_UPGRADE_TOOLTIP_FORMAT
-MATCH_ITEM_UPGRADE = MATCH_ITEM_UPGRADE:gsub("([%(%)%.%+%-%*%?%[%]%^%$%%])", "%%%1")
-MATCH_ITEM_UPGRADE = MATCH_ITEM_UPGRADE:gsub("%%%%d", "(%%d+)")
-function module:GetGearSlotInfo(unit, slot, deepScan)
+function module:AcquireGemInfo(itemLink, lines)
+	local gems, emptySockets, filledSockets = {}, {}, {}
+	local tooltipName = E.ScanTooltip:GetName()
+	for index = 1, 5 do
+		local texture = _G[tooltipName..'Texture'..index]
+		if texture and texture:IsShown() and texture:GetTexture() then
+			gems[#gems + 1] = texture:GetTexture()
+		end
+	end
+	local hasTooltipSockets = #gems > 0
+	for _, line in ipairs(lines or TooltipLines(E.ScanTooltip)) do
+		if line.leftText and socketNames[line.leftText] then
+			emptySockets[#emptySockets + 1] = line.leftText
+		end
+	end
+	for i = 1, 5 do
+		local gemName, gemLink
+		if GetItemGem then gemName, gemLink = GetItemGem(itemLink, i) end
+		if gemLink then
+			filledSockets[#filledSockets + 1] = gemLink
+			local texture = (C_Item and C_Item.GetItemIconByID and C_Item.GetItemIconByID(gemLink))
+				or (_G.GetItemIcon and _G.GetItemIcon(gemLink))
+			if texture and not hasTooltipSockets then gems[#gems + 1] = texture end
+		end
+	end
+	return gems, emptySockets, filledSockets, #emptySockets + #filledSockets
+end
+
+local function FormatPattern(value)
+	if not value then return nil end
+	local pattern = value:gsub('([%(%)%.%+%-%*%?%[%]%^%$])', '%%%1')
+	return pattern:gsub('%%d', '(%%d+)')
+end
+local MATCH_ITEM_LEVEL = FormatPattern(ITEM_LEVEL)
+local MATCH_ITEM_LEVEL_ALT = FormatPattern(ITEM_LEVEL_ALT)
+local MATCH_ITEM_UPGRADE = FormatPattern(ITEM_UPGRADE_TOOLTIP_FORMAT)
+
+function module:GetGearSlotInfo(unit, slot)
 	local tt = E.ScanTooltip
-	tt:SetOwner(WorldFrame, 'ANCHOR_NONE')
-
-	if not tt.slotInfo then tt.slotInfo = {} else wipe(tt.slotInfo) end
-	local slotInfo = tt.slotInfo
-	slotInfo.durability = {}
-	slotInfo.itemQualityColors = {}
-	slotInfo.missingBeltBuckle = false
-
+	local slotInfo = { durability = { current = 0, max = 0, percent = 0 },
+		itemQualityColors = {}, gems = {}, emptySockets = {}, filledSockets = {},
+		enchantText = '', hasEnchant = false, missingBeltBuckle = false }
 	local itemLink = GetInventoryItemLink(unit, slot)
-	if not itemLink then return slotInfo end
-
-	--* Get Item Quality Info
+	if not itemLink then
+		if GetInventoryItemTexture(unit, slot) then return 'tooSoon' end
+		return slotInfo
+	end
+	local itemName = GetItemInfo(itemLink)
+	if not itemName then
+		if C_Item and C_Item.RequestLoadItemDataByID then C_Item.RequestLoadItemDataByID(tonumber(itemLink:match('item:(%d+)'))) end
+		return 'tooSoon'
+	end
 	local quality = GetInventoryItemQuality(unit, slot)
 	if quality then
 		slotInfo.itemQualityColors.r, slotInfo.itemQualityColors.g, slotInfo.itemQualityColors.b = GetItemQualityColor(quality)
 	end
-
-	local hasItem = tt:SetInventoryItem(unit, slot)
-	slotInfo.gems, slotInfo.emptySockets, slotInfo.filledSockets, slotInfo.baseSocketCount = module:AcquireGemInfo(itemLink)
-	
-	if UnitLevel(unit) >= 70 and slot == 6 and (#slotInfo.filledSockets + #slotInfo.emptySockets <= slotInfo.baseSocketCount) then
-		slotInfo.missingBeltBuckle = true
-	end
-	
-	--* Get Item Level Info
-	local info = hasItem and tt:GetTooltipData()
-	if info then
-		local firstLine = info.lines[1]
-		local firstText = firstLine and firstLine.leftText
-		if firstText == RETRIEVING_ITEM_INFO then
-			return 'tooSoon'
-		end
-
-		local colorblind = GetCVarBool('colorblindmode')
-		local numLines = E.Mists and (colorblind and 21 or 20) or (colorblind and 4 or 3)
-		for x = 2, numLines do
-			local line = info.lines[x]
-			if line then
-				local text = line.leftText
-				if text and text ~= '' then
-					local itemLevel = strmatch(text, MATCH_ITEM_LEVEL_ALT) or strmatch(text, MATCH_ITEM_LEVEL)
-					if itemLevel then
-						slotInfo.itemLevel = tonumber(itemLevel)
-					end
-					local cur, max = text:match(MATCH_ITEM_UPGRADE)
-                    if cur and max then
-                        slotInfo.currentUpgrade = tonumber(cur)
-                        slotInfo.maxUpgrade = tonumber(max)
-                    end
-				end
+	tt:SetOwner(WorldFrame, 'ANCHOR_NONE')
+	tt:ClearLines()
+	tt:SetInventoryItem(unit, slot)
+	local lines = TooltipLines(tt)
+	if lines[1] and lines[1].leftText == RETRIEVING_ITEM_INFO then return 'tooSoon' end
+	slotInfo.gems, slotInfo.emptySockets, slotInfo.filledSockets, slotInfo.baseSocketCount = module:AcquireGemInfo(itemLink, lines)
+	if GetDetailedItemLevelInfo then slotInfo.itemLevel = GetDetailedItemLevelInfo(itemLink) end
+	for _, line in ipairs(lines) do
+		local text = line.leftText
+		if text and text ~= '' then
+			local first, effective
+			if MATCH_ITEM_LEVEL_ALT then first, effective = text:match(MATCH_ITEM_LEVEL_ALT) end
+			local itemLevel = effective or first or (MATCH_ITEM_LEVEL and text:match(MATCH_ITEM_LEVEL))
+			if itemLevel then slotInfo.itemLevel = tonumber(itemLevel) end
+			if MATCH_ITEM_UPGRADE then
+				local current, maximum = text:match(MATCH_ITEM_UPGRADE)
+				slotInfo.currentUpgrade, slotInfo.maxUpgrade = tonumber(current), tonumber(maximum)
 			end
 		end
 	end
-
-	--* Get Durability Info
-	do
-		local current, max = GetInventoryItemDurability(slot)
-		if current and max and max > 0 then
-			local percent = current / max * 100
-			slotInfo.durability.current = current
-			slotInfo.durability.max = max
-			slotInfo.durability.percent = percent
-		else
-			slotInfo.durability.current = 0
-			slotInfo.durability.max = 0
-			slotInfo.durability.percent = 0
+	if not slotInfo.itemLevel then
+		local _, _, _, itemLevel = GetItemInfo(itemLink)
+		slotInfo.itemLevel = itemLevel
+	end
+	if unit == 'player' then
+		local current, maximum = GetInventoryItemDurability(slot)
+		if current and maximum and maximum > 0 then
+			slotInfo.durability = { current = current, max = maximum, percent = current / maximum * 100 }
 		end
 	end
-
-	local enchantID = tonumber(string.match(itemLink, 'item:%d+:(%d+):'))
-	if not enchantID then
-		slotInfo.enchantText = ''
-		return slotInfo
-	end
-
-	local userText = E.global.cataarmory.enchantStrings.UserReplaced[enchantID]
+	-- Belt-buckle availability depends on expansion and item requirements. The old
+	-- tooltip count cannot distinguish a natural socket from a buckle; omit that
+	-- warning until a reliable per-item rule is available.
+	local enchantID = tonumber(itemLink:match('item:%d+:(%d*):')) or 0
+	slotInfo.hasEnchant = enchantID > 0
+	if not slotInfo.hasEnchant then return slotInfo end
+	local strings = E.global.cataarmory.enchantStrings
+	local userText = strings.UserReplaced[enchantID]
 	local libText = E.Libs.GetEnchantList.GetEnchant(enchantID)
-	if userText and userText ~= '' then
-		slotInfo.enchantText = userText
-	elseif libText then
-		if E.db.cataarmory.enchant.abbreviate then
-			local abbreviations = E.global.cataarmory.enchantStrings.Abbreviations
-			local processedText = libText
-
-			for key, value in pairs(abbreviations) do
-				if value and value ~= '' and not abbreviations[value] then
-					processedText = gsub(processedText, key, value)
-				end
+	slotInfo.enchantText = userText and userText ~= '' and userText or libText or tostring(enchantID)
+	if E.db.cataarmory.enchant.abbreviate and (not userText or userText == '') then
+		for key, value in pairs(strings.Abbreviations) do
+			if value and value ~= '' and not strings.Abbreviations[value] then
+				local literal = key:gsub('([%(%)%.%+%-%*%?%[%]%^%$%%])', '%%%1')
+				slotInfo.enchantText = slotInfo.enchantText:gsub(literal, function() return value end)
 			end
-
-			libText = processedText
 		end
-
-		slotInfo.enchantText = libText
-	elseif not missingIDs[enchantID] then
-		missingIDs[enchantID] = true
-		local msg = format('The enchant id, *%s|r, seems to be missing from our database. Please open a ticket at |cff16c3f2[|r*|Hurl:'..githubURL..'|h'..githubURL..'|h|r|cff16c3f2]|r with the missing id and name of the enchant and/or provide screenshot mousing over the item with enchant that was found on %s. |cffFF0000If you do not provide the info or post a duplicate ticket, it will be closed without a response.|r', enchantID, itemLink):gsub('*', E.InfoColor)
-		module:Print(msg)
-		slotInfo.enchantText = ''
 	end
-
 	return slotInfo
 end
 
 local function HandleCharacterFrameExpand()
-    local db = E.db.cataarmory.character.expandButton
-    if _G.PaperDollFrame:IsVisible() or _G.PetPaperDollFrame:IsVisible() then
-        if _G.CharacterStatsPane:IsShown() ~= db.autoExpand then
-            _G.CharacterFrameExpandButton:Click()
-        end
-    end
-    _G.CharacterFrameExpandButton:SetShown(not db.hide)
+	local button, pane = _G.CharacterFrameExpandButton, _G.CharacterStatsPane
+	if not button or not pane then return end
+	local db = E.db.cataarmory.character.expandButton
+	local doll, pet = _G.PaperDollFrame, _G.PetPaperDollFrame
+	if (doll and doll:IsVisible()) or (pet and pet:IsVisible()) then
+		if pane:IsShown() ~= db.autoExpand then button:Click() end
+	end
+	button:SetShown(not db.hide)
 end
 
-local function ControlFrame_OnShow(frame)
-    local db = E.db.cataarmory.character.model
-    local controlsDisplayMode = db.controlsDisplayMode
-    if controlsDisplayMode == 'SHOW' then
-        frame:Show()
-    elseif controlsDisplayMode == 'HIDE' then
-        frame:Hide()
-    end
+function module:UpdateModelControls()
+	local scene = _G.CharacterModelScene
+	local controls = scene and scene.ControlFrame
+	if not controls then return end
+	local mode = E.db.cataarmory.character.model.controlsDisplayMode
+	local over = scene.ReforgedArmoryMouseOver or controls.ReforgedArmoryMouseOver
+	if _G.MouseIsOver then over = MouseIsOver(scene) or MouseIsOver(controls) end
+	controls:SetShown(mode == 'SHOW' or (mode == 'MOUSEOVER' and not not over))
 end
 
-local function ControlFrame_OnEnter(frame)
-    local db = E.db.cataarmory.character.model
-    local controlsDisplayMode = db.controlsDisplayMode
-    if controlsDisplayMode == 'HIDE' then
-        frame:Hide()
-    end
-
-end
-
-local function ControlFrame_OnLeave()
-    local db = E.db.cataarmory.character.model
-    local controlsDisplayMode = db.controlsDisplayMode
-    if controlsDisplayMode == 'SHOW' then
-        _G.CharacterModelScene.ControlFrame:Show()
-    end
+local function HookModelControls()
+	local scene = _G.CharacterModelScene
+	local controls = scene and scene.ControlFrame
+	if not controls or scene.ReforgedArmoryModelHooks then return end
+	for _, region in ipairs({ scene, controls }) do
+		module:SecureHookScript(region, 'OnEnter', function(self)
+			self.ReforgedArmoryMouseOver = true
+			module:UpdateModelControls()
+		end)
+		module:SecureHookScript(region, 'OnLeave', function(self)
+			self.ReforgedArmoryMouseOver = false
+			module:UpdateModelControls()
+		end)
+	end
+	module:SecureHookScript(controls, 'OnShow', function()
+		if E.db.cataarmory.character.model.controlsDisplayMode == 'HIDE' then controls:Hide() end
+	end)
+	module:SecureHookScript(controls, 'OnHide', function()
+		if E.db.cataarmory.character.enable and E.db.cataarmory.character.model.controlsDisplayMode == 'SHOW' then controls:Show() end
+	end)
+	scene.ReforgedArmoryModelHooks = true
 end
 
 local function CharacterFrame_OnShow()
-    module.UpdateCharacterInfo()
-    local isSkinned = E.private.skins.blizzard.enable and E.private.skins.blizzard.character
-
-    local frame = _G.CharacterFrame
-    if isSkinned then
-        CharacterMainHandSlot:ClearAllPoints()
-        CharacterMainHandSlot:SetPoint('BOTTOMLEFT', _G.PaperDollItemsFrame, 'BOTTOMLEFT', 106, -5)
-
-        if frame.BottomRightCorner then
-            frame.BottomRightCorner:ClearAllPoints()
-            frame.BottomRightCorner:SetPoint('BOTTOMRIGHT', frame, 'BOTTOMRIGHT', 0, -20)
-        end
-        if frame.BottomLeftCorner then
-            frame.BottomLeftCorner:ClearAllPoints()
-            frame.BottomLeftCorner:SetPoint('BOTTOMLEFT', frame, 'BOTTOMLEFT', 0, -20)
-        end
-        CharacterFrameTab1:ClearAllPoints()
-        CharacterFrameTab1:SetPoint('TOPLEFT', frame, 'BOTTOMLEFT', -10, -24)
-
-        if not frame.ReforgedArmory_Hooked then
-            _G.CharacterModelScene.BackgroundTopLeft:Hide()
-            _G.CharacterModelScene.BackgroundTopRight:Hide()
-            _G.CharacterModelScene.BackgroundBotLeft:Hide()
-            _G.CharacterModelScene.BackgroundBotRight:Hide()
-            _G.CharacterModelScene.backdrop:Hide()
-            _G.CharacterModelScene.BackgroundOverlay:Hide() --! Maybe use this over background images?
-            _G.CharacterModelScene.ControlFrame:HookScript('OnEnter', ControlFrame_OnEnter)
-            _G.CharacterModelScene.ControlFrame:HookScript('OnLeave', ControlFrame_OnLeave)
-            _G.CharacterModelScene.ControlFrame:HookScript('OnShow', ControlFrame_OnShow)
-            _G.CharacterModelScene:HookScript('OnLeave', ControlFrame_OnLeave)
-        end
-
-        local controlsDisplayMode = E.db.cataarmory.character.model.controlsDisplayMode
-        if controlsDisplayMode == 'SHOW' then
-            _G.CharacterModelScene.ControlFrame:Show()
-        else
-            _G.CharacterModelScene.ControlFrame:Hide()
-        end
-
-        frame.BottomLeftCorner:ClearAllPoints()
-        frame.BottomLeftCorner:SetPoint('BOTTOMLEFT', frame, 'BOTTOMLEFT', 0, -26)
-        frame.BottomRightCorner:ClearAllPoints()
-        frame.BottomRightCorner:SetPoint('BOTTOMRIGHT', frame, 'BOTTOMRIGHT', 0, -26)
-
-        frame.ReforgedArmory_Hooked = true
-    end
-
-    HandleCharacterFrameExpand()
-end
-
-local function HandleTabs()
-    if not E.private.skins.blizzard.enable or not E.private.skins.blizzard.character then return end
-
-    --* Using ElvUI function with offsets adjusted
-    local lastTab
-    for index, tab in next, { _G.CharacterFrameTab1, HasPetUI() and _G.CharacterFrameTab2 or nil, _G.CharacterFrameTab3, _G.CharacterFrameTab4, _G.CharacterFrameTab5 } do
-        tab:ClearAllPoints()
-
-        if index == 1 then
-            tab:Point('TOPLEFT', _G.CharacterFrame, 'BOTTOMLEFT', -10, -25)
-        else
-            tab:Point('TOPLEFT', lastTab, 'TOPRIGHT', -19, 0)
-        end
-
-        lastTab = tab
-    end
+	module:UpdateInspectPageFonts('Character', false)
+	module:UpdateCharacterInfo()
+	HookModelControls()
+	module:UpdateModelControls()
+	HandleCharacterFrameExpand()
 end
 
 function module:ToggleItemLevelInfo(setupCharacterPage)
-    if setupCharacterPage then
-        module:CreateSlotStrings(_G.CharacterFrame, 'Character')
-    end
+	if setupCharacterPage then
+		module:CreateSlotStrings(_G.CharacterFrame, 'Character')
+	end
 
-    if E.db.cataarmory.character.enable then
-        module:RegisterEvent('PLAYER_EQUIPMENT_CHANGED', 'UpdateCharacterInfo')
-        module:RegisterEvent('UPDATE_INVENTORY_DURABILITY', 'UpdateCharacterInfo')
-        module:RegisterEvent('PLAYER_AVG_ITEM_LEVEL_UPDATE', 'UpdateCharacterItemLevel')
-        module:RegisterEvent('COMPANION_UPDATE', HandleTabs)
+	if E.db.cataarmory.character.enable then
+		module:RegisterEvent('PLAYER_EQUIPMENT_CHANGED', 'UpdateCharacterInfo')
+		module:RegisterEvent('SKILL_LINES_CHANGED', 'UpdateCharacterInfo')
+		module:RegisterEvent('UPDATE_INVENTORY_DURABILITY', 'UpdateCharacterInfo')
+		module:RegisterEvent('PLAYER_AVG_ITEM_LEVEL_UPDATE', 'UpdateCharacterItemLevel')
 
-        if not module:IsHooked(_G.CharacterFrame, 'OnShow') then
-            module:SecureHookScript(_G.CharacterFrame, 'OnShow', CharacterFrame_OnShow)
-        end
-        if not module:IsHooked(_G.CharacterFrame, 'ShowSubFrame') then
-            module:SecureHook(_G.CharacterFrame, 'ShowSubFrame', HandleCharacterFrameExpand)
-        end
-        if not module:IsHooked(_G.CharacterFrame, 'UpdateTabBounds') then
-            module:SecureHook(_G.CharacterFrame, 'UpdateTabBounds', HandleTabs)
-        end
+		if _G.CharacterFrame and not module:IsHooked(_G.CharacterFrame, 'OnShow') then
+			module:SecureHookScript(_G.CharacterFrame, 'OnShow', CharacterFrame_OnShow)
+		end
+		if _G.CharacterFrame and _G.CharacterFrame.ShowSubFrame and not module:IsHooked(_G.CharacterFrame, 'ShowSubFrame') then
+			module:SecureHook(_G.CharacterFrame, 'ShowSubFrame', HandleCharacterFrameExpand)
+		end
 
-        if not setupCharacterPage then
-            module:UpdateCharacterInfo()
-        end
-    else
-        module:UnregisterEvent('PLAYER_EQUIPMENT_CHANGED')
-        module:UnregisterEvent('UPDATE_INVENTORY_DURABILITY')
-        module:UnregisterEvent('PLAYER_AVG_ITEM_LEVEL_UPDATE')
-        module:UnregisterEvent('COMPANION_UPDATE')
 
-        if module:IsHooked(_G.CharacterFrame, 'OnShow') then
-            module:Unhook(_G.CharacterFrame, 'OnShow')
-        end
-        if not module:IsHooked(_G.CharacterFrame, 'ShowSubFrame') then
-            module:Unhook(_G.CharacterFrame, 'ShowSubFrame')
-        end
-        if not module:IsHooked(_G.CharacterFrame, 'UpdateTabBounds') then
-            module:Unhook(_G.CharacterFrame, 'UpdateTabBounds')
-        end
-        module:ClearPageInfo(_G.CharacterFrame, 'Character')
-    end
+		if not setupCharacterPage then
+			module:UpdateCharacterInfo()
+		end
+	else
+		module:UnregisterEvent('PLAYER_EQUIPMENT_CHANGED')
+		module:UnregisterEvent('SKILL_LINES_CHANGED')
+		module:UnregisterEvent('UPDATE_INVENTORY_DURABILITY')
+		module:UnregisterEvent('PLAYER_AVG_ITEM_LEVEL_UPDATE')
 
-    if E.db.cataarmory.inspect.enable then
-        module:RegisterEvent('INSPECT_READY', 'UpdateInspectInfo')
-        if IsAddOnLoaded('Blizzard_InspectUI') and not module:IsHooked(_G.InspectFrame, 'OnShow') then
-            module:SecureHookScript(_G.InspectFrame, 'OnShow', module.InspectFrame_OnShow)
-        end
-        module:UpdateInspectInfo()
-    else
-        module:UnregisterEvent('INSPECT_READY')
-        if IsAddOnLoaded('Blizzard_InspectUI') and module:IsHooked(_G.InspectFrame, 'OnShow') then
-            module:Unhook(_G.InspectFrame, 'OnShow')
-        end
-        module:ClearPageInfo(_G.InspectFrame, 'Inspect')
-    end
+		if module:IsHooked(_G.CharacterFrame, 'OnShow') then
+			module:Unhook(_G.CharacterFrame, 'OnShow')
+		end
+		if _G.CharacterFrame and _G.CharacterFrame.ShowSubFrame and module:IsHooked(_G.CharacterFrame, 'ShowSubFrame') then
+			module:Unhook(_G.CharacterFrame, 'ShowSubFrame')
+		end
+
+		module:ClearPageInfo(_G.CharacterFrame, 'Character')
+	end
+
+	if E.db.cataarmory.inspect.enable then
+		module:RegisterEvent('INSPECT_READY', 'UpdateInspectInfo')
+		if IsAddOnLoaded('Blizzard_InspectUI') and not module:IsHooked(_G.InspectFrame, 'OnShow') then
+			module:SecureHookScript(_G.InspectFrame, 'OnShow', module.InspectFrame_OnShow)
+		end
+		module:UpdateInspectInfo()
+	else
+		module:UnregisterEvent('INSPECT_READY')
+		if IsAddOnLoaded('Blizzard_InspectUI') and module:IsHooked(_G.InspectFrame, 'OnShow') then
+			module:Unhook(_G.InspectFrame, 'OnShow')
+		end
+		module:ClearPageInfo(_G.InspectFrame, 'Inspect')
+	end
 end

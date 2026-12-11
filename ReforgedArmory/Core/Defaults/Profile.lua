@@ -1,4 +1,6 @@
-local _, _, _, P = unpack(ElvUI)
+local _, Engine = ...
+local P = {}
+Engine.ProfileDefaults = P
 
 local AvgItemLevel = {
 	enable = true,
@@ -100,6 +102,16 @@ P.cataarmory = {
 			yOffset = 0,
 			thickness = 5,
 			text = CopyTable(SharedDurabilityTextOptions),
+			-- text = {
+			-- 	enable = true,
+			-- 	font = 'PT Sans Narrow',
+			-- 	fontSize = 9,
+			-- 	fontOutline = 'OUTLINE',
+			-- 	customColor = { r = 1, g = 1, b = 1 },
+			-- 	useCustomColor = false, --* Text shows as the color of durability if true, color settings if false
+			-- 	format = 'PERCENT', --* Valid options PERCENT, FULL, BOTH
+			--* CURRENT, CURRENT_MAX CURRENT_MAX_PERCENT, PERCENT
+			-- },
 			MainHandSlot = {
 				anchorPoint = 'LEFT',
 				lengthOffset = 0,
@@ -107,6 +119,15 @@ P.cataarmory = {
 				yOffset = 0,
 				thickness = 5,
 				text = CopyTable(SharedDurabilityTextOptions),
+				-- text = {
+				-- 	enable = true,
+				-- 	font = 'PT Sans Narrow',
+				-- 	fontSize = 9,
+				-- 	fontOutline = 'OUTLINE',
+				-- 	customColor = { r = 1, g = 1, b = 1 },
+				-- 	useCustomColor = false, --* Text shows as the color of durability if true, color settings if false
+				-- 	format = 'PERCENT', --* Valid options PERCENT, FULL, BOTH
+				-- },
 			},
 			SecondaryHandSlot = {
 				anchorPoint = 'LEFT',
@@ -115,6 +136,15 @@ P.cataarmory = {
 				yOffset = 0,
 				thickness = 5,
 				text = CopyTable(SharedDurabilityTextOptions),
+				-- text = {
+				-- 	enable = true,
+				-- 	font = 'PT Sans Narrow',
+				-- 	fontSize = 9,
+				-- 	fontOutline = 'OUTLINE',
+				-- 	customColor = { r = 1, g = 1, b = 1 },
+				-- 	useCustomColor = false, --* Text shows as the color of durability if true, color settings if false
+				-- 	format = 'PERCENT', --* Valid options PERCENT, FULL, BOTH
+				-- },
 			},
 			RangedSlot = {
 				anchorPoint = 'LEFT',
@@ -123,6 +153,15 @@ P.cataarmory = {
 				yOffset = 0,
 				thickness = 5,
 				text = CopyTable(SharedDurabilityTextOptions),
+				-- text = {
+				-- 	enable = true,
+				-- 	font = 'PT Sans Narrow',
+				-- 	fontSize = 9,
+				-- 	fontOutline = 'OUTLINE',
+				-- 	customColor = { r = 1, g = 1, b = 1 },
+				-- 	useCustomColor = false, --* Text shows as the color of durability if true, color settings if false
+				-- 	format = 'PERCENT', --* Valid options PERCENT, FULL, BOTH
+				-- },
 			},
 		},
 		enchant = CopyTable(Enchant),
