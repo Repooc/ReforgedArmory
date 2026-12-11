@@ -90,6 +90,8 @@ local SharedDurabilityTextOptions = {
 	useCustomColor = false, -- Use the configured text color when true; otherwise use the durability color.
 	format = 'PERCENT', -- CURRENT, CURRENT_MAX, CURRENT_MAX_PERCENT, or PERCENT; FULL/BOTH are legacy aliases.
 	rotation = 0,
+	xOffset = 0,
+	yOffset = 0,
 }
 
 P.reforgedArmory = {

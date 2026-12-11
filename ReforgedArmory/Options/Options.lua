@@ -193,8 +193,11 @@ local function GetOptionsTable_DurabilityTextGroup(which, groupName, order, subP
 	text.args.fontOutline = ACH:FontFlags(L["Font Outline"], nil, 7)
 	text.args.fontSize = ACH:Range(L["Font Size"], nil, 8, C.Values.FontSize)
 	text.args.spacer3 = ACH:Spacer(10, 'full')
+	text.args.xOffset = ACH:Range(L["X-Offset"], nil, 11, { min = -100, max = 100, step = 1 })
+	text.args.yOffset = ACH:Range(L["Y-Offset"], nil, 12, { min = -100, max = 100, step = 1 })
+	text.args.spacer4 = ACH:Spacer(13, 'full')
 
-	text.args.format = ACH:Select(L["Format"], nil, 10, Engine.Values.Durability.TextFormat)
+	text.args.format = ACH:Select(L["Format"], nil, 14, Engine.Values.Durability.TextFormat)
 
 	return text
 end

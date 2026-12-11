@@ -160,6 +160,8 @@ function module:ConfigDurabilityBar(which, slot)
 	bar:SetOrientation(isBarHorizontal and 'HORIZONTAL' or 'VERTICAL')
 
 	bar.Text:FontTemplate(LSM:Fetch('font', barDB.text.font), barDB.text.fontSize, barDB.text.fontOutline)
+	bar.Text:ClearAllPoints()
+	bar.Text:SetPoint('CENTER', bar, 'CENTER', barDB.text.xOffset or 0, barDB.text.yOffset or 0)
 	if bar.Text.SetRotation then bar.Text:SetRotation(math.rad(barDB.text.rotation or 0)) end
 
 	bar.Text:SetShown(barDB.text.enable)
