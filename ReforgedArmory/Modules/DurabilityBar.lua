@@ -33,9 +33,6 @@ function module:CreateDurabilityBar(which, slot)
 	local bar = CreateFrame('StatusBar', '$parent.RA_DurabilityBar', slot)
 	slot.RA_DurabilityBar = bar
 	bar:Hide()
-	-- bar:HookScript('OnSizeChanged', function(frame, width, height)
-	-- 	print('OnSizeChanged', frame:GetName(), width, height)
-	-- end)
 	bar:SetStatusBarTexture([[Interface\TargetingFrame\UI-StatusBar]])
 	bar:SetFrameStrata('HIGH')
 	bar:SetFrameLevel(5)
@@ -45,17 +42,10 @@ function module:CreateDurabilityBar(which, slot)
 	backdrop:SetFrameLevel(math.max(0, bar:GetFrameLevel() - 1))
 	bar.backdrop = backdrop
 
-	--! Disabled for now
 	bar.Text = Engine.CreateFontString(bar, nil, 'OVERLAY')
-	-- bar.Text:FontTemplate(LSM:Fetch('font', db.text.font), db.text.fontSize, db.text.fontOutline)
 	bar.Text:FontTemplate(LSM:Fetch('font', 'PT Sans Narrow'), 9, 'OUTLINE')
 	bar.Text:SetPoint('CENTER')
 	bar.Text:SetText('')
-
-	-- bar.bg = Engine.CreateTexture(bar, nil, 'BORDER')
-	-- -- bar.bg:SetTexture(E.media.blankTex)
-	-- bar.bg:SetAllPoints()
-	-- bar.bg:Show()
 
 	local holder = CreateFrame('Frame', nil, bar)
 	bar.Holder = holder
@@ -105,8 +95,6 @@ function module:ConfigDurabilityBar(which, slot)
 
 	bar:SetFrameStrata(db.frameStrata)
 	bar:SetFrameLevel(tonumber(db.frameLevel) or 5)
-	-- bar:SetStatusBarTexture(GradientTexture)
-	-- bar.backdrop:SetBackdropBorderColor(1, 0, 0, 1)
 
 	bar.Holder:ClearAllPoints()
 	if barDB.anchorPoint == 'LEFT' then

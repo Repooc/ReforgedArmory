@@ -2,8 +2,6 @@ local _, Engine = ...
 local E, L = Engine.Runtime, Engine.L
 local module = Engine.module
 local CreateFrame = Engine.CreateFrame
--- local S = E:GetModule('Skins')
--- local LSM = E.Libs.LSM
 local GradientTexture = [[Interface\AddOns\ReforgedArmory\Media\Gradient]]
 
 function module:CreateSlotBackground(which, slot)

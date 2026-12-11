@@ -193,8 +193,6 @@ local function GetOptionsTable_DurabilityTextGroup(which, groupName, order, subP
 	text.args.fontOutline = ACH:FontFlags(L["Font Outline"], nil, 7)
 	text.args.fontSize = ACH:Range(L["Font Size"], nil, 8, C.Values.FontSize)
 	text.args.spacer3 = ACH:Spacer(10, 'full')
-	-- text.args.xOffset = ACH:Range(L["X-Offset"], nil, 6, { min = -100, max = 100, step = 1 })
-	-- text.args.yOffset = ACH:Range(L["Y-Offset"], nil, 7, { min = -100, max = 100, step = 1 })
 
 	text.args.format = ACH:Select(L["Format"], nil, 10, Engine.Values.Durability.TextFormat)
 
@@ -229,8 +227,6 @@ local function GetOptionsTable_DurabilityGroup(which, groupName)
 	MainHandSlot.args.lengthOffset = ACH:Range(L["Length Offset"], L["Adjust the durability bar's length to fit the equipment slot."], 16, { min = MIN_BAR_LENGTHOFFSET, max = MAX_BAR_LENGTHOFFSET, step = 1 })
 	MainHandSlot.args.thickness = ACH:Range(L["Thickness"], L["Set the durability bar's thickness."], 17, { min = MIN_BAR_THICKNESS, max = MAX_BAR_THICKNESS, step = 1 })
 
-	-- MainHandSlot.args.text = ACH:Group(L["Text Options"], nil, 18, nil, function(info) return actionPath(info, which, groupName, 'MainHandSlot,text') end, function(info, ...) actionPath(info, which, groupName, 'MainHandSlot', 'text', ...) end)
-	-- MainHandSlot.args.text.inline = true
 	MainHandSlot.args.text = GetOptionsTable_DurabilityTextGroup(which, groupName, 20,'MainHandSlot,text')
 
 	--* Secondary Hand Slot
@@ -244,8 +240,6 @@ local function GetOptionsTable_DurabilityGroup(which, groupName)
 	SecondaryHandSlot.args.lengthOffset = ACH:Range(L["Length Offset"], L["Adjust the durability bar's length to fit the equipment slot."], 16, { min = MIN_BAR_LENGTHOFFSET, max = MAX_BAR_LENGTHOFFSET, step = 1 })
 	SecondaryHandSlot.args.thickness = ACH:Range(L["Thickness"], L["Set the durability bar's thickness."], 17, { min = MIN_BAR_THICKNESS, max = MAX_BAR_THICKNESS, step = 1 })
 
-	-- SecondaryHandSlot.args.text = ACH:Group(L["Text Options"], nil, 18, nil, function(info) return actionPath(info, which, groupName, 'MainHandSlot,text') end, function(info, ...) actionPath(info, which, groupName, 'MainHandSlot', 'text', ...) end)
-	-- SecondaryHandSlot.args.text.inline = true
 	SecondaryHandSlot.args.text = GetOptionsTable_DurabilityTextGroup(which, groupName, 20, 'SecondaryHandSlot,text')
 
 	--* Ranged Slot
@@ -260,8 +254,6 @@ local function GetOptionsTable_DurabilityGroup(which, groupName)
 	RangedSlot.args.lengthOffset = ACH:Range(L["Length Offset"], L["Adjust the durability bar's length to fit the equipment slot."], 16, { min = MIN_BAR_LENGTHOFFSET, max = MAX_BAR_LENGTHOFFSET, step = 1 })
 	RangedSlot.args.thickness = ACH:Range(L["Thickness"], L["Set the durability bar's thickness."], 17, { min = MIN_BAR_THICKNESS, max = MAX_BAR_THICKNESS, step = 1 })
 
-	-- RangedSlot.args.text = ACH:Group(L["Text Options"], nil, 18, nil, function(info) return actionPath(info, which, groupName, 'MainHandSlot,text') end, function(info, ...) actionPath(info, which, groupName, 'MainHandSlot', 'text', ...) end)
-	-- RangedSlot.args.text.inline = true
 	RangedSlot.args.text = GetOptionsTable_DurabilityTextGroup(which, groupName, 20, 'RangedSlot,text')
 
 	return config

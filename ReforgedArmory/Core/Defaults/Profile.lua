@@ -87,8 +87,8 @@ local SharedDurabilityTextOptions = {
 	fontSize = 9,
 	fontOutline = 'OUTLINE',
 	color = { r = 1, g = 1, b = 1 },
-	useCustomColor = false, --* Text shows as the color of durability if true, color settings if false
-	format = 'PERCENT', --* Valid options PERCENT, FULL, BOTH
+	useCustomColor = false, -- Use the configured text color when true; otherwise use the durability color.
+	format = 'PERCENT', -- CURRENT, CURRENT_MAX, CURRENT_MAX_PERCENT, or PERCENT; FULL/BOTH are legacy aliases.
 	rotation = 0,
 }
 
@@ -114,24 +114,14 @@ P.reforgedArmory = {
 		durability = {
 			enable = true,
 			mouseover = true,
-			frameStrata = 'HIGH',	--! NYI
-			frameLevel = '5', 		--! NYI
+			frameStrata = 'HIGH',
+			frameLevel = '5',
 			anchorPoint = 'INSIDE',
 			lengthOffset = 0,
 			xOffset = 0,
 			yOffset = 0,
 			thickness = 5,
 			text = CopyTable(SharedDurabilityTextOptions),
-			-- text = {
-			-- 	enable = true,
-			-- 	font = 'PT Sans Narrow',
-			-- 	fontSize = 9,
-			-- 	fontOutline = 'OUTLINE',
-			-- 	customColor = { r = 1, g = 1, b = 1 },
-			-- 	useCustomColor = false, --* Text shows as the color of durability if true, color settings if false
-			-- 	format = 'PERCENT', --* Valid options PERCENT, FULL, BOTH
-			--* CURRENT, CURRENT_MAX CURRENT_MAX_PERCENT, PERCENT
-			-- },
 			MainHandSlot = {
 				anchorPoint = 'LEFT',
 				lengthOffset = 0,
@@ -139,15 +129,6 @@ P.reforgedArmory = {
 				yOffset = 0,
 				thickness = 5,
 				text = CopyTable(SharedDurabilityTextOptions),
-				-- text = {
-				-- 	enable = true,
-				-- 	font = 'PT Sans Narrow',
-				-- 	fontSize = 9,
-				-- 	fontOutline = 'OUTLINE',
-				-- 	customColor = { r = 1, g = 1, b = 1 },
-				-- 	useCustomColor = false, --* Text shows as the color of durability if true, color settings if false
-				-- 	format = 'PERCENT', --* Valid options PERCENT, FULL, BOTH
-				-- },
 			},
 			SecondaryHandSlot = {
 				anchorPoint = 'LEFT',
@@ -156,15 +137,6 @@ P.reforgedArmory = {
 				yOffset = 0,
 				thickness = 5,
 				text = CopyTable(SharedDurabilityTextOptions),
-				-- text = {
-				-- 	enable = true,
-				-- 	font = 'PT Sans Narrow',
-				-- 	fontSize = 9,
-				-- 	fontOutline = 'OUTLINE',
-				-- 	customColor = { r = 1, g = 1, b = 1 },
-				-- 	useCustomColor = false, --* Text shows as the color of durability if true, color settings if false
-				-- 	format = 'PERCENT', --* Valid options PERCENT, FULL, BOTH
-				-- },
 			},
 			RangedSlot = {
 				anchorPoint = 'LEFT',
@@ -173,15 +145,6 @@ P.reforgedArmory = {
 				yOffset = 0,
 				thickness = 5,
 				text = CopyTable(SharedDurabilityTextOptions),
-				-- text = {
-				-- 	enable = true,
-				-- 	font = 'PT Sans Narrow',
-				-- 	fontSize = 9,
-				-- 	fontOutline = 'OUTLINE',
-				-- 	customColor = { r = 1, g = 1, b = 1 },
-				-- 	useCustomColor = false, --* Text shows as the color of durability if true, color settings if false
-				-- 	format = 'PERCENT', --* Valid options PERCENT, FULL, BOTH
-				-- },
 			},
 		},
 		enchant = CopyTable(Enchant),
@@ -248,7 +211,7 @@ P.reforgedArmory.character.avgItemLevel.frame.attachTo = 'CharacterLevelText'
 P.reforgedArmory.character.avgItemLevel.frame.yOffset = 2
 
 --* Enchant
-P.reforgedArmory.character.enchant.mouseover = false --! NYI
+P.reforgedArmory.character.enchant.mouseover = false
 P.reforgedArmory.character.enchant.color = {r = 0, g = 0.99, b = 0}
 P.reforgedArmory.character.enchant.qualityColor = false
 P.reforgedArmory.character.enchant.fontSize = 13
@@ -283,7 +246,7 @@ P.reforgedArmory.character.itemLevel.qualityColor = true
 P.reforgedArmory.inspect.avgItemLevel.frame.attachTo = 'InspectLevelText'
 
 --* Enchant
-P.reforgedArmory.inspect.enchant.mouseover = false --! NYI
+P.reforgedArmory.inspect.enchant.mouseover = false
 P.reforgedArmory.inspect.enchant.color = {r = 0, g = 0.99, b = 0}
 P.reforgedArmory.inspect.enchant.qualityColor = false
 P.reforgedArmory.inspect.enchant.fontSize = 13
