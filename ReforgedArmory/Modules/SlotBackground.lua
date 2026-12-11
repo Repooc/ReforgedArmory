@@ -82,11 +82,14 @@ function module:GetSlotBackgroundPoints(id, db)
 	if not id or not db then return end
 	local x, y = db.xOffset, db.yOffset
 
-	if id <= 5 or (id == 9 or id == 15) then --* Left Side
+	if id <= 5 or (id == 9 or id == 15) then
+		--* Left Side
 		return 'LEFT', 'LEFT', x, y
-	elseif (id >= 6 and id <= 8) or (id >= 10 and id <= 14) or id == 16 then	--* Right Side
+	elseif (id >= 6 and id <= 8) or (id >= 10 and id <= 14) or id == 16 then
+		--* Right Side
 		return 'RIGHT', 'RIGHT', -x, y
-	else									 --* Left Side (RangedSlot)
+	else
+		--* Left Side (RangedSlot)
 		return 'LEFT', 'LEFT', x, y
 	end
 end
