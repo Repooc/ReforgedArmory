@@ -82,8 +82,11 @@ icon, text, and panel-style controls. Other LDB displays use RA's options.
 Summary refreshes are event-driven and reuse cached equipment data; no idle polling.
 
 Localization lives in `ReforgedArmory/Locales`, with English loaded first and
-12 locale files. Non-English entries currently use English placeholders. Replace
-values with translations without changing keys. ElvUI locale tables are not required.
+12 locale files. Established short UI labels have partial translations using
+matching ElvUI locale wording; flavor-specific terminology and uncertain text keep
+English fallbacks. Most descriptions still need translations. Replace values
+without changing keys. Translations load directly from RA's files, so ElvUI is
+not required for localization.
 
 For PTR verification, test both with ElvUI enabled and disabled: open character and
 inspect windows, switch inspected players while items load, equip/unequip gear,
