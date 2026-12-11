@@ -151,7 +151,6 @@ local function disableCheck(info, which, groupName)
 end
 
 local function GetOptionsTable_AvgItemLevelGroup(which, groupName)
-
 	local config = ACH:Group(L["Average Item Level"], nil, 5, 'tab', function(info) return actionPath(info, which, groupName) end, function(info, ...) actionPath(info, which, groupName, nil, ...) end, function(info) return disableCheck(info, which, groupName) end)
 	local unit = which:gsub('^%l', string.upper)
 
@@ -399,6 +398,7 @@ end
 local function GetOptionsTable_WarningIndicator(which, groupName)
 	local config = ACH:Group(L["Warning Indicator"], nil, 5, 'tab', function(info) return actionPath(info, which, groupName) end, function(info, ...) actionPath(info, which, groupName, nil, ...) end)
 	config.args.enable = ACH:Toggle(L["Enable"], nil, 0)
+	config.args.spacer = ACH:Spacer(0.25, 'full')
 	config.args.missingEnchant = ACH:Toggle(L["Missing Enchants"], L["Check eligible equipment for missing permanent enchants."], 1)
 	config.args.emptySocket = ACH:Toggle(L["Empty Sockets"], L["Check equipment for empty gem sockets."], 2)
 	config.args.excludedSlots = {
@@ -431,6 +431,7 @@ local function GetEquipmentSummaryOptions(which)
 		function() return not E.db.reforgedArmory[which].enable end)
 	config.args.description = ACH:Description(L["Show equipment issue counts using this window's warning settings. Hover for details."], 0)
 	config.args.enable = ACH:Toggle(L["Enable"], nil, 1)
+	config.args.spacer = ACH:Spacer(1.25, 'full')
 	config.args.display = ACH:Select(L["Display"], L["Mouseover mode requires RA's Average Item Level display to be enabled."], 1.5, {
 		PANEL = L["Panel"], TOOLTIP = L["Item Level Mouseover"],
 	})
