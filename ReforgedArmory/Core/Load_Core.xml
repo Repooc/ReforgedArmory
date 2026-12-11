@@ -3,6 +3,7 @@
 	<Script file='Warnings.lua'/>
 	<Script file='Summary.lua'/>
 	<Script file='PageSummary.lua'/>
+	<Script file='LayoutPreview.lua'/>
 	<Script file='DataBroker.lua'/>
 	<Script file='Core.lua'/>
 	<Include file='Defaults\Load_Defaults.xml'/>

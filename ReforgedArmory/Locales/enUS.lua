@@ -186,3 +186,12 @@ L["Summary follows this window's warning settings."] = "Summary follows this win
 L["Loading: %d"] = "Loading: %d"
 L["Unknown: %d"] = "Unknown: %d"
 L["Show equipment issue counts. Hover for details. Uses this window's warning settings."] = "Show equipment issue counts. Hover for details. Uses this window's warning settings."
+
+L["Sample enchant with a long name"] = "Sample enchant with a long name"
+L["Layout Preview - Sample Data"] = "Layout Preview - Sample Data"
+L["Layout Preview (%s)"] = "Layout Preview (%s)"
+L["Start"] = "Start"
+L["Stop"] = "Stop"
+L["Open the %s window before starting layout preview."] = "Open the %s window before starting layout preview."
+L["Enable the %s overlay before starting layout preview."] = "Enable the %s overlay before starting layout preview."
+L["Open the Character or Inspect window, then start preview. Display settings still apply. Close the window or reload to stop. Preview state is not saved."] = "Open the Character or Inspect window, then start preview. Display settings still apply. Close the window or reload to stop. Preview state is not saved."

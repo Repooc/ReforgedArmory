@@ -505,6 +505,18 @@ function Engine.RefreshReplacementOptions()
     end
 end
 
+local function GetLayoutPreviewOption(which)
+	return {
+		type = 'execute', order = 1, width = 1.5,
+		name = function()
+			local action = module:IsLayoutPreview(which) and ('|cffff3300'..L["Stop"]..'|r') or ('|cff00ff00'..L["Start"]..'|r')
+			return string.format(L["Layout Preview (%s)"], action)
+		end,
+		desc = L["Open the Character or Inspect window, then start preview. Display settings still apply. Close the window or reload to stop. Preview state is not saved."],
+		func = function() module:SetLayoutPreview(which, not module:IsLayoutPreview(which)) end,
+	}
+end
+
 function Engine.BuildOptions()
     if Engine.Options then return Engine.Options end
     local Armory = ACH:Group(module.Title or 'ReforgedArmory', nil, 6, 'tab')
@@ -514,6 +526,7 @@ function Engine.BuildOptions()
 	local Character = ACH:Group(L["Character"], nil, 0)
 	Armory.args.character = Character
 	Character.args.enable = ACH:Toggle(L["Enable"], nil, 0, nil, nil, nil, function(info) return E.db.reforgedArmory.character.enable end, function(info, value) E.db.reforgedArmory.character.enable = value module:ToggleItemLevelInfo() end)
+	Character.args.layoutPreview = GetLayoutPreviewOption('Character')
 	Character.args.avgItemLevel = GetOptionsTable_AvgItemLevelGroup('character', 'avgItemLevel')
 	Character.args.durability = GetOptionsTable_DurabilityGroup('character', 'durability')
 	Character.args.enchant = GetOptionsTable_EnchantGroup('character', 'enchant')
@@ -530,6 +543,7 @@ function Engine.BuildOptions()
     local Inspect = ACH:Group(L["Inspect"], nil, 1)
 	Armory.args.inspect = Inspect
 	Inspect.args.enable = ACH:Toggle(L["Enable"], nil, 0, nil, nil, nil, function(info) return E.db.reforgedArmory.inspect.enable end, function(info, value) E.db.reforgedArmory.inspect.enable = value module:ToggleItemLevelInfo() end)
+	Inspect.args.layoutPreview = GetLayoutPreviewOption('Inspect')
 	Inspect.args.avgItemLevel = GetOptionsTable_AvgItemLevelGroup('inspect', 'avgItemLevel')
 	Inspect.args.enchant = GetOptionsTable_EnchantGroup('inspect', 'enchant')
 	Inspect.args.gems = GetOptionsTable_Gems('inspect', 'gems')

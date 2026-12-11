@@ -199,6 +199,7 @@ end
 function module:QueuePageRefresh(frame, which, guid)
 	if not frame or not frame:IsShown() or not frame.ReforgedArmory then return end
 	if not E.db.reforgedArmory[string.lower(which)].enable then return end
+	if self:RenderLayoutPreview(frame, which) then return end
 	local unit = which == 'Character' and 'player' or frame.unit
 	if not unit or (guid and guid ~= UnitGUID(unit)) then return end
 	local data = frame.ReforgedArmory
@@ -227,6 +228,7 @@ end
 function module:UpdateDurabilityInfo()
 	local frame = _G.CharacterFrame
 	if not frame or not frame:IsShown() or not E.db.reforgedArmory.character.enable then return end
+	if self:RenderLayoutPreview(frame, 'Character') then return end
 	for slotName, info in pairs(Engine.GearList) do
 		local slot = _G['Character'..slotName]
 		if slot and slot.RA_DurabilityBar then
@@ -254,12 +256,14 @@ end
 function module:UpdateCharacterItemLevel()
 	if not _G.CharacterFrame or not _G.CharacterFrame:IsShown() then return end
 	if not E.db.reforgedArmory.character.enable then return end
+	if self:RenderLayoutPreview(_G.CharacterFrame, 'Character') then return end
 	module:UpdateAverageString(_G.CharacterFrame, 'Character')
 end
 
 function module:ClearPageInfo(frame, which)
 	if not frame or not which or not frame.ReforgedArmory then return end
 	self:CancelPageWork(frame)
+	self:ClearLayoutPreview(frame, which)
 	self:HideEquipmentSummary(frame)
 
 	if frame.ReforgedArmory.AvgItemLevel then
@@ -295,13 +299,13 @@ function module:UpdatePageStrings(i, iLevelDB, inspectItem, slotInfo, which)
 	local unit = (which == 'Character' and 'player') or frame.unit or 'target'
 	local isCharPage = which == 'Character'
 
-	local itemLink = GetInventoryItemLink(unit, i)
-	if isCharPage then module:CachePlayerSlot(i, itemLink, slotInfo) end
+	local itemLink = slotInfo.preview and 'layout-preview' or GetInventoryItemLink(unit, i)
+	if isCharPage and not slotInfo.preview then module:CachePlayerSlot(i, itemLink, slotInfo) end
 	local db = E.db.reforgedArmory[string.lower(which)]
 	local warningMsg = ''
 	local slotName = inspectItem:GetName():gsub('Character', ''):gsub('Inspect', '')
 	local info = Engine.GearList[slotName]
-	local warnings = module:EvaluateWarnings(which, i, slotInfo, unit, itemLink)
+	local warnings = slotInfo.previewWarnings or module:EvaluateWarnings(which, i, slotInfo, unit, itemLink)
 	if frame.ReforgedArmory.scan then
 		frame.ReforgedArmory.scan.entries[i] = itemLink and { data = slotInfo, link = itemLink } or nil
 	end
@@ -351,7 +355,10 @@ function module:UpdatePageStrings(i, iLevelDB, inspectItem, slotInfo, which)
 	local quality = GetInventoryItemQuality(unit, i)
 	local r, g, b
 
-	if which == 'Inspect' and isSkinned then
+	if slotInfo.preview then
+		-- Preview changes only addon regions, never native item icons or borders.
+		if isCharPage then UpdateSlotDurabilityBar(inspectItem.RA_DurabilityBar, db.durability, slotInfo) end
+	elseif which == 'Inspect' and isSkinned then
 		if quality and quality > 1 then
 			r, g, b = GetItemQualityColor(quality)
 			inspectItem.backdrop:SetBackdropBorderColor(r, g, b, 1)
@@ -403,6 +410,7 @@ function module:UpdatePageStrings(i, iLevelDB, inspectItem, slotInfo, which)
 end
 
 function module:UpdateAverageString(frame, which, iLevelDB)
+	if self:IsLayoutPreview(which) then return end
 	module:UpdateEquipmentSummary(frame, which)
 	if not frame or not frame.ReforgedArmory or not frame.ReforgedArmory.AvgItemLevel then return end
 	iLevelDB = iLevelDB or (frame.ReforgedArmory.scan and frame.ReforgedArmory.scan.levels) or {}
@@ -455,6 +463,7 @@ end
 function module:UpdatePageInfo(frame, which, guid)
 	if not which or not frame or not frame.ReforgedArmory or not frame:IsShown() then return end
 	if not E.db.reforgedArmory[string.lower(which)].enable then return end
+	if self:RenderLayoutPreview(frame, which) then return end
 	local unit = which == 'Character' and 'player' or frame.unit
 	if not unit then return end
 	local currentGUID = UnitGUID(unit)
@@ -975,7 +984,6 @@ function module:ToggleItemLevelInfo(setupCharacterPage)
 		if _G.CharacterFrame and _G.CharacterFrame.ShowSubFrame and not module:IsHooked(_G.CharacterFrame, 'ShowSubFrame') then
 			module:SecureHook(_G.CharacterFrame, 'ShowSubFrame', HandleCharacterFrameExpand)
 		end
-
 
 		if not setupCharacterPage then
 			module:UpdateCharacterInfo()

@@ -46,7 +46,7 @@ function module:UpdateEquipmentSummary(frame, which)
 	local db = E.db.reforgedArmory[string.lower(which)]
 	local options, scan = db.summary, data.scan
 	local unit = which == 'Character' and 'player' or frame.unit
-	if not db.enable or not options.enable or not frame:IsShown() or not scan or not scan.guid or not unit or UnitGUID(unit) ~= scan.guid then
+	if self:IsLayoutPreview(which) or not db.enable or not options.enable or not frame:IsShown() or not scan or not scan.guid or not unit or UnitGUID(unit) ~= scan.guid then
 		self:HideEquipmentSummary(frame)
 		return
 	end

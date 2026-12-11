@@ -68,6 +68,12 @@ items remain separate from confirmed issues. Summaries reuse each window's
 current scan and clear when that window closes or its overlay is disabled.
 Warning-indicator tooltips identify the slot and include empty-socket counts.
 
+**Layout Preview (Start/Stop)** displays labeled sample item levels, long enchant
+text, gems, sockets, and warnings in an open Character/Inspect window. Display
+settings and slot exclusions still apply. Preview is session-only and ends when
+the window closes, its overlay is disabled, or the UI reloads. Real audit summaries
+are hidden during preview; sample data never enters the datatext or saved profiles.
+
 The **ReforgedArmory** LibDataBroker data source shows player item level,
 enhancement/durability issues, and lowest durability. Hover for counts and affected
 slots; uncertain eligibility and loading items are reported separately. Left-click
