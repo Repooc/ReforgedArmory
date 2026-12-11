@@ -13,10 +13,10 @@
 ## IconTexture: Interface\AddOns\ReforgedArmory\Logo
 
 Libs\Load_Libs.xml
-Bootstrap.lua
+Core\Addon.lua
 Locales\Load_Locales.xml
 Constants.lua
-Runtime.lua
+Core\Helpers.lua
 init.lua
 Modules\Load_Modules.xml
 Core\Load_Core.xml
