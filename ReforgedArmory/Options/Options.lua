@@ -589,6 +589,20 @@ function Engine.BuildOptions()
 	Inspect.args.warningIndicator = GetOptionsTable_WarningIndicator('inspect', 'warningIndicator')
 	Inspect.args.summary = GetEquipmentSummaryOptions('inspect')
 	Inspect.args.transmog = GetTransmogOptions('inspect')
+	for _, page in ipairs({ 'character', 'inspect' }) do
+		for _, section in ipairs({ 'enchant', 'gems', 'summary' }) do
+			local which, groupName = page, section
+			local args = Armory.args[which].args[groupName].args
+			args.resetSpacer = ACH:Spacer(999, 'full')
+			args.reset = {
+				type = 'execute', name = L["Reset Section"], order = 1000,
+				desc = L["Restore this section's default settings for this window."],
+				confirm = L["Reset this section to its defaults? Other settings are kept."],
+				disabled = false,
+				func = function() module:ResetSection(which, groupName) end,
+			}
+		end
+	end
 	Inspect.args.copyCharacter = {
 		type = 'execute', name = L["Copy Character Settings"], order = 99,
 		desc = L["Copy shared layout and warning settings from Character. Character-only settings are omitted."],

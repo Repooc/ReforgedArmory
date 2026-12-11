@@ -31,6 +31,14 @@ function module:BindDatabase()
 	end
 end
 
+function module:ResetSection(which, section)
+    if which ~= 'character' and which ~= 'inspect' then return end
+    if section ~= 'enchant' and section ~= 'gems' and section ~= 'summary' then return end
+    E.db.reforgedArmory[which][section] = CopyTable(Engine.ProfileDefaults.reforgedArmory[which][section])
+    self:UpdateOptions(which == 'character' and 'Character' or 'Inspect', true)
+    E.Libs.AceConfigRegistry:NotifyChange(Engine.Name)
+end
+
 function module:OnProfileChanged()
     self:BindDatabase()
     if self.Initialized then
