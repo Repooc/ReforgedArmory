@@ -26,35 +26,40 @@ local function EnchantingSkill()
 end
 
 local function RetailSlot(slot, level, equipLoc, subclass, quality, itemID)
-    -- Artifact weapons and the Heart of Azeroth do not accept these enchants.
-    if quality == 6 or itemID == 158075 then return false end
+    -- The Heart has a known restriction. Other Artifact item rules remain
+    -- unverified where the slot would otherwise accept an enchant.
+    if itemID == 158075 then return false end
     if slot == 16 or slot == 17 then
+        if quality == 6 then return nil end
         if slot == 17 and (equipLoc == 'INVTYPE_SHIELD' or equipLoc == 'INVTYPE_HOLDABLE') then
             return level and level <= 120 or false
         end
         if meleeWeapons[equipLoc] then return true end
         return slot == 16 and (scopedWeapons[subclass] or subclass == 19) or false
     end
-    if not level then return false end
+    if not level then return nil end
     -- Midnight scrolls require item level 120+. Older shoulder inscriptions and
     -- neck/cloak/bracer/glove
     -- scrolls are capped at 120. At the boundary both systems are valid.
     -- Sources: wowhead.com/spell=1236069, /item=128553, /item=52781,
     -- /item=83007 (Greater Tiger Claw Inscription);
     -- wow-professions.com/midnight/enchanting-guide (slot changes).
-    return (level >= 120 and midnightSlots[slot])
+    local eligible = (level >= 120 and midnightSlots[slot])
         or (level <= 120 and legacyRetailSlots[slot]) or false
+    if eligible and quality == 6 then return nil end
+    return eligible
 end
 
-function module:CanEnchantSlot(slot, unit, _, itemLink, effectiveLevel)
+function module:GetEnchantEligibility(slot, unit, _, itemLink, effectiveLevel)
     if not itemLink then return false end
     local _, _, quality, baseLevel, _, _, _, _, equipLoc, _, _, _, subclass = GetItemInfo(itemLink)
-    if not equipLoc or equipLoc == '' or equipLoc == 'INVTYPE_RELIC' then return false end
+    if not equipLoc or equipLoc == '' then return nil end
+    if equipLoc == 'INVTYPE_RELIC' then return false end
     local itemID = tonumber(itemLink:match('item:(%d+)'))
     local level = effectiveLevel or baseLevel
     local project = WOW_PROJECT_ID
     if project == WOW_PROJECT_MAINLINE then
-        return not not RetailSlot(slot, level, equipLoc, subclass, quality, itemID)
+        return RetailSlot(slot, level, equipLoc, subclass, quality, itemID)
     end
 
     local forever = (WOW_PROJECT_CAMELOT and project == WOW_PROJECT_CAMELOT)
@@ -63,9 +68,14 @@ function module:CanEnchantSlot(slot, unit, _, itemLink, effectiveLevel)
     local cata = WOW_PROJECT_CATACLYSM_CLASSIC and project == WOW_PROJECT_CATACLYSM_CLASSIC
     local tbc = WOW_PROJECT_BURNING_CRUSADE_CLASSIC and project == WOW_PROJECT_BURNING_CRUSADE_CLASSIC
     local wrath = WOW_PROJECT_WRATH_CLASSIC and project == WOW_PROJECT_WRATH_CLASSIC
-    if not (forever or era or mists or cata or tbc or wrath) then return false end
+    if not (forever or era or mists or cata or tbc or wrath) then return nil end
 
     if slot == 11 or slot == 12 then
+        if forever then return nil end
+        if era then return false end
+        if not level then return nil end
+        if level < 35 then return false end
+        if unit ~= 'player' then return nil end
         -- Earlier ring recipes remain usable in later Classic expansions.
         -- The first TBC ring enchant requires Enchanting 360. Remote profession
         -- ranks are unavailable through inspect, so do not guess another player's.
@@ -85,4 +95,8 @@ function module:CanEnchantSlot(slot, unit, _, itemLink, effectiveLevel)
         return scopedWeapons[subclass] or (mists and subclass == 19) or false
     end
     return true
+end
+
+function module:CanEnchantSlot(...)
+    return self:GetEnchantEligibility(...) == true
 end
