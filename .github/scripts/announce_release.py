@@ -14,8 +14,8 @@ from urllib.request import Request, urlopen
 API = "https://discord.com/api/v10"
 BANNER = "https://repository-images.githubusercontent.com/482364703/3140862c-8faf-45cd-bd5f-7f62968dbd23"
 ADDON_PAGES = (
-    ("CurseForge", "https://www.curseforge.com/wow/addons/reforgedarmory-elvui-plugin"),
-    ("Wago", "https://addons.wago.io/addons/e56nlmG9"),
+    ("CurseForge", "https://www.curseforge.com/wow/addons/reforgedarmory"),
+    ("Wago", "https://addons.wago.io/addons/reforgedarmory"),
 )
 COMMUNITY = (
     ("Addon Support", "https://discord.com/channels/1162274244487561216/1244708563734237207"),
