@@ -2,7 +2,7 @@
 
 # ReforgedArmory
 
-[![CurseForge Game Versions](https://img.shields.io/curseforge/game-versions/678586?style=for-the-badge&logo=curseforge)](https://www.curseforge.com/wow/addons/reforgedarmory-elvui-plugin) [![Version (CF)](https://img.shields.io/curseforge/v/678586?style=for-the-badge&logo=curseforge)](https://www.curseforge.com/wow/addons/reforgedarmory-elvui-plugin) [![GitHub tag](https://img.shields.io/github/v/tag/Repooc/ReforgedArmory?logo=github&label=Version&style=for-the-badge)](https://github.com/Repooc/ReforgedArmory/tags)
+[![CurseForge Game Versions](https://img.shields.io/curseforge/game-versions/678586?style=for-the-badge&logo=curseforge)](https://www.curseforge.com/wow/addons/reforgedarmory) [![Version (CF)](https://img.shields.io/curseforge/v/678586?style=for-the-badge&logo=curseforge)](https://www.curseforge.com/wow/addons/reforgedarmory) [![GitHub tag](https://img.shields.io/github/v/tag/Repooc/ReforgedArmory?logo=github&label=Version&style=for-the-badge)](https://github.com/Repooc/ReforgedArmory/tags)
 
 [![Patreon](https://img.shields.io/badge/Patreon-F96854?style=for-the-badge&logo=patreon&logoColor=white)](https://www.patreon.com/repoocreforged) [![Ko-fi](https://img.shields.io/badge/_-KO--FI-red?style=for-the-badge&logo=ko-fi&logoColor=white)](https://ko-fi.com/repoocreforged)
 
@@ -77,5 +77,5 @@ RA version, whether ElvUI is enabled, and any error message or relevant screensh
 Translations are welcome; see the
 [translation guide](https://github.com/Repooc/ReforgedArmory/blob/main/.github/DEVELOPMENT.md#translations).
 
-[CurseForge](https://www.curseforge.com/wow/addons/reforgedarmory-elvui-plugin) |
-[Wago](https://addons.wago.io/addons/e56nlmG9)
+[CurseForge](https://www.curseforge.com/wow/addons/reforgedarmory) |
+[Wago](https://addons.wago.io/addons/reforgedarmory)
