@@ -47,6 +47,11 @@ icons support corner selection, size, and X/Y offsets.
 **Reset Section** restores only the current window's Enchants, Gems, or Equipment
 Summary settings. Other sections and profiles are kept.
 
+Under **Character → Stats**, enable optional stat-panel customization. Choose
+separate label, value, and header fonts. Supported layouts also offer stat and
+category visibility, ordering, collapsed categories, and spacing. Controls follow
+the panel available on your client. **Reset Section** restores the native view.
+
 Under **Equipment Summary**, choose **Panel** or **Item Level Mouseover**.
 Summaries default to disabled. Panels support top/bottom placement, alignment,
 and X/Y offsets. Mouseover mode requires RA's **Average Item Level** display.

@@ -586,6 +586,7 @@ function Engine.BuildOptions()
 	Character.args.warningIndicator = GetOptionsTable_WarningIndicator('character', 'warningIndicator')
 	Character.args.summary = GetEquipmentSummaryOptions('character')
 	Character.args.transmog = GetTransmogOptions('character')
+	Character.args.stats = Engine.BuildStatsOptions()
 
 	--* Inspect Frame
     local Inspect = ACH:Group(L["Inspect"], nil, 1)

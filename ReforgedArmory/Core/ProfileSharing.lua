@@ -34,6 +34,43 @@ end
 local alignments = { LEFT = true, CENTER = true, RIGHT = true, LASTTAB = true }
 local corners = { TOPLEFT = true, TOPRIGHT = true, BOTTOMLEFT = true, BOTTOMRIGHT = true }
 
+local function statsEntry(source, category)
+	if type(source) ~= 'table' then fail() end
+	local allowed = category and { hidden = true, collapsed = true, order = true, stats = true }
+		or { hidden = true, order = true }
+	for key in pairs(source) do if not allowed[key] then fail() end end
+	local result = { hidden = false, order = 1 }
+	for _, key in ipairs(category and { 'hidden', 'collapsed' } or { 'hidden' }) do
+		local value = source[key]
+		if value ~= nil and type(value) ~= 'boolean' then fail() end
+		result[key] = value or false
+	end
+	local order = source.order or 1
+	if type(order) ~= 'number' or order ~= order or order < 1 or order > 1000 or order ~= math.floor(order) then fail() end
+	result.order = order
+	return result
+end
+
+local function statsCategories(source)
+	if type(source) ~= 'table' then fail() end
+	local result, count = {}, 0
+	for key, category in pairs(source) do
+		count = count + 1
+		if count > 50 or not text(key, 80) or not key:match('^[%w_]+$') then fail() end
+		local entry = statsEntry(category, true)
+		entry.stats = {}
+		if category.stats ~= nil and type(category.stats) ~= 'table' then fail() end
+		local rows = 0
+		for stat, options in pairs(category.stats or {}) do
+			rows = rows + 1
+			if rows > 100 or not text(stat, 80) or not stat:match('^[%w_]+$') then fail() end
+			entry.stats[stat] = statsEntry(options, false)
+		end
+		result[key] = entry
+	end
+	return result
+end
+
 local function renderingValue(key, value, parent, section)
 	local allowed
 	if key == 'anchorPoint' then
@@ -69,7 +106,9 @@ local function settings(source, defaults, exporting, parent, section)
     for key, default in pairs(defaults) do
         local value = source[key]
         if value == nil then value = default end
-        if key == 'excludedSlots' or key == 'disabledReplacements' or key == 'disabledAbbreviations' then
+        if key == 'categories' and parent == 'stats' then
+            result[key] = statsCategories(value)
+        elseif key == 'excludedSlots' or key == 'disabledReplacements' or key == 'disabledAbbreviations' then
             if type(value) ~= 'table' then fail() end
             local map, count = {}, 0
             for entry, disabled in pairs(value) do
@@ -98,6 +137,12 @@ local function settings(source, defaults, exporting, parent, section)
                     if value < 0 then fail() end
                 elseif key == 'maxWidth' then
                     if value < 0 or value > 600 then fail() end
+                elseif key == 'labelSize' or key == 'valueSize' or key == 'headerSize' then
+                    if value < 6 or value > 32 then fail() end
+                elseif key == 'rowSpacing' then
+                    if value < 0 or value > 20 then fail() end
+                elseif key == 'categorySpacing' then
+                    if value < 0 or value > 40 then fail() end
                 end
             elseif type(value) == 'string' then
                 if not text(value, 256, true) then fail() end

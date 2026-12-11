@@ -21,6 +21,7 @@ function module:UpdateOptions(unit, force)
         if callback then callback() end
     end
     if unit then Update(unit) else Update('Character'); Update('Inspect') end
+    if not unit or unit == 'Character' then self:RefreshStats() end
 end
 
 function module:BindDatabase()
@@ -76,6 +77,7 @@ end
 
 function module:ADDON_LOADED(_, name)
     self:TryRegisterBroker()
+    if self.Initialized then self:RefreshStats() end
     if name == 'Blizzard_InspectUI' and self.Initialized then self:SetupInspectHooks() end
 end
 
@@ -150,8 +152,11 @@ end
 
 function module:OnDisable()
     self.Initialized = false
+    self:RefreshStats()
     self:UnregisterAllEvents()
     self:UnhookAll()
+    self.StatsHooksReady = nil
+    self.StatsScrollHooks = nil
     self:CancelAllTimers()
     self:DisableSummary()
     self:ClearPageInfo(_G.CharacterFrame, 'Character')

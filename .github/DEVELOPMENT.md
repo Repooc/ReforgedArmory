@@ -25,6 +25,29 @@ need in-game verification, and Wrath Titan has not been tested in game.
 
 ## Client rules and known limitations
 
+### Character stats customization
+
+Character stats customization defaults to disabled and currently supports Retail.
+The pooled native panel supports fixed user-defined category/stat order,
+visibility, saved collapsed categories, fonts, and spacing. The newer ScrollBox
+panel supports fonts only; its native provider, virtualized layout, and metadata
+remain untouched. Older Classic panels retain their native behavior.
+
+Secure post-hooks record native stat identifiers outside Blizzard's frames and
+decorate native-selected rows after their normal update. RA does not acquire or
+release native stat-pool objects, call stat calculation functions, read displayed
+stat values, compare numeric stat results, or replace native tooltip handlers.
+Layout/font snapshots restore the native presentation when customization is
+disabled. Combat changes defer until PLAYER_REGEN_ENABLED; protected, forbidden,
+or restricted frames are skipped. These checks are covered by local mocks; live
+PTR testing is still needed for visual fit and taint/error behavior.
+
+Classic/MoP sources already save category order and collapse state through native
+CVars, including specialization variants. Issue #41 still needs client-specific
+reproduction before replacing or supplementing that behavior.
+
+### Equipment
+
 Missing-enchant warnings follow client slots, item type and applicable item-level
 limits, with no max-character-level restriction. Midnight supports helm, shoulders,
 chest, legs, feet, rings and weapons; older retail enhancements retain their
