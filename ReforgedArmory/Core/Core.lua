@@ -771,12 +771,24 @@ end
 
 local function FormatPattern(value)
 	if not value then return nil end
-	local pattern = value:gsub('([%(%)%.%+%-%*%?%[%]%^%$])', '%%%1')
-	return pattern:gsub('%%d', '(%%d+)')
+	local pattern = value:gsub('([%(%)%.%+%-%*%?%[%]%^%$%%])', '%%%1')
+	pattern = pattern:gsub('%%%%d', '(%%d+)')
+	return pattern:gsub('%%%%s', '(.+)')
 end
 local MATCH_ITEM_LEVEL = FormatPattern(ITEM_LEVEL)
 local MATCH_ITEM_LEVEL_ALT = FormatPattern(ITEM_LEVEL_ALT)
 local MATCH_ITEM_UPGRADE = FormatPattern(ITEM_UPGRADE_TOOLTIP_FORMAT)
+local MATCH_ENCHANT = FormatPattern(ENCHANTED_TOOLTIP_LINE)
+local PERMANENT_ENCHANT = Enum and Enum.TooltipDataLineType and Enum.TooltipDataLineType.ItemEnchantmentPermanent
+
+local function TooltipEnchant(line)
+	local text = line.leftText
+	if not text or text == '' then return end
+	if PERMANENT_ENCHANT and line.type and line.type ~= PERMANENT_ENCHANT then return end
+	local name = MATCH_ENCHANT and text:match('^'..MATCH_ENCHANT..'$')
+	if name then return name end
+	if PERMANENT_ENCHANT and line.type == PERMANENT_ENCHANT then return text end
+end
 
 function module:GetGearSlotInfo(unit, slot)
 	local tt = E.ScanTooltip
@@ -804,7 +816,9 @@ function module:GetGearSlotInfo(unit, slot)
 	if lines[1] and lines[1].leftText == RETRIEVING_ITEM_INFO then return 'tooSoon' end
 	slotInfo.gems, slotInfo.emptySockets, slotInfo.filledSockets, slotInfo.baseSocketCount = module:AcquireGemInfo(itemLink, lines)
 	if GetDetailedItemLevelInfo then slotInfo.itemLevel = GetDetailedItemLevelInfo(itemLink) end
+	local tooltipEnchant
 	for _, line in ipairs(lines) do
+		tooltipEnchant = tooltipEnchant or TooltipEnchant(line)
 		local text = line.leftText
 		if text and text ~= '' then
 			local first, effective
@@ -813,7 +827,9 @@ function module:GetGearSlotInfo(unit, slot)
 			if itemLevel then slotInfo.itemLevel = tonumber(itemLevel) end
 			if MATCH_ITEM_UPGRADE then
 				local current, maximum = text:match(MATCH_ITEM_UPGRADE)
-				slotInfo.currentUpgrade, slotInfo.maxUpgrade = tonumber(current), tonumber(maximum)
+				if current and maximum then
+					slotInfo.currentUpgrade, slotInfo.maxUpgrade = tonumber(current), tonumber(maximum)
+				end
 			end
 		end
 	end
@@ -831,12 +847,14 @@ function module:GetGearSlotInfo(unit, slot)
 	-- tooltip count cannot distinguish a natural socket from a buckle; omit that
 	-- warning until a reliable per-item rule is available.
 	local enchantID = tonumber(itemLink:match('item:%d+:(%d*):')) or 0
-	slotInfo.hasEnchant = enchantID > 0
+	slotInfo.hasEnchant = enchantID > 0 or tooltipEnchant ~= nil
 	if not slotInfo.hasEnchant then return slotInfo end
 	local strings = E.global.cataarmory.enchantStrings
 	local userText = strings.UserReplaced[enchantID]
 	local libText = E.Libs.GetEnchantList.GetEnchant(enchantID)
-	slotInfo.enchantText = userText and userText ~= '' and userText or libText or tostring(enchantID)
+	-- Blizzard supplies current, localized names even when the bundled enchant
+	-- database predates the item. Explicit user replacements retain priority.
+	slotInfo.enchantText = userText and userText ~= '' and userText or tooltipEnchant or libText or tostring(enchantID)
 	if E.db.cataarmory.enchant.abbreviate and (not userText or userText == '') then
 		for key, value in pairs(strings.Abbreviations) do
 			if value and value ~= '' and not strings.Abbreviations[value] then

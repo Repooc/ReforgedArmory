@@ -26,8 +26,9 @@ Classic ring checks require your own Enchanting rank; inspect does not expose
 another player's profession rank. Forever has separate neck/offhand rules; ring
 warnings remain off until its ring eligibility can be verified. These rules do
 not validate every individual recipe or special item. Belt-buckle warnings remain
-disabled because socket counts cannot reliably identify a buckle. Existing
-enchants display through the library, custom replacements, or a numeric ID fallback.
+disabled because socket counts cannot reliably identify a buckle. Enchants use
+Blizzard's localized tooltip names when available, with library and numeric ID
+fallbacks. Custom replacements take priority.
 Blizzard and ElvUI retain their native frame layouts.
 
 The rework starts with its own defaults and profiles. Legacy ElvUI armory settings
