@@ -1,6 +1,7 @@
 local AddOnName, Engine = ...
 local E, L, P = Engine.Runtime, Engine.L, Engine.ProfileDefaults
 local module = Engine.module
+local ELVUI_OPTIONS_KEY = 'cataarmory'
 
 -- Small, addon-owned constructors keep the same settings tree in every host.
 local ACH = {}
@@ -526,6 +527,14 @@ function Engine.AttachDataTextOptions()
 end
 
 function Engine.OpenOptions(section)
+	Engine.RefreshElvUI()
+	local elv = Engine.ElvUI
+	if elv and type(elv.ToggleOptions) == 'function' then
+		local path = section == 'datatext' and 'datatexts,settings,LDB_ReforgedArmory'
+			or ('rrp,'..ELVUI_OPTIONS_KEY..(section and ','..section or ''))
+		elv:ToggleOptions(path)
+		return
+	end
 	E.Libs.AceConfigDialog:Open(AddOnName)
 	if section then E.Libs.AceConfigDialog:SelectGroup(AddOnName, section) end
 end
@@ -543,7 +552,7 @@ function Engine.RegisterOptions()
     if plugins then
         plugins:RegisterPlugin(AddOnName, function()
             elv.Options.args.rrp = elv.Options.args.rrp or { type = 'group', name = 'Repooc Reforged', order = 6, args = {} }
-            elv.Options.args.rrp.args.cataarmory = options
+            elv.Options.args.rrp.args[ELVUI_OPTIONS_KEY] = options
             Engine.AttachDataTextOptions()
         end, nil, module.Version)
     end
