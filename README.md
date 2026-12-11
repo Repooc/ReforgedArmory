@@ -57,16 +57,6 @@ Their text definitions are global, while each profile chooses which definitions
 to use. Review overwrite choices when importing: changing global text can affect
 other profiles using the same definition.
 
-## Client compatibility
-
-The addon targets Retail, Classic Era/Hardcore/Season of Discovery,
-Anniversary/Burning Crusade Anniversary, Mists Classic, and Wrath Titan.
-Features follow the APIs available on each client; appearance indicators are
-hidden where the required data is unavailable.
-
-Hands-on testing of the rework has focused on Retail PTR. Other clients still
-need in-game verification, and Wrath Titan has not been tested in game.
-
 ## Updating from an older version
 
 The standalone rework starts with its own defaults and profiles. Legacy ElvUI

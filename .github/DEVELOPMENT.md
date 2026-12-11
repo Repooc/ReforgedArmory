@@ -13,6 +13,16 @@ profile settings, and optional replacement definitions.
 
 Imports validate structure and types against addon defaults, with fixed renderer checks. They do not query the current options tree. Exports retain effective defaults rather than stripping them. The native codec is compressed/encoded data, not encryption.
 
+## Client coverage
+
+The addon targets Retail, Classic Era/Hardcore/Season of Discovery,
+Anniversary/Burning Crusade Anniversary, Mists Classic, and Wrath Titan.
+Features follow the APIs available on each client; appearance indicators are
+hidden where the required data is unavailable.
+
+Hands-on testing of the rework has focused on Retail PTR. Other clients still
+need in-game verification, and Wrath Titan has not been tested in game.
+
 ## Client rules and known limitations
 
 Missing-enchant warnings follow client slots, item type and applicable item-level
