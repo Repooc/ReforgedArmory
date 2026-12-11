@@ -122,6 +122,7 @@ function module:CreateGemTexture(slot, point, relativePoint, x, y, gemStep, spac
 	backdrop:SetTemplate(nil, nil, true)
 	backdrop:SetBackdropColor(0,0,0,0)
 	backdrop:SetOutside(texture)
+	module:AttachItemDetailTooltip(backdrop)
 	backdrop:Hide()
 
 	return texture, backdrop
@@ -222,6 +223,8 @@ function module:QueuePageRefresh(frame, which, guid)
 end
 
 function module:UpdateInspectInfo(_, guid)
+	local frame = _G.InspectFrame
+	if frame and frame.unit and UnitGUID(frame.unit) == guid then self.InspectTransmogGUID = guid end
 	self:QueuePageRefresh(_G.InspectFrame, 'Inspect', guid)
 end
 
@@ -265,6 +268,7 @@ function module:ClearPageInfo(frame, which)
 	self:CancelPageWork(frame)
 	self:ClearLayoutPreview(frame, which)
 	self:HideEquipmentSummary(frame)
+	if which == 'Inspect' then self.InspectTransmogGUID = nil end
 
 	if frame.ReforgedArmory.AvgItemLevel then
 		frame.ReforgedArmory.AvgItemLevel:Hide()
@@ -281,6 +285,7 @@ function module:ClearPageInfo(frame, which)
 			slot.ReforgedArmory.WarningIndicator.showWarning = false
 			slot.ReforgedArmory.WarningIndicator.reason = nil
 			if slot.RA_DurabilityBar then slot.RA_DurabilityBar:Hide() end
+			if slot.ReforgedArmory.Transmog then slot.ReforgedArmory.Transmog:Hide() end
 
 			for y = 1, 5 do
 				slot['RA_GemSlot'..y]:SetTexture()
@@ -311,6 +316,7 @@ function module:UpdatePageStrings(i, iLevelDB, inspectItem, slotInfo, which)
 	end
 	local direction = info.direction
 	local isSkinned = E.private.skins.blizzard.enable and E.private.skins.blizzard.inspect and inspectItem.backdrop
+	module:UpdateTransmogIndicator(which, inspectItem, i, unit, slotInfo.preview)
 
 	if not isCharPage then module:ConfigureSlotBackground(which, inspectItem) end
 
@@ -394,6 +400,11 @@ function module:UpdatePageStrings(i, iLevelDB, inspectItem, slotInfo, which)
 			local gem = slotInfo.gems and slotInfo.gems[gemStep]
 			if gem then
 				texture:SetTexture(gem)
+				local detail = slotInfo.gemDetails and slotInfo.gemDetails[gemStep] or {}
+				backdrop.itemDetail = {
+					link = detail.link, label = slotInfo.preview and L["Layout Preview - Sample Data"] or detail.label,
+					unit = unit, guid = UnitGUID(unit), slot = i, itemLink = itemLink, preview = slotInfo.preview,
+				}
 				backdrop:SetBackdropBorderColor(unpack(E.media.bordercolor))
 				backdrop:Show()
 
@@ -488,6 +499,7 @@ function module:UpdatePageInfo(frame, which, guid)
 				slot['RA_GemSlot'..index..'Backdrop']:Hide()
 			end
 			if slot.RA_DurabilityBar then slot.RA_DurabilityBar:Hide() end
+			if slot.ReforgedArmory.Transmog then slot.ReforgedArmory.Transmog:Hide() end
 			local slotInfo = module:GetGearSlotInfo(unit, info.slotID)
 			if slotInfo == 'tooSoon' then
 				module:TryGearAgain(frame, which, info.slotID, 1, scan, slot)
@@ -765,11 +777,14 @@ end
 
 function module:AcquireGemInfo(itemLink, lines)
 	local gems, emptySockets, filledSockets = {}, {}, {}
+	local details, positions = {}, {}
 	local tooltipName = E.ScanTooltip:GetName()
 	for index = 1, 5 do
 		local texture = _G[tooltipName..'Texture'..index]
 		if texture and texture:IsShown() and texture:GetTexture() then
 			gems[#gems + 1] = texture:GetTexture()
+			positions[index] = #gems
+			details[#gems] = {}
 		end
 	end
 	local hasTooltipSockets = #gems > 0
@@ -785,10 +800,35 @@ function module:AcquireGemInfo(itemLink, lines)
 			filledSockets[#filledSockets + 1] = gemLink
 			local texture = (C_Item and C_Item.GetItemIconByID and C_Item.GetItemIconByID(gemLink))
 				or (_G.GetItemIcon and _G.GetItemIcon(gemLink))
-			if texture and not hasTooltipSockets then gems[#gems + 1] = texture end
+				or select(10, GetItemInfo(gemLink))
+			if hasTooltipSockets and positions[i] then
+				local position = positions[i]
+				-- Prefer the socket index, and never guess a different link from a similar icon.
+				if not texture or texture == gems[position] then details[position].link = gemLink end
+				details[position].occupied = true
+			elseif texture and not hasTooltipSockets then
+				gems[#gems + 1] = texture
+				details[#gems] = { link = gemLink, occupied = true }
+			end
 		end
 	end
-	return gems, emptySockets, filledSockets, #emptySockets + #filledSockets
+	local rawGems = { itemLink:match('item:%d*:[^:]*:([^:]*):([^:]*):([^:]*):([^:]*):') }
+	local emptyIndex = 1
+	for socket = 1, 5 do
+		local position = positions[socket]
+		local detail = position and details[position]
+		if detail and not detail.link then
+			if tonumber(rawGems[socket]) and tonumber(rawGems[socket]) > 0 then
+				detail.label = L["Loading Gem"]
+			elseif not detail.occupied and emptySockets[emptyIndex] then
+				detail.label = emptySockets[emptyIndex]
+				emptyIndex = emptyIndex + 1
+			else
+				detail.label = L["Socket Details Unavailable"]
+			end
+		end
+	end
+	return gems, emptySockets, filledSockets, #emptySockets + #filledSockets, details
 end
 
 local function FormatPattern(value)
@@ -836,7 +876,7 @@ function module:GetGearSlotInfo(unit, slot)
 	tt:SetInventoryItem(unit, slot)
 	local lines = TooltipLines(tt)
 	if lines[1] and lines[1].leftText == RETRIEVING_ITEM_INFO then return 'tooSoon' end
-	slotInfo.gems, slotInfo.emptySockets, slotInfo.filledSockets, slotInfo.baseSocketCount = module:AcquireGemInfo(itemLink, lines)
+	slotInfo.gems, slotInfo.emptySockets, slotInfo.filledSockets, slotInfo.baseSocketCount, slotInfo.gemDetails = module:AcquireGemInfo(itemLink, lines)
 	if GetDetailedItemLevelInfo then slotInfo.itemLevel = GetDetailedItemLevelInfo(itemLink) end
 	local tooltipEnchant
 	for _, line in ipairs(lines) do
@@ -971,6 +1011,7 @@ function module:ToggleItemLevelInfo(setupCharacterPage)
 	end
 
 	if E.db.reforgedArmory.character.enable then
+		if C_Transmog and C_Transmog.GetSlotVisualInfo then module:RegisterEvent('TRANSMOGRIFY_SUCCESS', 'UpdateCharacterInfo') end
 		module:RegisterEvent('PLAYER_EQUIPMENT_CHANGED', 'UpdateCharacterInfo')
 		module:RegisterEvent('SKILL_LINES_CHANGED', 'UpdateCharacterInfo')
 		module:RegisterEvent('PLAYER_LEVEL_UP', 'UpdateCharacterInfo')
@@ -989,6 +1030,7 @@ function module:ToggleItemLevelInfo(setupCharacterPage)
 		end
 	else
 		self:RestoreCharacterLayout()
+		module:UnregisterEvent('TRANSMOGRIFY_SUCCESS')
 		self:RestoreLevelText('Character')
 		module:UnregisterEvent('PLAYER_EQUIPMENT_CHANGED')
 		module:UnregisterEvent('SKILL_LINES_CHANGED')

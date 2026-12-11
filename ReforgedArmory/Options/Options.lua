@@ -98,7 +98,7 @@ local function GetDB(which, groupName, subPath)
 end
 
 local function actionPath(info, which, groupName, subPath, ...)
-	local force = groupName == 'gems' or groupName == 'warningIndicator' or groupName == 'avgItemLevel' or groupName == 'slotBackground' or groupName == 'durability' or which == 'enchant'
+	local force = groupName == 'gems' or groupName == 'transmog' or groupName == 'warningIndicator' or groupName == 'avgItemLevel' or groupName == 'slotBackground' or groupName == 'durability' or which == 'enchant'
 
 	-- Split the path into keys
 	local path = {strsplit(',', subPath or '')}
@@ -529,6 +529,21 @@ local function GetLayoutPreviewOption(which)
 	}
 end
 
+local function GetTransmogOptions(which)
+	local page = which == 'character' and 'Character' or 'Inspect'
+	local config = ACH:Group(L["Transmog Indicator"], nil, 6, nil,
+		function(info) return actionPath(info, which, 'transmog') end,
+		function(info, ...) actionPath(info, which, 'transmog', nil, ...) end,
+		function() return not E.db.reforgedArmory[which].enable end,
+		function() return not module:HasTransmogSupport(page) end)
+	config.args.description = ACH:Description(L["Mark items with an applied appearance. Hover the indicator to view the appearance item."], 0)
+	config.args.enable = ACH:Toggle(L["Enable"], nil, 1)
+	config.args.size = ACH:Range(L["Size"], nil, 2, { min = 8, max = 32, step = 1 })
+	config.args.xOffset = ACH:Range(L["X-Offset"], nil, 3, { min = -50, max = 50, step = 1 })
+	config.args.yOffset = ACH:Range(L["Y-Offset"], nil, 4, { min = -50, max = 50, step = 1 })
+	return config
+end
+
 function Engine.BuildOptions()
     if Engine.Options then return Engine.Options end
     local Armory = ACH:Group(module.Title or 'ReforgedArmory', nil, 6, 'tab')
@@ -550,6 +565,7 @@ function Engine.BuildOptions()
 	Character.args.slotBackground = GetOptionsTable_SlotBackground('character', 'slotBackground')
 	Character.args.warningIndicator = GetOptionsTable_WarningIndicator('character', 'warningIndicator')
 	Character.args.summary = GetEquipmentSummaryOptions('character')
+	Character.args.transmog = GetTransmogOptions('character')
 
 	--* Inspect Frame
     local Inspect = ACH:Group(L["Inspect"], nil, 1)
@@ -564,6 +580,7 @@ function Engine.BuildOptions()
 	Inspect.args.slotBackground = GetOptionsTable_SlotBackground('inspect', 'slotBackground')
 	Inspect.args.warningIndicator = GetOptionsTable_WarningIndicator('inspect', 'warningIndicator')
 	Inspect.args.summary = GetEquipmentSummaryOptions('inspect')
+	Inspect.args.transmog = GetTransmogOptions('inspect')
 	Inspect.args.copyCharacter = {
 		type = 'execute', name = L["Copy Character Settings"], order = 99,
 		desc = L["Copy shared layout and warning settings from Character. Character-only settings are omitted."],

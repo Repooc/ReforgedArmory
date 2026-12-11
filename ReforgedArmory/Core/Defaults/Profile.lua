@@ -81,6 +81,13 @@ local SharedGemOptions = {
 	},
 }
 
+local TransmogIndicator = {
+	enable = true,
+	size = 12,
+	xOffset = 0,
+	yOffset = 0,
+}
+
 local SharedDurabilityTextOptions = {
 	enable = true,
 	font = 'PT Sans Narrow',
@@ -105,6 +112,7 @@ P.reforgedArmory = {
 		disabledAbbreviations = {},
 	},
 	character = {
+		transmog = CopyTable(TransmogIndicator),
 		summary = CopyTable(EquipmentSummary),
 		enable = true,
 		levelText = {
@@ -177,6 +185,7 @@ P.reforgedArmory = {
 		},
 	},
 	inspect = {
+		transmog = CopyTable(TransmogIndicator),
 		summary = CopyTable(EquipmentSummary),
 		enable = true,
 		levelText = {
