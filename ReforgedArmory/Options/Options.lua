@@ -98,7 +98,7 @@ local function GetDB(which, groupName, subPath)
 end
 
 local function actionPath(info, which, groupName, subPath, ...)
-	local force = groupName == 'gems' or groupName == 'transmog' or groupName == 'warningIndicator' or groupName == 'avgItemLevel' or groupName == 'slotBackground' or groupName == 'durability' or which == 'enchant'
+	local force = groupName == 'enchant' or groupName == 'gems' or groupName == 'transmog' or groupName == 'warningIndicator' or groupName == 'avgItemLevel' or groupName == 'slotBackground' or groupName == 'durability' or which == 'enchant'
 
 	-- Split the path into keys
 	local path = {strsplit(',', subPath or '')}
@@ -278,6 +278,9 @@ local function GetOptionsTable_EnchantGroup(which, groupName)
 		E.db.reforgedArmory[which][groupName].showQuality = value
 		module:UpdateOptions(which == 'character' and 'Character' or 'Inspect', true)
 	end)
+	config.args.spacer3 = ACH:Spacer(13, 'full')
+	config.args.shortNames = ACH:Toggle(L["Short Enchant Names"], L["Remove recognized slot prefixes from enchant names. Custom replacements are kept. Hover shortened text for the full name."], 14)
+	config.args.maxWidth = ACH:Range(L["Maximum Text Width"], L["Limit enchant text to one line at this width. Hover clipped text for the full name. Set to 0 for unrestricted width."], 15, { min = 0, max = 600, step = 1 })
 
 	local EnchantID = ACH:Group(L["Enchant ID Tooltip Info"], nil, 20, nil, function(info) return actionPath(info, which, groupName, 'enchantID') end, function(info, ...) actionPath(info, which, groupName, 'enchantID', ...) end)
 	config.args.enchantID = EnchantID

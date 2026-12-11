@@ -89,6 +89,8 @@ local function settings(source, defaults, exporting, parent, section)
                     if value <= 0 then fail() end
                 elseif key == 'thickness' then
                     if value < 0 then fail() end
+                elseif key == 'maxWidth' then
+                    if value < 0 or value > 600 then fail() end
                 end
             elseif type(value) == 'string' then
                 if not text(value, 256, true) then fail() end

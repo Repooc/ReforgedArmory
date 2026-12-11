@@ -280,6 +280,7 @@ function module:ClearPageInfo(frame, which)
 
 		if slot and slot.ReforgedArmory and not info.ignored then
 			slot.ReforgedArmory.EnchantText:SetText('')
+			if slot.ReforgedArmory.EnchantHover then slot.ReforgedArmory.EnchantHover:Hide() end
 			slot.ReforgedArmory.ItemLevelText:SetText('')
 			slot.ReforgedArmory.WarningIndicator:Hide()
 			slot.ReforgedArmory.WarningIndicator.showWarning = false
@@ -340,12 +341,7 @@ function module:UpdatePageStrings(i, iLevelDB, inspectItem, slotInfo, which)
 			inspectItem.ReforgedArmory.WarningIndicator:SetShown(showWarning)
 
 			--* Enchant Text
-			local enchantText = slotInfo.enchantText
-			if enchantText and not db.enchant.showQuality then
-				enchantText = enchantText:gsub('%s*|A:Professions%-[^|]-Quality[^|]-|a', ''):gsub('%s+$', '')
-			end
-			inspectItem.ReforgedArmory.EnchantText:SetText(enchantText)
-			inspectItem.ReforgedArmory.EnchantText:SetShown(db.enchant.enable)
+			module:UpdateEnchantText(which, inspectItem, slotInfo, unit, i)
 			local enchantTextColor = (db.enchant.qualityColor and slotInfo.itemQualityColors) or db.enchant.color
 			if enchantTextColor and next(enchantTextColor) then
 				inspectItem.ReforgedArmory.EnchantText:SetTextColor(enchantTextColor.r, enchantTextColor.g, enchantTextColor.b)
@@ -499,6 +495,7 @@ function module:UpdatePageInfo(frame, which, guid)
 				scan.entries[info.slotID] = { pending = true }
 			end
 			slot.ReforgedArmory.EnchantText:SetText('')
+			if slot.ReforgedArmory.EnchantHover then slot.ReforgedArmory.EnchantHover:Hide() end
 			slot.ReforgedArmory.ItemLevelText:SetText('')
 			slot.ReforgedArmory.WarningIndicator.showWarning = false
 			slot.ReforgedArmory.WarningIndicator:Hide()
@@ -928,6 +925,7 @@ function module:GetGearSlotInfo(unit, slot)
 	-- Blizzard supplies current, localized names even when the bundled enchant
 	-- database predates the item. Explicit user replacements retain priority.
 	slotInfo.enchantText = userText and userText ~= '' and userText or tooltipEnchant or libText or tostring(enchantID)
+	slotInfo.customEnchantText = userText and userText ~= '' or false
 	if enchantOptions.abbreviate and (not userText or userText == '') then
 		for key, value in pairs(strings.Abbreviations) do
 			if value and value ~= '' and not enchantOptions.disabledAbbreviations[key] and not strings.Abbreviations[value] then

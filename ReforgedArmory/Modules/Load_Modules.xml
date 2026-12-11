@@ -3,5 +3,6 @@
 	<Script file='SlotBackground.lua'/>
 	<Script file='WarningIndicator.lua'/>
 	<Script file='ItemDetails.lua'/>
+	<Script file='EnchantText.lua'/>
 	<Script file='Transmog.lua'/>
 </Ui>

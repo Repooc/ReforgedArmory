@@ -36,6 +36,10 @@ are also accessible from Blizzard's addon settings.
 Character and Inspect layouts can be configured separately. **Copy Character
 Settings** copies shared appearance and warning settings to Inspect.
 
+Under **Enchants**, hide quality icons, use **Short Enchant Names**, or set a
+**Maximum Text Width** to keep labels compact. Hover shortened or clipped labels
+for the full name. A width of `0` leaves labels unrestricted.
+
 Under **Equipment Summary**, choose **Panel** or **Item Level Mouseover**.
 Summaries default to disabled. Panels support top/bottom placement, alignment,
 and X/Y offsets. Mouseover mode requires RA's **Average Item Level** display.
