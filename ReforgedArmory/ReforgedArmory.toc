@@ -2,7 +2,7 @@
 ## Title: |cff00FF98Reforged|r|cffA330C9Armory|r
 ## Author: Repooc
 ## Version: @project-version@
-## X-PreviousVersion: 1.15
+## X-PreviousVersion: 2.0
 ## OptionalDeps: ElvUI, ElvUI_WrathArmory
 ## SavedVariables: ReforgedArmoryDB
 ## Notes: Character and inspect equipment details, standalone or integrated with ElvUI.
