@@ -29,7 +29,7 @@ function Engine.BuildSharingOptions()
     return { type = 'group', name = L["Sharing"], order = 91, args = {
         description = { type = 'description', order = 0,
             name = L["Share your Character, Inspect, warning, datatext, and replacement usage settings. Import creates and activates a new profile; existing profiles are preserved."] },
-        includeExport = { type = 'toggle', order = 1, width = 'full', name = L["Include enabled replacement definitions"],
+        includeExport = { type = 'toggle', order = 1, width = 'full', name = L["Include Enabled Replacement Definitions"],
             desc = L["Replacement definitions are global. Only definitions enabled in this profile are exported."],
             get = function() return includeExport end, set = function(_, value) includeExport = value; exportText = '' end },
         export = { type = 'execute', order = 2, name = L["Generate Export"], func = function()
@@ -59,11 +59,11 @@ function Engine.BuildSharingOptions()
         profileName = { type = 'input', order = 8, width = 'full', name = L["New Profile Name"],
             get = function() return profileName end, set = function(_, value) profileName = value end,
             disabled = function() return not preview end },
-        includeImport = { type = 'toggle', order = 9, width = 'full', name = L["Import included replacement definitions"],
+        includeImport = { type = 'toggle', order = 9, width = 'full', name = L["Import Included Replacement Definitions"],
             desc = L["Adds global definitions and applies their usage to the new profile. Global text changes can affect every profile. Existing conflicting text is kept unless overwrite is enabled."],
             get = function() return includeImport end, set = function(_, value) includeImport = value; overwrite = false end,
             disabled = function() return not preview or not preview.replacements end },
-        overwrite = { type = 'toggle', order = 10, width = 'full', name = L["Overwrite conflicting global replacement text"],
+        overwrite = { type = 'toggle', order = 10, width = 'full', name = L["Overwrite Conflicting Global Replacement Text"],
             desc = L["Overwriting global text affects all profiles using those definitions."],
             get = function() return overwrite end, set = function(_, value) overwrite = value end,
             disabled = function() return not includeImport or not preview or module:GetReplacementConflictCount(preview) == 0 end },

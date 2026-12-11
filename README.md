@@ -100,7 +100,11 @@ icon, text, and panel-style controls. Other LDB displays use RA's options.
 Summary refreshes are event-driven and reuse cached equipment data; no idle polling.
 
 Localization lives in `ReforgedArmory/Locales`, with English loaded first and
-12 locale files. Established short UI labels have partial translations using
+12 locale files. Every file contains the same complete key set in case-insensitive
+alphabetical order by English key. Translators only need to edit the quoted values;
+keep keys, format placeholders, color codes, and line breaks intact. Untranslated
+values remain in English, and each file includes translator notes.
+Established short UI labels have partial translations using
 matching ElvUI locale wording; flavor-specific terminology and uncertain text keep
 English fallbacks. Most descriptions still need translations. Replace values
 without changing keys. Translations load directly from RA's files, so ElvUI is
