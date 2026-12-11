@@ -38,6 +38,24 @@ enabled, overlapping ElvUI item-information options are disabled with a chat not
 Disabling an Armory overlay restores the ElvUI option it changed. Disabling the
 addon also cancels scans and restores native level-text/model-control settings.
 
+Warning settings have independent missing-enchant and empty-socket checks, plus
+per-slot exclusions. Character and Inspect keep separate choices. Inspect options
+include **Copy Character Settings** for shared appearance and warning settings;
+Inspect anchors stay valid and Character-only settings are omitted.
+
+The **ReforgedArmory** LibDataBroker data source shows player item level,
+enhancement/durability issues, and lowest durability. Hover for counts and affected
+slots; uncertain eligibility and loading items are reported separately. Left-click
+opens Character; right-click opens RA's datatext options. It uses the LDB library
+provided by a display addon and registers automatically if that display loads later.
+No display addon is required for the character/inspect overlays.
+
+Select **LDB: ReforgedArmory** on an ElvUI datatext panel. Content settings live in
+both **ReforgedArmory > Datatext** and **ElvUI > DataTexts > Customization >
+LDB: ReforgedArmory**, using the same RA profile data. ElvUI retains its own label,
+icon, text, and panel-style controls. Other LDB displays use RA's options.
+Summary refreshes are event-driven and reuse cached equipment data; no idle polling.
+
 Localization lives in `ReforgedArmory/Locales`, with English loaded first and
 12 locale files. Non-English entries currently use English placeholders. Replace
 values with translations without changing keys. ElvUI locale tables are not required.
