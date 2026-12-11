@@ -6,6 +6,7 @@
 	<Script file='LayoutPreview.lua'/>
 	<Script file='DataBroker.lua'/>
 	<Script file='StatsScroll.lua'/>
+	<Script file='StatsLayout.lua'/>
 	<Script file='Stats.lua'/>
 	<Script file='Core.lua'/>
 	<Include file='Defaults\Load_Defaults.xml'/>

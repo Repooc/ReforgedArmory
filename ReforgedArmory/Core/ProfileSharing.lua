@@ -91,6 +91,8 @@ local function renderingValue(key, value, parent, section)
 		allowed = { EXPAND = true, TOOLTIP = true }
 	elseif key == 'style' and parent == 'warningIndicator' then
 		allowed = { BAR = true, ICON = true }
+	elseif parent == 'stats' and (key == 'labelAlignment' or key == 'valueAlignment' or key == 'headerAlignment') then
+		allowed = { LEFT = true, CENTER = true, RIGHT = true }
 	end
 	if allowed and not allowed[value] then fail() end
 end
@@ -143,6 +145,14 @@ local function settings(source, defaults, exporting, parent, section)
                     if value < 0 or value > 20 then fail() end
                 elseif key == 'categorySpacing' then
                     if value < 0 or value > 40 then fail() end
+                elseif parent == 'stats' and key == 'valueWidth' then
+                    if value < 24 or value > 120 then fail() end
+                elseif parent == 'stats' and key == 'columnSpacing' then
+                    if value < 0 or value > 30 then fail() end
+                elseif parent == 'stats' and key == 'horizontalPadding' then
+                    if value < 0 or value > 20 then fail() end
+                elseif parent == 'stats' and key == 'headerPadding' then
+                    if value < 0 or value > 16 then fail() end
                 end
             elseif type(value) == 'string' then
                 if not text(value, 256, true) then fail() end

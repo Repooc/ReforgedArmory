@@ -51,6 +51,9 @@ Under **Character → Stats**, enable optional stat-panel customization. Choose
 separate label, value, and header fonts. Supported layouts also offer stat and
 category visibility, ordering, collapsed categories, and spacing. Controls follow
 the panel available on your client. **Reset Section** restores the native view.
+On supported layouts, adjust label/value alignment, value-column width, column
+spacing, and header padding. Click category headers to collapse or expand them;
+disable **Clickable Headers** to use only the configuration toggles.
 
 Under **Equipment Summary**, choose **Panel** or **Item Level Mouseover**.
 Summaries default to disabled. Panels support top/bottom placement, alignment,

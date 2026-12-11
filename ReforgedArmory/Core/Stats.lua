@@ -188,6 +188,7 @@ local function CaptureRecovery()
 end
 
 function module:RestoreStatsLayout()
+	self:HideStatsControls()
 	local active
 	local pool = CharacterStatsPane and CharacterStatsPane.statsFramePool
 	if pool and pool.EnumerateActive then
@@ -198,6 +199,7 @@ function module:RestoreStatsLayout()
 	for frame, state in pairs(originals) do
 		if Restore(frame, state, not active or active[frame] or frame.Title ~= nil) then originals[frame] = nil end
 	end
+	self:RestoreStatsRegions()
 	self:RestoreStatsFonts()
 end
 
@@ -231,6 +233,7 @@ end
 
 local function RefreshStats(self, nativeUpdate)
 	if InCombatLockdown() then Defer(nativeUpdate); return end
+	self:HideStatsControls()
 	nativeUpdate = nativeUpdate or self.StatsNeedsNativeSnapshot
 	self.StatsNeedsNativeSnapshot = nil
 	if not self.Initialized then
@@ -317,11 +320,12 @@ local function RefreshStats(self, nativeUpdate)
 			local shown = not options.hidden and state.shown and (options.collapsed or #visible > 0)
 			header:SetShown(shown)
 			if shown then
-				header:SetHeight(math.max(state.height, db.headerSize + 4))
+				header:SetHeight(math.max(state.height, db.headerSize + db.headerPadding * 2))
 				header:ClearAllPoints()
 				if last then header:SetPoint('TOP', last, 'BOTTOM', 0, -db.categorySpacing)
 				elseif root then for _, point in ipairs(root.points) do header:SetPoint(unpack(point)) end end
 				self:StyleStatsRegion(header.Title, 'header')
+				self:ApplyStatsHeader(header, category.key)
 				last = header
 				for _, frame in ipairs(visible) do
 					frame:SetHeight(math.max(originals[frame].height, db.labelSize + 4, db.valueSize + 4))
@@ -329,6 +333,7 @@ local function RefreshStats(self, nativeUpdate)
 					frame:SetPoint('TOP', last, 'BOTTOM', 0, -db.rowSpacing)
 					self:StyleStatsRegion(frame.Label, 'label')
 					self:StyleStatsRegion(frame.Value, 'value')
+					self:ApplyStatsColumns(frame)
 					last = frame
 				end
 			end

@@ -33,6 +33,13 @@ visibility, saved collapsed categories, fonts, and spacing. The newer ScrollBox
 panel supports fonts only; its native provider, virtualized layout, and metadata
 remain untouched. Older Classic panels retain their native behavior.
 
+The pooled adapter also supports fixed label/value/header alignment, column width,
+column spacing, horizontal/header padding, and addon-owned header buttons for
+saved collapse state. Column sizing uses frame geometry, never value text or
+numeric stats; available width reserves room for labels. FontString anchors,
+widths, alignment, and wrapping restore with the native view. Header buttons leave
+native scripts intact and reject clicks during combat or restricted states.
+
 Secure post-hooks record native stat identifiers outside Blizzard's frames and
 decorate native-selected rows after their normal update. RA does not acquire or
 release native stat-pool objects, call stat calculation functions, read displayed
