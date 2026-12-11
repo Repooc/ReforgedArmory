@@ -340,7 +340,11 @@ function module:UpdatePageStrings(i, iLevelDB, inspectItem, slotInfo, which)
 			inspectItem.ReforgedArmory.WarningIndicator:SetShown(showWarning)
 
 			--* Enchant Text
-			inspectItem.ReforgedArmory.EnchantText:SetText(slotInfo.enchantText)
+			local enchantText = slotInfo.enchantText
+			if enchantText and not db.enchant.showQuality then
+				enchantText = enchantText:gsub('%s*|A:Professions%-[^|]-Quality[^|]-|a', ''):gsub('%s+$', '')
+			end
+			inspectItem.ReforgedArmory.EnchantText:SetText(enchantText)
 			inspectItem.ReforgedArmory.EnchantText:SetShown(db.enchant.enable)
 			local enchantTextColor = (db.enchant.qualityColor and slotInfo.itemQualityColors) or db.enchant.color
 			if enchantTextColor and next(enchantTextColor) then

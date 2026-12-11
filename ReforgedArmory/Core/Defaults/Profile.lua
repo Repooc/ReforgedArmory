@@ -37,6 +37,7 @@ local AvgItemLevel = {
 
 local Enchant = {
 	enable = true,
+	showQuality = true,
 	font = 'PT Sans Narrow',
 	fontSize = 15,
 	fontOutline = 'OUTLINE',

@@ -274,6 +274,10 @@ local function GetOptionsTable_EnchantGroup(which, groupName)
 	config.args.anchorPoint = ACH:Select(L["Anchor Point"], L["Choose the point used to anchor this element."], 9, Engine.Values.AllPoints) --! Change terminology to reference slot instead of frame?
 	config.args.qualityColor = ACH:Toggle(L["Quality Color"], L["Use the same color as the quality color of the equipped item."], 10)
 	config.args.color = ACH:Color(L["Color"], nil, 11, nil, nil, nil, nil, function() return E.db.reforgedArmory[which][groupName].qualityColor end)
+	config.args.showQuality = ACH:Toggle(L["Show Enchant Quality"], L["Show crafting quality icons in enchant text."], 12, nil, nil, nil, nil, function(info, value)
+		E.db.reforgedArmory[which][groupName].showQuality = value
+		module:UpdateOptions(which == 'character' and 'Character' or 'Inspect', true)
+	end)
 
 	local EnchantID = ACH:Group(L["Enchant ID Tooltip Info"], nil, 20, nil, function(info) return actionPath(info, which, groupName, 'enchantID') end, function(info, ...) actionPath(info, which, groupName, 'enchantID', ...) end)
 	config.args.enchantID = EnchantID
