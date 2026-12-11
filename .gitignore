@@ -180,3 +180,10 @@ pip-log.txt
 
 # Luacheck's Cache
 .luacheckcache
+
+# Generated release artifacts
+/.release/
+__pycache__/
+
+# Local addon checks
+/tests/
