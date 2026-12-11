@@ -59,7 +59,9 @@ function module:UpdateEnchantText(which, slot, slotInfo, unit, id)
 	text:SetText(displayText)
 	text:SetShown(db.enable)
 
-	if db.enable and displayText ~= '' and (displayText ~= fullText or (db.maxWidth > 0 and text:IsTruncated())) then
+	-- Font geometry may not be resolved during the first Inspect OnShow.
+	-- Any width-limited label can safely reveal its full text without measuring it.
+	if db.enable and displayText ~= '' and (displayText ~= fullText or db.maxWidth > 0) then
 		hover.enchantDisplay = { text = text, label = displayText, width = db.maxWidth, mode = db.hoverMode }
 		hover.itemDetail = {
 			label = fullText, unit = unit, guid = UnitGUID(unit), slot = id,
