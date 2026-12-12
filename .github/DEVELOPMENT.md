@@ -177,6 +177,26 @@ handling use the same update path in both modes, including layout preview.
 Durability bar options reuse IndicatorBarControls. Column mirroring is derived
 from the slot ID rather than assuming Blizzard supplies IsLeftSide metadata.
 
+## Classic category stats adapter
+
+`Core/StatsClassic.lua` recognizes the native `CharacterStatsPaneCategory1`
+structure and the `PaperDollFrame_UpdateStatCategory` update function on non-Retail
+clients. It styles only existing NameText, Label, and Value regions. It never
+reads stat text/values, creates native rows, writes category CVars, changes
+geometry/visibility, or replaces tooltip handlers. Individual category updates
+style only that category; whole-panel updates and option changes refresh all.
+Combat changes defer through the existing stats recovery path. Disabling the
+feature/addon or switching the pane to pet stats restores native fonts.
+
+Reference inspected locally: wow-ui-source branch `classic`, commit
+`c1789526a4fdb3465b2a5a3e13a31da7cceafd7f`,
+`Interface/AddOns/Blizzard_CharacterFrame/Cata/PaperDollFrame.lua` and
+`Cata/CharacterFrame.xml`. The native code already implements category ordering
+and collapse persistence. RA exposes font controls only for this adapter, leaving
+those controls native. Era/TBC/Wrath fixed-row panels and Camelot/Titan's different
+pooled structure remain unsupported by this adapter rather than inheriting the
+Retail renderer. Coverage uses native-shaped Classic fixtures, not live clients.
+
 ## Development commit messages
 
 Branch builds use the addon-owned `.github/scripts/announce_commits.py` sender

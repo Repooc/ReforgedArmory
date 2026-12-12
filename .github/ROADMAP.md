@@ -23,7 +23,10 @@ It is not a release promise or a list of features to add automatically.
   fonts while retaining their native layout/provider.
 - Optional customization of the native Item Level heading and number where that
   section exists. This remains separate from RA's average-item-level overlay.
-- Classic stats panels currently retain their native behavior.
+- Category-based Classic stats panels support label/value/header fonts while
+  retaining native order, collapse persistence, geometry, and tooltips.
+- Fixed-row Classic panels and Titan's pooled panel still retain native behavior
+  until adapters for their specific structures are implemented.
 
 ## Transmog styling: implemented, awaiting in-game review
 
@@ -51,9 +54,9 @@ Review the result in game before adding more indicator styles or effects.
 
 - Finish in-game review of the current stats and equipment controls before
   broadening customization further.
-- Add Classic stats adapters against each native panel's structure. Investigate
-  issue #41 against the native category-order/collapse persistence already present
-  in some Classic sources rather than replacing that behavior by assumption.
+- Extend Classic adapters beyond category-based fonts. Issue #41's category
+  ordering/collapse behavior already exists in the inspected Classic source;
+  preserve those native controls and persistence when adding further styling.
 - Verify inspected upgraded item levels on an actual MoP client for issue #74.
 - Validate a fresh release package after the final feature set is settled.
 

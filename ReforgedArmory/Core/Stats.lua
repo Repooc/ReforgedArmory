@@ -35,8 +35,8 @@ function module:StatsCanChange(frame)
 end
 
 function module:IsStatsSupported()
-	if WOW_PROJECT_ID ~= WOW_PROJECT_MAINLINE then return false end
 	local pane = self:GetActiveStatsPane()
+	if WOW_PROJECT_ID ~= WOW_PROJECT_MAINLINE then return self:CanUseClassicStats(pane) end
 	if self.CanUseScrollStats and self:CanUseScrollStats(pane) then return true end
 	return pane == CharacterStatsPane and pane and pane.statsFramePool
 		and type(pane.statsFramePool.EnumerateActive) == 'function'
@@ -210,6 +210,10 @@ end
 function module:SetupStatsHooks()
 	if self.StatsHooksReady or not self:IsStatsSupported() then return end
 	self.StatsHooksReady = true
+	if self:CanUseClassicStats(self:GetActiveStatsPane()) then
+		self:SetupClassicStatsHooks()
+		return
+	end
 	for key, info in pairs(PAPERDOLL_STATINFO or {}) do
 		if type(info.updateFunc) == 'function' then
 			local stat = key
@@ -254,6 +258,11 @@ local function RefreshStats(self, nativeUpdate)
 		return
 	end
 	if not self:StatsCanChange(pane) then return end
+	if self:CanUseClassicStats(pane) then
+		self:RestoreStatsLayout()
+		self:ApplyClassicStats(pane)
+		return
+	end
 	if self.CanUseScrollStats and self:CanUseScrollStats(pane) then
 		self:RestoreStatsLayout()
 		self:ApplyScrollStats(pane)
