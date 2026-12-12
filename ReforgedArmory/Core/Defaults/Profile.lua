@@ -87,6 +87,7 @@ local SharedGemOptions = {
 
 local TransmogIndicator = {
 	enable = true,
+	style = 'TEXTURE',
 	texture = 'FILLED',
 	anchorPoint = 'AUTO',
 	color = { r = 1, g = 0.5, b = 1, a = 1 },
@@ -95,6 +96,12 @@ local TransmogIndicator = {
 	size = 12,
 	xOffset = 0,
 	yOffset = 0,
+	bar = {
+		anchorPoint = 'OUTSIDE', lengthOffset = 0, thickness = 3, xOffset = 0, yOffset = 0,
+		MainHandSlot = { anchorPoint = 'BOTTOM', lengthOffset = 0, thickness = 3, xOffset = 0, yOffset = 0 },
+		SecondaryHandSlot = { anchorPoint = 'BOTTOM', lengthOffset = 0, thickness = 3, xOffset = 0, yOffset = 0 },
+		RangedSlot = { anchorPoint = 'BOTTOM', lengthOffset = 0, thickness = 3, xOffset = 0, yOffset = 0 },
+	},
 }
 
 local SharedDurabilityTextOptions = {

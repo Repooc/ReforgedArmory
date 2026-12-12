@@ -39,6 +39,8 @@ Approved styling pass:
 - Mirrored outer-corner placement for the two equipment columns, plus explicit
   corner selection where preferred.
 - Configurable tint, size, and X/Y offsets, independent of warning indicators.
+- Edge Bar style with durability-style anchors, length/thickness controls, and
+  separate side-slot and weapon settings. Switching styles preserves both layouts.
 - Existing appearance tooltip and clearly identified sample markers in preview.
 - Optional soft pulsing glow around the item slot, sharing the marker tint.
   Glow defaults off and stops when the appearance marker hides.

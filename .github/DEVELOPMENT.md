@@ -135,6 +135,12 @@ an addon-owned looping alpha animation; it requires no external glow library.
 Marker/parent hide, page clearing, missing/stale appearance data, and disabling
 the feature stop the animation. Preview includes both equipment columns.
 
+Transmog's optional Edge Bar style shares `Modules/SlotBar.lua` anchoring with
+durability. Both use the runtime border inset and clamped length/thickness limits.
+Side slots support Inside/Outside anchors; weapons have independent edge choices.
+Bar preferences are stored separately from texture size, corner, and offsets.
+The appearance tooltip, preview, tint, and optional slot glow apply to both styles.
+
 Branch pushes build development ZIPs. Version tags such as `v2.0.0` publish releases
 using BigWigs Packager. Both workflows generate notes in `.release/CHANGELOG.md`
 from `feat:`, `fix:`, and `perf:` commit subjects; `(internal)` changes are omitted.

@@ -1,7 +1,7 @@
 local _, Engine = ...
 local module, E, L = Engine.module, Engine.Runtime, Engine.L
 local slots = { [1] = true, [3] = true, [5] = true, [6] = true, [7] = true,
-	[8] = true, [9] = true, [10] = true, [15] = true, [16] = true, [17] = true }
+	[8] = true, [9] = true, [10] = true, [15] = true, [16] = true, [17] = true, [18] = true }
 local leftSlots = { [1] = true, [3] = true, [5] = true, [9] = true, [15] = true, [16] = true }
 local textures = {
 	FILLED = [[Interface\AddOns\ReforgedArmory\Media\TransmogCorner]],
@@ -136,12 +136,20 @@ function module:UpdateTransmogIndicator(which, slot, id, unit, preview)
 	end
 	detail.unit, detail.guid, detail.slot, detail.itemLink = unit, UnitGUID(unit), id, link
 	marker.itemDetail = detail
-	marker:Size(options.size)
-	marker:ClearAllPoints()
-	local corner = options.anchorPoint == 'AUTO' and (leftSlots[id] and 'BOTTOMLEFT' or 'BOTTOMRIGHT') or options.anchorPoint
-	marker:SetPoint(corner, slot, corner, options.xOffset, options.yOffset)
-	marker.Icon:SetTexture(textures[options.texture] or textures.FILLED)
-	marker.Icon:SetTexCoord(unpack(corners[corner]))
+	if options.style == 'BAR' then
+		local bar = options.bar
+		local db = id == 16 and bar.MainHandSlot or id == 17 and bar.SecondaryHandSlot or id == 18 and bar.RangedSlot or bar
+		self:AnchorSlotBar(marker, slot, db, leftSlots[id])
+		marker.Icon:SetTexture([[Interface\Buttons\WHITE8X8]])
+		marker.Icon:SetTexCoord(0, 1, 0, 1)
+	else
+		marker:ClearAllPoints()
+		marker:Size(options.size)
+		local corner = options.anchorPoint == 'AUTO' and (leftSlots[id] and 'BOTTOMLEFT' or 'BOTTOMRIGHT') or options.anchorPoint
+		marker:SetPoint(corner, slot, corner, options.xOffset, options.yOffset)
+		marker.Icon:SetTexture(textures[options.texture] or textures.FILLED)
+		marker.Icon:SetTexCoord(unpack(corners[corner]))
+	end
 	local color = options.color
 	marker.Icon:SetVertexColor(color.r, color.g, color.b, color.a)
 	marker:Show()

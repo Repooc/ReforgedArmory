@@ -548,6 +548,19 @@ local function GetLayoutPreviewOption(which)
 	}
 end
 
+local function TransmogBarControls(which, name, path, anchors, order)
+	local group = ACH:Group(name, nil, order, nil,
+		function(info) return actionPath(info, which, 'transmog', path) end,
+		function(info, ...) actionPath(info, which, 'transmog', path, ...) end)
+	group.args.anchorPoint = ACH:Select(L["Anchor Point"], L["Choose the point used to anchor this element."], 1, anchors)
+	group.args.xOffset = ACH:Range(L["X-Offset"], nil, 2, { min = -300, max = 300, step = 1 })
+	group.args.yOffset = ACH:Range(L["Y-Offset"], nil, 3, { min = -300, max = 300, step = 1 })
+	group.args.lengthOffset = ACH:Range(L["Length Offset"], L["Adjust the bar's length relative to the equipment slot."], 4,
+		{ min = MIN_BAR_LENGTHOFFSET, max = MAX_BAR_LENGTHOFFSET, step = 1 })
+	group.args.thickness = ACH:Range(L["Thickness"], nil, 5, { min = MIN_BAR_THICKNESS, max = MAX_BAR_THICKNESS, step = 1 })
+	return group
+end
+
 local function GetTransmogOptions(which)
 	local page = which == 'character' and 'Character' or 'Inspect'
 	local config = ACH:Group(L["Transmog Indicator"], nil, 6, nil,
@@ -559,21 +572,31 @@ local function GetTransmogOptions(which)
 	config.args.enable = ACH:Toggle(L["Enable"], nil, 1)
 	config.args.spacer = ACH:Spacer(1.5, 'full')
 	local function disabled() return not E.db.reforgedArmory[which].transmog.enable end
+	local function textureHidden() return E.db.reforgedArmory[which].transmog.style == 'BAR' end
+	config.args.style = ACH:Select(L["Style"], nil, 1.75, { TEXTURE = L["Texture"], BAR = L["Edge Bar"] }, nil, nil, nil, nil, disabled)
 	config.args.texture = ACH:Select(L["Texture"], L["Textures use matching bounds, keeping size and offsets consistent when switching."], 2, {
 		FILLED = L["Filled Corner"], BRACKET = L["Corner Bracket"], THIN_BRACKET = L["Thin Corner Bracket"],
 		DOT = L["Dot"],
-	}, nil, nil, nil, nil, disabled)
+	}, nil, nil, nil, nil, disabled, textureHidden)
 	config.args.anchorPoint = ACH:Select(L["Corner"], L["Automatic mirrors the marker between the outer bottom corners of the equipment columns."], 3, {
 		AUTO = L["Automatic"], TOPLEFT = L["Top Left"], TOPRIGHT = L["Top Right"], BOTTOMLEFT = L["Bottom Left"], BOTTOMRIGHT = L["Bottom Right"],
-	}, nil, nil, nil, nil, disabled)
+	}, nil, nil, nil, nil, disabled, textureHidden)
 	config.args.color = ACH:Color(L["Color"], L["Tint used for the transmog marker and optional glow."], 4, true, nil, nil, nil, disabled)
-	config.args.size = ACH:Range(L["Size"], nil, 5, { min = 8, max = 32, step = 1 }, nil, nil, nil, disabled)
-	config.args.xOffset = ACH:Range(L["X-Offset"], nil, 6, { min = -50, max = 50, step = 1 }, nil, nil, nil, disabled)
-	config.args.yOffset = ACH:Range(L["Y-Offset"], nil, 7, { min = -50, max = 50, step = 1 }, nil, nil, nil, disabled)
+	config.args.size = ACH:Range(L["Size"], nil, 5, { min = 8, max = 32, step = 1 }, nil, nil, nil, disabled, textureHidden)
+	config.args.xOffset = ACH:Range(L["X-Offset"], nil, 6, { min = -50, max = 50, step = 1 }, nil, nil, nil, disabled, textureHidden)
+	config.args.yOffset = ACH:Range(L["Y-Offset"], nil, 7, { min = -50, max = 50, step = 1 }, nil, nil, nil, disabled, textureHidden)
 	config.args.glowSpacer = ACH:Spacer(8, 'full')
 	config.args.glow = ACH:Toggle(L["Glow"], L["Show a soft pulsing glow around items with an applied appearance."], 9, nil, nil, nil, nil, nil, disabled)
 	config.args.glowOffset = ACH:Range(L["Glow Offset"], nil, 10, { min = 0, max = 8, step = 1 }, nil, nil, nil,
 		function() return disabled() or not E.db.reforgedArmory[which].transmog.glow end)
+	local bar = ACH:Group(L["Edge Bar"], nil, 11, 'tab', nil, nil, disabled, function() return not textureHidden() end)
+	config.args.bar = bar
+	bar.args.side = TransmogBarControls(which, L["Side Slots"], 'bar', Engine.Durability.Bar.SideSlotsValidAnchorPoints.SLOT, 1)
+	local weaponAnchors = Engine.Durability.Bar.MHOHRangedSlotsValidAnchorPoints.SLOT
+	bar.args.MainHandSlot = TransmogBarControls(which, L["Main Hand Slot"], 'bar,MainHandSlot', weaponAnchors, 2)
+	bar.args.SecondaryHandSlot = TransmogBarControls(which, L["Off Hand Slot"], 'bar,SecondaryHandSlot', weaponAnchors, 3)
+	bar.args.RangedSlot = TransmogBarControls(which, L["Ranged Slot"], 'bar,RangedSlot', weaponAnchors, 4)
+	bar.args.RangedSlot.hidden = function() return not _G[page..'RangedSlot'] end
 	return config
 end
 

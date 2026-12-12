@@ -4,11 +4,6 @@ local module = Engine.module
 local CreateFrame = Engine.CreateFrame
 local LSM = E.Libs.LSM
 
-local DurabilityConstants = Engine.Durability
-local DurabilityBarOffsets = DurabilityConstants.Bar.OffSets
-local MIN_BAR_LENGTHOFFSET, MAX_BAR_LENGTHOFFSET = DurabilityBarOffsets.MIN_BAR_LENGTHOFFSET, DurabilityBarOffsets.MAX_BAR_LENGTHOFFSET
-local MIN_BAR_THICKNESS, MAX_BAR_THICKNESS = DurabilityConstants.Bar.Thickness.MIN_BAR_THICKNESS, DurabilityConstants.Bar.Thickness.MAX_BAR_THICKNESS
-
 local function GetDurabilityBarSlotDB(slotID)
 	if not slotID then module:Print('GetDurabilityBarSlotDB: No slotID provided') return end
 	if slotID <= 5 or (slotID == 9 or slotID == 15) or (slotID >= 6 and slotID <= 8) or (slotID >= 10 and slotID <= 14) then --* Left & Right Side
@@ -86,77 +81,9 @@ function module:ConfigDurabilityBar(which, slot)
 	local barDB = GetDurabilityBarSlotDB(info.slotID)
 	bar.db, bar.barDB = db, barDB
 
-	local direction = info.direction
-
-	--! Attached to slot
-	local barThickness = module:Clamp(barDB.thickness or MIN_BAR_THICKNESS, MIN_BAR_THICKNESS, MAX_BAR_THICKNESS)
-	local lengthOffset = module:Clamp(barDB.lengthOffset or 0, MIN_BAR_LENGTHOFFSET, MAX_BAR_LENGTHOFFSET)
-	local myX, myY = barDB.xOffset or 0, barDB.yOffset or 0
-
 	bar:SetFrameStrata(db.frameStrata)
 	bar:SetFrameLevel(tonumber(db.frameLevel) or 5)
-
-	bar.Holder:ClearAllPoints()
-	if barDB.anchorPoint == 'LEFT' then
-		--* All Slots
-		--* Vertical Bar on LEFT
-		bar.Holder:Point('TOPLEFT', slot, 'TOPLEFT', 0 + E.Border + myX, 0 - E.Border + myY + lengthOffset)
-		bar.Holder:Point('BOTTOMLEFT', slot, 'BOTTOMLEFT', 0 + E.Border + myX, 0 + E.Border + myY - lengthOffset)
-		bar.Holder:Point('RIGHT', slot, 'LEFT', barThickness + myX, 0 + myY)
-	elseif barDB.anchorPoint == 'RIGHT' then
-		--* All Slots
-		--* Vertical Bar on RIGHT
-		bar.Holder:Point('TOPRIGHT', slot, 'TOPRIGHT', 0 - E.Border + myX, 0 - E.Border + myY + lengthOffset)
-		bar.Holder:Point('BOTTOMRIGHT', slot, 'BOTTOMRIGHT', 0 - E.Border + myX, 0 + E.Border + myY - lengthOffset)
-		bar.Holder:Point('LEFT', slot, 'RIGHT', - barThickness + myX, 0 + myY)
-	elseif barDB.anchorPoint == 'TOP' then
-		--* All Slots
-		--* Horizontal Bar on TOP
-		bar.Holder:Point('TOPLEFT', slot, 'TOPLEFT', 0 + E.Border + myX - lengthOffset, 0 - E.Border + myY)
-		bar.Holder:Point('TOPRIGHT', slot, 'TOPRIGHT', 0 - E.Border + myX + lengthOffset, 0 - E.Border + myY)
-		bar.Holder:Point('BOTTOM', slot, 'TOP', 0 + myX, - barThickness + myY)
-	elseif barDB.anchorPoint == 'BOTTOM' then
-		--* All Slots
-		--* Horizontal Bar on BOTTOM
-		bar.Holder:Point('BOTTOMLEFT', slot, 'BOTTOMLEFT', 0 + E.Border + myX - lengthOffset, 0 + E.Border + myY)
-		bar.Holder:Point('BOTTOMRIGHT', slot, 'BOTTOMRIGHT', 0 - E.Border + myX + lengthOffset, 0 + E.Border + myY)
-		bar.Holder:Point('TOP', slot, 'BOTTOM', 0 + myX, barThickness + myY)
-	elseif barDB.anchorPoint == 'INSIDE' then
-		--* Side Slots Only
-		--* Vertical Bar on INSIDE
-		if slot.IsLeftSide then
-			--* Left Slots (Vertical Bar on RIGHT Side)
-			bar.Holder:Point('TOPRIGHT', slot, 'TOPRIGHT', 0 - E.Border + myX, 0 - E.Border + myY + lengthOffset)
-			bar.Holder:Point('BOTTOMRIGHT', slot, 'BOTTOMRIGHT', 0 - E.Border + myX, 0 + E.Border + myY - lengthOffset)
-			bar.Holder:Point('LEFT', slot, 'RIGHT', - barThickness + myX, 0 + myY)
-		else
-			--* Right Slots (Vertical Bar on LEFT Side)
-			bar.Holder:Point('TOPLEFT', slot, 'TOPLEFT', 0 + E.Border - myX, 0 - E.Border + myY + lengthOffset)
-			bar.Holder:Point('BOTTOMLEFT', slot, 'BOTTOMLEFT', 0 + E.Border - myX, 0 + E.Border + myY - lengthOffset)
-			bar.Holder:Point('RIGHT', slot, 'LEFT', barThickness - myX, 0 + myY)
-		end
-	elseif barDB.anchorPoint == 'OUTSIDE' then
-		--* Side Slots Only
-		--* Vertical Bar on OUTSIDE
-		if slot.IsLeftSide then
-			--* Left Slots (Vertical Bar on LEFT Side)
-			bar.Holder:Point('TOPLEFT', slot, 'TOPLEFT', 0 + E.Border + myX, 0 - E.Border + myY + lengthOffset)
-			bar.Holder:Point('BOTTOMLEFT', slot, 'BOTTOMLEFT', 0 + E.Border + myX, 0 + E.Border + myY - lengthOffset)
-			bar.Holder:Point('RIGHT', slot, 'LEFT', barThickness + myX, 0 + myY)
-		else
-			--* Right Slots (Vertical Bar on RIGHT Side)
-			bar.Holder:Point('TOPRIGHT', slot, 'TOPRIGHT', 0 - E.Border - myX, 0 - E.Border + myY + lengthOffset)
-			bar.Holder:Point('BOTTOMRIGHT', slot, 'BOTTOMRIGHT', 0 - E.Border - myX, 0 + E.Border + myY - lengthOffset)
-			bar.Holder:Point('LEFT', slot, 'RIGHT', - barThickness - myX, 0 + myY)
-		end
-	else
-		--* Fallback if invalid anchorPoint
-		bar.Holder:Point('TOPLEFT', slot, 'TOPLEFT', 0 + E.Border, 0 - E.Border + lengthOffset)
-		bar.Holder:Point('BOTTOMLEFT', slot, 'BOTTOMLEFT', 0 + E.Border, 0 + E.Border - lengthOffset)
-		bar.Holder:Point('RIGHT', slot, 'LEFT', barThickness, 0)
-	end
-
-	local isBarHorizontal = barDB.anchorPoint == 'TOP' or barDB.anchorPoint == 'BOTTOM'
+	local isBarHorizontal = module:AnchorSlotBar(bar.Holder, slot, barDB, slot.IsLeftSide)
 	bar:SetOrientation(isBarHorizontal and 'HORIZONTAL' or 'VERTICAL')
 
 	bar.Text:FontTemplate(LSM:Fetch('font', barDB.text.font), barDB.text.fontSize, barDB.text.fontOutline)
