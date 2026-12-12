@@ -18,7 +18,7 @@ when installed.
 - Character durability bars and text, with mouseover display and adjustable positions.
 - Optional equipment summaries, shown as a panel or by hovering RA's average item level.
 - Transmog corner markers with configurable color, placement, and optional glow;
-  choose Filled Corner, Corner Bracket, or Thin Corner Bracket and hover to see
+  choose Filled Corner, Corner Bracket, Thin Corner Bracket, or Dot and hover to see
   the appearance item.
 - A LibDataBroker equipment summary for ElvUI datatexts and other broker displays.
 - Independent Character/Inspect settings, profiles, and profile export/import.

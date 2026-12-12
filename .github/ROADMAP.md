@@ -34,7 +34,7 @@ appearance lookup and tooltip handling.
 Approved styling pass:
 
 - A small, flat corner marker as the default, replacing the navigation-button art.
-- Filled Corner, Corner Bracket, and Thin Corner Bracket choices with normalized
+- Filled Corner, Corner Bracket, Thin Corner Bracket, and Dot choices with normalized
   dimensions and visible bounds, sharing size and placement preferences.
 - Mirrored outer-corner placement for the two equipment columns, plus explicit
   corner selection where preferred.

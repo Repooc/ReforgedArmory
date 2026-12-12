@@ -561,6 +561,7 @@ local function GetTransmogOptions(which)
 	local function disabled() return not E.db.reforgedArmory[which].transmog.enable end
 	config.args.texture = ACH:Select(L["Texture"], L["Textures use matching bounds, keeping size and offsets consistent when switching."], 2, {
 		FILLED = L["Filled Corner"], BRACKET = L["Corner Bracket"], THIN_BRACKET = L["Thin Corner Bracket"],
+		DOT = L["Dot"],
 	}, nil, nil, nil, nil, disabled)
 	config.args.anchorPoint = ACH:Select(L["Corner"], L["Automatic mirrors the marker between the outer bottom corners of the equipment columns."], 3, {
 		AUTO = L["Automatic"], TOPLEFT = L["Top Left"], TOPRIGHT = L["Top Right"], BOTTOMLEFT = L["Bottom Left"], BOTTOMRIGHT = L["Bottom Right"],

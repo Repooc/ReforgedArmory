@@ -7,6 +7,7 @@ local textures = {
 	FILLED = [[Interface\AddOns\ReforgedArmory\Media\TransmogCorner]],
 	BRACKET = [[Interface\AddOns\ReforgedArmory\Media\TransmogBracket]],
 	THIN_BRACKET = [[Interface\AddOns\ReforgedArmory\Media\TransmogBracketThin]],
+	DOT = [[Interface\AddOns\ReforgedArmory\Media\TransmogDot]],
 }
 local corners = {
 	BOTTOMLEFT = { 0, 1, 0, 1 },
