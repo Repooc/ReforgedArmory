@@ -67,6 +67,17 @@ class CommitAnnouncementTests(unittest.TestCase):
         self.assertIn("Test author", "\n".join(text_parts(payload)))
         self.assertTrue(any(part["type"] == 12 for part in container["components"]))
 
+    def test_footer_wording_and_part_numbers(self):
+        for format in ("v2", "embed"):
+            single = "\n".join(text_parts(commits.build_payloads(event(), "Test", format)[0]))
+            self.assertIn("[Compare Push]", single)
+            self.assertIn("Repooc Reforged", single)
+            self.assertNotIn("Development build packaged", single)
+            self.assertNotIn("Part 1/1", single)
+            parts = commits.build_payloads(event(6), "Test", format)
+            self.assertIn("Part 1/2", "\n".join(text_parts(parts[0])))
+            self.assertIn("Part 2/2", "\n".join(text_parts(parts[1])))
+
     def test_large_push_keeps_every_commit_in_bounded_parts(self):
         for count in (1, 10, 16, 51):
             source = event(count)

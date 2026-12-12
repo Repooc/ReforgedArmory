@@ -62,13 +62,13 @@ def build_payloads(event, addon_name, message_format="v2", run_url=None):
     compare = repo_url + "/commits/" + quote(branch, safe="")
     if valid_sha(before) and valid_sha(after) and set(before) != {"0"}:
         compare = repo_url + "/compare/" + before + "..." + after
-    links = f"[Branch](<{branch_url}>) · [Compare push](<{compare}>)"
+    links = f"[Branch](<{branch_url}>) · [Compare Push](<{compare}>)"
     if run_url:
         parsed = urlsplit(run_url)
         if parsed.scheme != "https" or parsed.netloc != "github.com" or not parsed.path.startswith("/" + repository + "/actions/runs/"):
             raise ValueError("Invalid GitHub Actions run URL.")
         links += f" · [Build](<{run_url}>)"
-    footer = "Repooc Reforged · Development build packaged"
+    footer = "Repooc Reforged"
     blocks = []
     for commit in commits:
         sha = commit["id"]
@@ -97,7 +97,7 @@ def build_payloads(event, addon_name, message_format="v2", run_url=None):
         pages.append(page)
     payloads = []
     for number, page in enumerate(pages, 1):
-        label = footer + f" · Part {number}/{len(pages)}"
+        label = footer + (f" · Part {number}/{len(pages)}" if len(pages) > 1 else "")
         if message_format == "v2":
             components = [{"type": 10, "content": heading}, {"type": 14, "divider": True, "spacing": 1}]
             components.extend({"type": 10, "content": block} for block in page)
