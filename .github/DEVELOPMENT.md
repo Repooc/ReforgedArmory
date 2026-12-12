@@ -40,6 +40,13 @@ numeric stats; available width reserves room for labels. FontString anchors,
 widths, alignment, and wrapping restore with the native view. Header buttons leave
 native scripts intact and reject clicks during combat or restricted states.
 
+The separate `nativeItemLevel` stats group defaults off and requires the active
+pooled pane's ItemLevelCategory.Title and ItemLevelFrame.Value. It changes only
+their font, alignment, and text visibility, allowing extra number height for larger
+fonts. Blizzard owns the displayed value and tooltip; RA neither reads nor
+recalculates the number. Native presentation restores when this group or Stats is
+disabled/reset. No equivalent section is fabricated for other client layouts.
+
 Secure post-hooks record native stat identifiers outside Blizzard's frames and
 decorate native-selected rows after their normal update. RA does not acquire or
 release native stat-pool objects, call stat calculation functions, read displayed

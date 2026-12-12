@@ -38,6 +38,42 @@ local function FontSize(name, order)
 	return { type = 'range', name = name, order = order, min = 6, max = 32, step = 1 }
 end
 
+local function NativeItemLevelOptions()
+	local function Inactive() return Disabled() or not Settings().nativeItemLevel.enable end
+	local alignment = { LEFT = L["Left"], CENTER = L["Center"], RIGHT = L["Right"] }
+	return {
+		type = 'group', name = L["Item Level"], order = 4,
+		hidden = function() return Unsupported() or not module:HasStatsItemLevel() end,
+		get = function(info) return Settings().nativeItemLevel[info[#info]] end,
+		set = function(info, value) Settings().nativeItemLevel[info[#info]] = value; Refresh() end,
+		args = {
+			description = { type = 'description', order = 0,
+				name = L["Customize Blizzard's Item Level heading and number. RA's Average Item Level overlay is configured separately."] },
+			enable = { type = 'toggle', name = L["Enable"], order = 1, disabled = Disabled },
+			label = {
+				type = 'group', name = L["Heading"], order = 2, inline = true, disabled = Inactive,
+				args = {
+					showLabel = { type = 'toggle', name = L["Show Label"], order = 1 },
+					labelFont = { type = 'select', name = L["Font"], order = 2, values = FontValues },
+					labelSize = FontSize(L["Font Size"], 3),
+					labelAlignment = { type = 'select', name = L["Alignment"], order = 4, values = alignment },
+				},
+			},
+			value = {
+				type = 'group', name = L["Number"], order = 3, inline = true, disabled = Inactive,
+				args = {
+					showValue = { type = 'toggle', name = L["Show Value"], order = 1 },
+					valueFont = { type = 'select', name = L["Font"], order = 2, values = FontValues },
+					valueSize = FontSize(L["Font Size"], 3),
+					valueAlignment = { type = 'select', name = L["Alignment"], order = 4, values = alignment },
+				},
+			},
+			fontOutline = { type = 'select', name = L["Font Outline"], order = 4, disabled = Inactive,
+				values = function() return statsOptions.args.appearance.args.fontOutline.values end },
+		},
+	}
+end
+
 local function Move(category, stat, delta)
 	module:MoveStatsEntry(category, stat, delta)
 	Engine.RefreshStatsOptions()
@@ -164,9 +200,10 @@ function Engine.BuildStatsOptions()
 				},
 			},
 			categories = {
-				type = 'group', name = L["Categories"], order = 4, childGroups = 'tree',
+				type = 'group', name = L["Categories"], order = 5, childGroups = 'tree',
 				hidden = NoLayout, disabled = Disabled, args = {},
 			},
+			nativeItemLevel = NativeItemLevelOptions(),
 			resetSpacer = { type = 'description', name = ' ', width = 'full', order = 99 },
 			reset = {
 				type = 'execute', name = L["Reset Section"], order = 100,

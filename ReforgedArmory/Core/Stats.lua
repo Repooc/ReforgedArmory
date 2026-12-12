@@ -113,7 +113,7 @@ function module:MoveStatsEntry(categoryKey, statKey, delta)
 	self:RefreshStats()
 end
 
-function module:StyleStatsRegion(region, kind)
+function module:StyleStatsFont(region, font, size, flags)
 	if not region or not self:StatsCanChange(region) then return end
 	if not fonts[region] then
 		local font, size, flags = region:GetFont()
@@ -121,14 +121,17 @@ function module:StyleStatsRegion(region, kind)
 			shadow = region.GetShadowColor and { region:GetShadowColor() },
 			offset = region.GetShadowOffset and { region:GetShadowOffset() } }
 	end
-	local db = Settings()
-	local font = E.Libs.LSM:Fetch('font', db[kind..'Font'])
-	Engine.ApplyFont(region, font, db[kind..'Size'], db.fontOutline)
+	Engine.ApplyFont(region, E.Libs.LSM:Fetch('font', font), size, flags)
 end
 
-function module:RestoreStatsFonts()
+function module:StyleStatsRegion(region, kind)
+	local db = Settings()
+	self:StyleStatsFont(region, db[kind..'Font'], db[kind..'Size'], db.fontOutline)
+end
+
+function module:RestoreStatsFonts(selected)
 	for region, state in pairs(fonts) do
-		if self:StatsCanChange(region) then
+		if (not selected or selected[region]) and self:StatsCanChange(region) then
 			region:SetFont(state.font, state.size, state.flags)
 			if state.shadow then region:SetShadowColor(unpack(state.shadow)) end
 			if state.offset then region:SetShadowOffset(unpack(state.offset)) end
@@ -189,6 +192,7 @@ end
 
 function module:RestoreStatsLayout()
 	self:HideStatsControls()
+	self:RestoreStatsItemLevel()
 	local active
 	local pool = CharacterStatsPane and CharacterStatsPane.statsFramePool
 	if pool and pool.EnumerateActive then
@@ -255,6 +259,7 @@ local function RefreshStats(self, nativeUpdate)
 		self:ApplyScrollStats(pane)
 		return
 	end
+	self:ApplyStatsItemLevel()
 	local active = {}
 	for frame in pane.statsFramePool:EnumerateActive() do active[frame] = true end
 	if nativeUpdate then

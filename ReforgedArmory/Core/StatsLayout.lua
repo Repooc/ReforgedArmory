@@ -24,18 +24,26 @@ local function SaveRegion(region)
 	return true
 end
 
-function module:RestoreStatsRegions()
-	for region in pairs(regions) do if not self:StatsCanChange(region) then return false end end
-	for region in pairs(regions) do region:ClearAllPoints() end
+function module:SaveStatsTextRegion(region)
+	return SaveRegion(region)
+end
+
+function module:RestoreStatsRegions(selected)
+	for region in pairs(regions) do
+		if (not selected or selected[region]) and not self:StatsCanChange(region) then return false end
+	end
+	for region in pairs(regions) do if not selected or selected[region] then region:ClearAllPoints() end end
 	for region, state in pairs(regions) do
-		region:SetWidth(state.width)
-		region:SetJustifyH(state.alignment)
-		if state.wordWrap ~= nil then region:SetWordWrap(state.wordWrap) end
-		for _, point in ipairs(state.points) do region:SetPoint(unpack(point)) end
-		regions[region] = nil
+		if not selected or selected[region] then
+			region:SetWidth(state.width)
+			region:SetJustifyH(state.alignment)
+			if state.wordWrap ~= nil then region:SetWordWrap(state.wordWrap) end
+			for _, point in ipairs(state.points) do region:SetPoint(unpack(point)) end
+			regions[region] = nil
+		end
 	end
 	for background, height in pairs(backgrounds) do
-		if self:StatsCanChange(background) then
+		if not selected and self:StatsCanChange(background) then
 			background:SetHeight(height)
 			backgrounds[background] = nil
 		end

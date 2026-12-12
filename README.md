@@ -54,6 +54,9 @@ the panel available on your client. **Reset Section** restores the native view.
 On supported layouts, adjust label/value alignment, value-column width, column
 spacing, and header padding. Click category headers to collapse or expand them;
 disable **Clickable Headers** to use only the configuration toggles.
+Where Blizzard provides the section, **Stats → Item Level** controls its heading
+and number separately: visibility, font, size, and alignment. Enable this group
+to customize it. RA's **Average Item Level** overlay keeps its own settings.
 
 Under **Equipment Summary**, choose **Panel** or **Item Level Mouseover**.
 Summaries default to disabled. Panels support top/bottom placement, alignment,
