@@ -320,7 +320,7 @@ local function RefreshStats(self, nativeUpdate)
 			local shown = not options.hidden and state.shown and (options.collapsed or #visible > 0)
 			header:SetShown(shown)
 			if shown then
-				header:SetHeight(math.max(state.height, db.headerSize + db.headerPadding * 2))
+				header:SetHeight(db.headerSize + db.headerPadding * 2)
 				header:ClearAllPoints()
 				if last then header:SetPoint('TOP', last, 'BOTTOM', 0, -db.categorySpacing)
 				elseif root then for _, point in ipairs(root.points) do header:SetPoint(unpack(point)) end end

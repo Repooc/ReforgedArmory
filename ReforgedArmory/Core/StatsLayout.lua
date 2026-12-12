@@ -2,6 +2,7 @@ local _, Engine = ...
 local module, E, L = Engine.module, Engine.Runtime, Engine.L
 local regions = setmetatable({}, { __mode = 'k' })
 local controls = setmetatable({}, { __mode = 'k' })
+local backgrounds = setmetatable({}, { __mode = 'k' })
 
 local function Settings()
 	return E.db.reforgedArmory.character.stats
@@ -33,6 +34,12 @@ function module:RestoreStatsRegions()
 		for _, point in ipairs(state.points) do region:SetPoint(unpack(point)) end
 		regions[region] = nil
 	end
+	for background, height in pairs(backgrounds) do
+		if self:StatsCanChange(background) then
+			background:SetHeight(height)
+			backgrounds[background] = nil
+		end
+	end
 	return true
 end
 
@@ -48,11 +55,11 @@ function module:ApplyStatsColumns(frame)
 	local valueWidth = math.min(db.valueWidth, available - spacing - labelWidth)
 	frame.Label:ClearAllPoints()
 	frame.Value:ClearAllPoints()
+	frame.Label:SetWidth(available - spacing - valueWidth)
 	frame.Value:SetWidth(valueWidth)
 	frame.Value:SetPoint('RIGHT', frame, 'RIGHT', -padding, 0)
 	frame.Value:SetJustifyH(db.valueAlignment)
 	frame.Label:SetPoint('LEFT', frame, 'LEFT', padding, 0)
-	frame.Label:SetPoint('RIGHT', frame.Value, 'LEFT', -spacing, 0)
 	frame.Label:SetJustifyH(db.labelAlignment)
 	if frame.Label.CanWordWrap then frame.Label:SetWordWrap(false) end
 	if frame.Value.CanWordWrap then frame.Value:SetWordWrap(false) end
@@ -78,6 +85,8 @@ end
 function module:ApplyStatsHeader(header, category)
 	if not self:StatsCanChange(header) or not SaveRegion(header.Title) then return end
 	local db = Settings()
+	local width = header:GetWidth()
+	if issecretvalue and issecretvalue(width) then return end
 	local button = controls[header]
 	if not button then
 		button = Engine.CreateFrame('Button', nil, header)
@@ -102,8 +111,17 @@ function module:ApplyStatsHeader(header, category)
 	button.Sign:FontTemplate(E.Libs.LSM:Fetch('font', db.headerFont), db.headerSize, db.fontOutline)
 	button.Sign:SetText(module:GetStatsCategoryOptions(category).collapsed and '+' or '-')
 	button:SetShown(db.clickHeaders)
+	local inset = math.min(db.horizontalPadding + (db.clickHeaders and 16 or 0), math.max(0, (width - 1) / 2))
 	header.Title:ClearAllPoints()
-	header.Title:SetPoint('LEFT', header, 'LEFT', db.horizontalPadding, 0)
-	header.Title:SetPoint('RIGHT', header, 'RIGHT', -(db.horizontalPadding + (db.clickHeaders and 16 or 0)), 0)
+	header.Title:SetWidth(math.max(1, width - inset * 2))
+	header.Title:SetPoint('LEFT', header, 'LEFT', inset, 0)
 	header.Title:SetJustifyH(db.headerAlignment)
+	local background = header.Background
+	if background and self:StatsCanChange(background) then
+		if not backgrounds[background] then
+			local height = background:GetHeight()
+			if not issecretvalue or not issecretvalue(height) then backgrounds[background] = height end
+		end
+		if backgrounds[background] then background:SetHeight(db.headerSize + db.headerPadding * 2) end
+	end
 end
