@@ -3,6 +3,10 @@ local module, E, L = Engine.module, Engine.Runtime, Engine.L
 local slots = { [1] = true, [3] = true, [5] = true, [6] = true, [7] = true,
 	[8] = true, [9] = true, [10] = true, [15] = true, [16] = true, [17] = true }
 local leftSlots = { [1] = true, [3] = true, [5] = true, [9] = true, [15] = true, [16] = true }
+local textures = {
+	FILLED = [[Interface\AddOns\ReforgedArmory\Media\TransmogCorner]],
+	BRACKET = [[Interface\AddOns\ReforgedArmory\Media\TransmogBracket]],
+}
 local corners = {
 	BOTTOMLEFT = { 0, 1, 0, 1 },
 	BOTTOMRIGHT = { 1, 0, 0, 1 },
@@ -125,7 +129,6 @@ function module:UpdateTransmogIndicator(which, slot, id, unit, preview)
 		marker:SetFrameLevel(slot:GetFrameLevel() + 4)
 		marker.Icon = Engine.CreateTexture(marker, nil, 'OVERLAY')
 		marker.Icon:SetAllPoints()
-		marker.Icon:SetTexture([[Interface\AddOns\ReforgedArmory\Media\TransmogCorner]])
 		self:AttachItemDetailTooltip(marker)
 		marker:HookScript('OnHide', StopGlow)
 	end
@@ -135,6 +138,7 @@ function module:UpdateTransmogIndicator(which, slot, id, unit, preview)
 	marker:ClearAllPoints()
 	local corner = options.anchorPoint == 'AUTO' and (leftSlots[id] and 'BOTTOMLEFT' or 'BOTTOMRIGHT') or options.anchorPoint
 	marker:SetPoint(corner, slot, corner, options.xOffset, options.yOffset)
+	marker.Icon:SetTexture(textures[options.texture] or textures.FILLED)
 	marker.Icon:SetTexCoord(unpack(corners[corner]))
 	local color = options.color
 	marker.Icon:SetVertexColor(color.r, color.g, color.b, color.a)

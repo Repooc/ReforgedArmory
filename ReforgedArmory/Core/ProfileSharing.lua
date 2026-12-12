@@ -93,6 +93,8 @@ local function renderingValue(key, value, parent, section)
 		allowed = { EXPAND = true, TOOLTIP = true }
 	elseif key == 'style' and parent == 'warningIndicator' then
 		allowed = { BAR = true, ICON = true }
+	elseif key == 'texture' and parent == 'transmog' then
+		allowed = { FILLED = true, BRACKET = true }
 	elseif (parent == 'stats' or parent == 'nativeItemLevel') and (key == 'labelAlignment' or key == 'valueAlignment' or key == 'headerAlignment') then
 		allowed = { LEFT = true, CENTER = true, RIGHT = true }
 	end
