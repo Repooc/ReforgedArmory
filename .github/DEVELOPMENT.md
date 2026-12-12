@@ -157,3 +157,12 @@ Stable releases also update the source version on `main`; repository rules must
 allow the workflow bot to push that metadata change.
 
 Local validation uses BigWigs Packager with `-d -e -l -z`: no uploads, external checkouts, localization replacement, or packager ZIP creation. The local package check creates and verifies the ZIP. Do not describe these mocked checks as a live game-client test.
+
+Warning and transmog indicators share `ConfigureIndicator` texture placement and
+`IndicatorBarControls` option construction. Warning keeps the existing `ICON`
+profile value, labeled Texture in the UI, so existing icon selections survive.
+Warning bar settings are separate from texture offsets and from transmog settings.
+Blizzard AlertNew and GossipFrame AvailableQuestIcon textures keep their native
+colors and upright orientation; simple shapes and bars use the configured tint.
+Warning visibility and reason tooltips still follow enchant/socket checks and
+slot exclusions. Changing presentation never changes eligibility or background tint.

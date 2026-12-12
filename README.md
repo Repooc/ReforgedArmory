@@ -43,8 +43,10 @@ Under **Enchants**, hide quality icons, use **Short Enchant Names**, or set a
 labels to their full name; **Full Name on Hover** can use a tooltip instead.
 A width of `0` leaves labels unrestricted.
 
-Under **Warning Indicator**, choose an **Edge Bar** or **Corner Icon**. Corner
-icons support corner selection, size, and X/Y offsets.
+Under **Warning Indicator** and **Transmog Indicator**, choose an **Edge Bar** or
+**Texture**. Bars offer edge anchors, length, thickness, and separate weapon
+settings. Textures offer corner placement, size, and X/Y offsets. Warning textures
+include Blizzard alert and exclamation icons alongside the corner shapes and dot.
 
 **Reset Section** restores only the current window's Enchants, Gems, or Equipment
 Summary settings. Other sections and profiles are kept.

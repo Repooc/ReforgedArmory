@@ -36,3 +36,41 @@ function module:AnchorSlotBar(holder, slot, db, isLeftSide)
 	end
 	return anchor == 'TOP' or anchor == 'BOTTOM'
 end
+
+Engine.IndicatorTextures = {
+	FILLED = [[Interface\AddOns\ReforgedArmory\Media\TransmogCorner]],
+	BRACKET = [[Interface\AddOns\ReforgedArmory\Media\TransmogBracket]],
+	THIN_BRACKET = [[Interface\AddOns\ReforgedArmory\Media\TransmogBracketThin]],
+	DOT = [[Interface\AddOns\ReforgedArmory\Media\TransmogDot]],
+	ALERT = [[Interface\DialogFrame\UI-Dialog-Icon-AlertNew]],
+	QUEST = [[Interface\GossipFrame\AvailableQuestIcon]],
+}
+
+local leftSlots = { [1] = true, [3] = true, [5] = true, [9] = true, [15] = true, [16] = true }
+local corners = {
+	BOTTOMLEFT = { 0, 1, 0, 1 }, BOTTOMRIGHT = { 1, 0, 0, 1 },
+	TOPLEFT = { 0, 1, 1, 0 }, TOPRIGHT = { 1, 0, 1, 0 },
+}
+
+function module:ConfigureIndicator(frame, texture, slot, id, db, fallback)
+	local nativeIcon = false
+	if db.style == 'BAR' then
+		local bar = db.bar
+		local settings = id == 16 and bar.MainHandSlot or id == 17 and bar.SecondaryHandSlot or id == 18 and bar.RangedSlot or bar
+		self:AnchorSlotBar(frame, slot, settings, leftSlots[id])
+		texture:SetTexture([[Interface\Buttons\WHITE8X8]])
+		texture:SetTexCoord(0, 1, 0, 1)
+	else
+		frame:ClearAllPoints()
+		frame:Size(db.size)
+		local corner = db.anchorPoint == 'AUTO' and (leftSlots[id] and 'BOTTOMLEFT' or 'BOTTOMRIGHT') or db.anchorPoint
+		frame:SetPoint(corner, slot, corner, db.xOffset, db.yOffset)
+		local key = Engine.IndicatorTextures[db.texture] and db.texture or fallback
+		texture:SetTexture(Engine.IndicatorTextures[key])
+		nativeIcon = key == 'ALERT' or key == 'QUEST'
+		if nativeIcon then texture:SetTexCoord(0, 1, 0, 1) else texture:SetTexCoord(unpack(corners[corner])) end
+	end
+	texture:SetAllPoints(frame)
+	local color = db.color
+	if nativeIcon then texture:SetVertexColor(1, 1, 1, color.a) else texture:SetVertexColor(color.r, color.g, color.b, color.a) end
+end

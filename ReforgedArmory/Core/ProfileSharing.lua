@@ -32,7 +32,6 @@ local function enchantID(key)
 end
 
 local alignments = { LEFT = true, CENTER = true, RIGHT = true, LASTTAB = true }
-local corners = { TOPLEFT = true, TOPRIGHT = true, BOTTOMLEFT = true, BOTTOMRIGHT = true }
 
 local function statsEntry(source, category)
 	if type(source) ~= 'table' then fail() end
@@ -74,13 +73,11 @@ end
 local function renderingValue(key, value, parent, section)
 	local allowed
 	if key == 'anchorPoint' then
-		if parent == 'transmog' then
+		if parent == 'transmog' or parent == 'warningIndicator' then
 			allowed = { AUTO = true, TOPLEFT = true, TOPRIGHT = true, BOTTOMLEFT = true, BOTTOMRIGHT = true }
-		elseif section == 'transmog' then
+		elseif section == 'transmog' or section == 'warningIndicator' then
 			allowed = parent == 'bar' and Engine.Durability.Bar.SideSlotsValidAnchorPoints.SLOT
 				or Engine.Durability.Bar.MHOHRangedSlotsValidAnchorPoints.SLOT
-		elseif parent == 'warningIndicator' then
-			allowed = corners
 		elseif section == 'durability' then
 			allowed = Engine.Durability.Bar.SideSlotsValidAnchorPoints.SLOT
 		elseif parent == 'enchant' then
@@ -98,6 +95,8 @@ local function renderingValue(key, value, parent, section)
 		allowed = { BAR = true, ICON = true }
 	elseif key == 'style' and parent == 'transmog' then
 		allowed = { TEXTURE = true, BAR = true }
+	elseif key == 'texture' and parent == 'warningIndicator' then
+		allowed = { ALERT = true, QUEST = true, FILLED = true, BRACKET = true, THIN_BRACKET = true, DOT = true }
 	elseif key == 'texture' and parent == 'transmog' then
 		allowed = { FILLED = true, BRACKET = true, THIN_BRACKET = true, DOT = true }
 	elseif (parent == 'stats' or parent == 'nativeItemLevel') and (key == 'labelAlignment' or key == 'valueAlignment' or key == 'headerAlignment') then
@@ -134,7 +133,7 @@ local function settings(source, defaults, exporting, parent, section)
             end
             result[key] = map
         elseif type(default) == 'table' then
-            local childSection = (key == 'enchant' or key == 'durability' or key == 'summary' or key == 'transmog') and key or section
+            local childSection = (key == 'enchant' or key == 'durability' or key == 'summary' or key == 'transmog' or key == 'warningIndicator') and key or section
             result[key] = settings(value, default, exporting, key, childSection)
         else
             if type(value) ~= type(default) then fail() end

@@ -170,21 +170,6 @@ function module:GetGemPoints(id, db)
 	end
 end
 
-function module:GetWarningPoints(id, db)
-	if not id or not db then return end
-	if id <= 5 or (id == 9 or id == 15) then						--* Left Side
-		return 'TOPRIGHT', 'TOPLEFT', 'BOTTOMRIGHT', 'BOTTOMLEFT', 8, 0, E.Border, 0, -E.Border, 0
-	elseif (id >= 6 and id <= 8) or (id >= 10 and id <= 14) then	--* Right Side
-		return 'TOPLEFT', 'TOPRIGHT', 'BOTTOMLEFT', 'BOTTOMRIGHT', 8, 0, E.Border, 0, -E.Border, 0
-	elseif id == 16 then											--* MainHandSlot
-		return 'TOPLEFT', 'BOTTOMLEFT', 'TOPRIGHT', 'BOTTOMRIGHT', 8, 0, 0, 0, 0, 0
-	elseif id == 17 then											--* SecondaryHandSlot
-		return 'TOPLEFT', 'BOTTOMLEFT', 'TOPRIGHT', 'BOTTOMRIGHT', 8, 0, 0, 0, 0, 0
-	else															--* RangedSlot
-		return 'TOPLEFT', 'BOTTOMLEFT', 'TOPRIGHT', 'BOTTOMRIGHT', 8, 0, 0, 0, 0, 0
-	end
-end
-
 function module:CancelPageWork(frame)
 	local data = frame and frame.ReforgedArmory
 	if not data then return end

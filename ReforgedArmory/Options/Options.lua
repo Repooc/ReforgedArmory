@@ -400,6 +400,19 @@ local function GetOptionsTable_SlotBackground(which, groupName)
 	return config
 end
 
+local function IndicatorBarControls(which, groupName, name, path, anchors, order)
+	local group = ACH:Group(name, nil, order, nil,
+		function(info) return actionPath(info, which, groupName, path) end,
+		function(info, ...) actionPath(info, which, groupName, path, ...) end)
+	group.args.anchorPoint = ACH:Select(L["Anchor Point"], L["Choose the point used to anchor this element."], 1, anchors)
+	group.args.xOffset = ACH:Range(L["X-Offset"], nil, 2, { min = -300, max = 300, step = 1 })
+	group.args.yOffset = ACH:Range(L["Y-Offset"], nil, 3, { min = -300, max = 300, step = 1 })
+	group.args.lengthOffset = ACH:Range(L["Length Offset"], L["Adjust the bar's length relative to the equipment slot."], 4,
+		{ min = MIN_BAR_LENGTHOFFSET, max = MAX_BAR_LENGTHOFFSET, step = 1 })
+	group.args.thickness = ACH:Range(L["Thickness"], nil, 5, { min = MIN_BAR_THICKNESS, max = MAX_BAR_THICKNESS, step = 1 })
+	return group
+end
+
 local function GetOptionsTable_WarningIndicator(which, groupName)
 	local config = ACH:Group(L["Warning Indicator"], nil, 5, 'tab', function(info) return actionPath(info, which, groupName) end, function(info, ...) actionPath(info, which, groupName, nil, ...) end)
 	config.args.enable = ACH:Toggle(L["Enable"], nil, 0)
@@ -417,14 +430,28 @@ local function GetOptionsTable_WarningIndicator(which, groupName)
 		end,
 	}
 	config.args.styleSpacer = ACH:Spacer(9, 'full')
-	config.args.style = ACH:Select(L["Style"], nil, 10, { BAR = L["Edge Bar"], ICON = L["Corner Icon"] })
-	local function iconDisabled() return E.db.reforgedArmory[which].warningIndicator.style ~= 'ICON' end
-	config.args.anchorPoint = ACH:Select(L["Corner"], nil, 11, {
-		TOPLEFT = L["Top Left"], TOPRIGHT = L["Top Right"], BOTTOMLEFT = L["Bottom Left"], BOTTOMRIGHT = L["Bottom Right"],
-	}, nil, nil, nil, nil, iconDisabled)
-	config.args.size = ACH:Range(L["Size"], nil, 12, { min = 8, max = 32, step = 1 }, nil, nil, nil, iconDisabled)
-	config.args.xOffset = ACH:Range(L["X-Offset"], nil, 13, { min = -50, max = 50, step = 1 }, nil, nil, nil, iconDisabled)
-	config.args.yOffset = ACH:Range(L["Y-Offset"], nil, 14, { min = -50, max = 50, step = 1 }, nil, nil, nil, iconDisabled)
+	local function textureHidden() return E.db.reforgedArmory[which].warningIndicator.style == 'BAR' end
+	local function disabled() return not E.db.reforgedArmory[which].warningIndicator.enable end
+	config.args.style = ACH:Select(L["Style"], nil, 10, { BAR = L["Edge Bar"], ICON = L["Texture"] }, nil, nil, nil, nil, disabled)
+	config.args.texture = ACH:Select(L["Texture"], nil, 11, {
+		ALERT = L["Warning Icon"], QUEST = L["Exclamation Mark"], FILLED = L["Filled Corner"],
+		BRACKET = L["Corner Bracket"], THIN_BRACKET = L["Thin Corner Bracket"], DOT = L["Dot"],
+	}, nil, nil, nil, nil, disabled, textureHidden)
+	config.args.anchorPoint = ACH:Select(L["Corner"], nil, 12, {
+		AUTO = L["Automatic"], TOPLEFT = L["Top Left"], TOPRIGHT = L["Top Right"], BOTTOMLEFT = L["Bottom Left"], BOTTOMRIGHT = L["Bottom Right"],
+	}, nil, nil, nil, nil, disabled, textureHidden)
+	config.args.size = ACH:Range(L["Size"], nil, 13, { min = 8, max = 32, step = 1 }, nil, nil, nil, disabled, textureHidden)
+	config.args.xOffset = ACH:Range(L["X-Offset"], nil, 14, { min = -50, max = 50, step = 1 }, nil, nil, nil, disabled, textureHidden)
+	config.args.yOffset = ACH:Range(L["Y-Offset"], nil, 15, { min = -50, max = 50, step = 1 }, nil, nil, nil, disabled, textureHidden)
+	config.args.color = ACH:Color(L["Color"], L["Tint used for bars and simple shapes. Blizzard icons retain their original colors."], 16, true, nil, nil, nil, disabled)
+	local bar = ACH:Group(L["Edge Bar"], nil, 17, 'tab', nil, nil, disabled, function() return not textureHidden() end)
+	config.args.bar = bar
+	bar.args.side = IndicatorBarControls(which, groupName, L["Side Slots"], 'bar', Engine.Durability.Bar.SideSlotsValidAnchorPoints.SLOT, 1)
+	local anchors = Engine.Durability.Bar.MHOHRangedSlotsValidAnchorPoints.SLOT
+	bar.args.MainHandSlot = IndicatorBarControls(which, groupName, L["Main Hand Slot"], 'bar,MainHandSlot', anchors, 2)
+	bar.args.SecondaryHandSlot = IndicatorBarControls(which, groupName, L["Off Hand Slot"], 'bar,SecondaryHandSlot', anchors, 3)
+	bar.args.RangedSlot = IndicatorBarControls(which, groupName, L["Ranged Slot"], 'bar,RangedSlot', anchors, 4)
+	bar.args.RangedSlot.hidden = function() return not _G[(which == 'character' and 'Character' or 'Inspect')..'RangedSlot'] end
 
 	return config
 end
@@ -548,18 +575,6 @@ local function GetLayoutPreviewOption(which)
 	}
 end
 
-local function TransmogBarControls(which, name, path, anchors, order)
-	local group = ACH:Group(name, nil, order, nil,
-		function(info) return actionPath(info, which, 'transmog', path) end,
-		function(info, ...) actionPath(info, which, 'transmog', path, ...) end)
-	group.args.anchorPoint = ACH:Select(L["Anchor Point"], L["Choose the point used to anchor this element."], 1, anchors)
-	group.args.xOffset = ACH:Range(L["X-Offset"], nil, 2, { min = -300, max = 300, step = 1 })
-	group.args.yOffset = ACH:Range(L["Y-Offset"], nil, 3, { min = -300, max = 300, step = 1 })
-	group.args.lengthOffset = ACH:Range(L["Length Offset"], L["Adjust the bar's length relative to the equipment slot."], 4,
-		{ min = MIN_BAR_LENGTHOFFSET, max = MAX_BAR_LENGTHOFFSET, step = 1 })
-	group.args.thickness = ACH:Range(L["Thickness"], nil, 5, { min = MIN_BAR_THICKNESS, max = MAX_BAR_THICKNESS, step = 1 })
-	return group
-end
 
 local function GetTransmogOptions(which)
 	local page = which == 'character' and 'Character' or 'Inspect'
@@ -591,11 +606,11 @@ local function GetTransmogOptions(which)
 		function() return disabled() or not E.db.reforgedArmory[which].transmog.glow end)
 	local bar = ACH:Group(L["Edge Bar"], nil, 11, 'tab', nil, nil, disabled, function() return not textureHidden() end)
 	config.args.bar = bar
-	bar.args.side = TransmogBarControls(which, L["Side Slots"], 'bar', Engine.Durability.Bar.SideSlotsValidAnchorPoints.SLOT, 1)
+	bar.args.side = IndicatorBarControls(which, 'transmog', L["Side Slots"], 'bar', Engine.Durability.Bar.SideSlotsValidAnchorPoints.SLOT, 1)
 	local weaponAnchors = Engine.Durability.Bar.MHOHRangedSlotsValidAnchorPoints.SLOT
-	bar.args.MainHandSlot = TransmogBarControls(which, L["Main Hand Slot"], 'bar,MainHandSlot', weaponAnchors, 2)
-	bar.args.SecondaryHandSlot = TransmogBarControls(which, L["Off Hand Slot"], 'bar,SecondaryHandSlot', weaponAnchors, 3)
-	bar.args.RangedSlot = TransmogBarControls(which, L["Ranged Slot"], 'bar,RangedSlot', weaponAnchors, 4)
+	bar.args.MainHandSlot = IndicatorBarControls(which, 'transmog', L["Main Hand Slot"], 'bar,MainHandSlot', weaponAnchors, 2)
+	bar.args.SecondaryHandSlot = IndicatorBarControls(which, 'transmog', L["Off Hand Slot"], 'bar,SecondaryHandSlot', weaponAnchors, 3)
+	bar.args.RangedSlot = IndicatorBarControls(which, 'transmog', L["Ranged Slot"], 'bar,RangedSlot', weaponAnchors, 4)
 	bar.args.RangedSlot.hidden = function() return not _G[page..'RangedSlot'] end
 	return config
 end

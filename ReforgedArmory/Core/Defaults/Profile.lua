@@ -229,6 +229,9 @@ P.reforgedArmory = {
 		warningIndicator = {
 			enable = true,
 			style = 'BAR',
+			texture = 'ALERT',
+			color = { r = 1, g = 0.2, b = 0, a = 1 },
+			bar = CopyTable(TransmogIndicator.bar),
 			anchorPoint = 'TOPLEFT',
 			size = 12,
 			xOffset = 0,
@@ -264,6 +267,9 @@ P.reforgedArmory = {
 		warningIndicator = {
 			enable = true,
 			style = 'BAR',
+			texture = 'ALERT',
+			color = { r = 1, g = 0.2, b = 0, a = 1 },
+			bar = CopyTable(TransmogIndicator.bar),
 			anchorPoint = 'TOPLEFT',
 			size = 12,
 			xOffset = 0,
