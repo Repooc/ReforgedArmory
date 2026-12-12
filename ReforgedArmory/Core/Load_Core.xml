@@ -6,6 +6,7 @@
 	<Script file='LayoutPreview.lua'/>
 	<Script file='DataBroker.lua'/>
 	<Script file='StatsScroll.lua'/>
+	<Script file='StatsFixed.lua'/>
 	<Script file='StatsClassic.lua'/>
 	<Script file='StatsLayout.lua'/>
 	<Script file='StatsItemLevel.lua'/>

@@ -25,8 +25,9 @@ It is not a release promise or a list of features to add automatically.
   section exists. This remains separate from RA's average-item-level overlay.
 - Category-based Classic stats panels support label/value/header fonts while
   retaining native order, collapse persistence, geometry, and tooltips.
-- Fixed-row Classic panels and Titan's pooled panel still retain native behavior
-  until adapters for their specific structures are implemented.
+- Era/TBC/Wrath fixed-row panels support player label/value and resistance fonts,
+  preserving native dropdowns, layouts, and tooltip behavior.
+- Titan's pooled panel still retains native behavior until its adapter is implemented.
 
 ## Transmog styling: implemented, awaiting in-game review
 

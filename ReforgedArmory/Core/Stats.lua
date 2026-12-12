@@ -23,7 +23,8 @@ end
 
 function module:GetActiveStatsPane()
 	if CharacterFrame and CharacterFrame.GetStatsPane then return CharacterFrame:GetStatsPane() end
-	return CharacterStatsPane
+	if CharacterStatsPane then return CharacterStatsPane end
+	if self:CanUseFixedStats(PaperDollFrame) then return PaperDollFrame end
 end
 
 function module:StatsCanChange(frame)
@@ -36,12 +37,18 @@ end
 
 function module:IsStatsSupported()
 	local pane = self:GetActiveStatsPane()
-	if WOW_PROJECT_ID ~= WOW_PROJECT_MAINLINE then return self:CanUseClassicStats(pane) end
+	if WOW_PROJECT_ID ~= WOW_PROJECT_MAINLINE then
+		return self:CanUseClassicStats(pane) or self:CanUseFixedStats(pane)
+	end
 	if self.CanUseScrollStats and self:CanUseScrollStats(pane) then return true end
 	return pane == CharacterStatsPane and pane and pane.statsFramePool
 		and type(pane.statsFramePool.EnumerateActive) == 'function'
 		and type(PaperDollFrame_UpdateStats) == 'function' and type(PAPERDOLL_STATCATEGORIES) == 'table'
 		and type(PAPERDOLL_STATINFO) == 'table' or false
+end
+
+function module:StatsSupportsHeaders()
+	return self:IsStatsSupported() and not self:CanUseFixedStats(self:GetActiveStatsPane())
 end
 
 function module:GetStatsCatalog()
@@ -210,6 +217,10 @@ end
 function module:SetupStatsHooks()
 	if self.StatsHooksReady or not self:IsStatsSupported() then return end
 	self.StatsHooksReady = true
+	if self:CanUseFixedStats(self:GetActiveStatsPane()) then
+		self:SetupFixedStatsHooks()
+		return
+	end
 	if self:CanUseClassicStats(self:GetActiveStatsPane()) then
 		self:SetupClassicStatsHooks()
 		return
@@ -258,6 +269,11 @@ local function RefreshStats(self, nativeUpdate)
 		return
 	end
 	if not self:StatsCanChange(pane) then return end
+	if self:CanUseFixedStats(pane) then
+		self:RestoreStatsLayout()
+		self:ApplyFixedStats(pane)
+		return
+	end
 	if self:CanUseClassicStats(pane) then
 		self:RestoreStatsLayout()
 		self:ApplyClassicStats(pane)

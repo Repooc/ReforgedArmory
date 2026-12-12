@@ -34,8 +34,12 @@ local function FontValues()
 	return values
 end
 
-local function FontSize(name, order)
-	return { type = 'range', name = name, order = order, min = 6, max = 32, step = 1 }
+local function FontSize(name, order, hidden)
+	return { type = 'range', name = name, order = order, min = 6, max = 32, step = 1, hidden = hidden }
+end
+
+local function NoHeaders()
+	return not module:StatsSupportsHeaders()
 end
 
 local function NativeItemLevelOptions()
@@ -169,8 +173,8 @@ function Engine.BuildStatsOptions()
 					labelSize = FontSize(L["Label Font Size"], 2),
 					valueFont = { type = 'select', name = L["Value Font"], order = 3, values = FontValues },
 					valueSize = FontSize(L["Value Font Size"], 4),
-					headerFont = { type = 'select', name = L["Header Font"], order = 5, values = FontValues },
-					headerSize = FontSize(L["Header Font Size"], 6),
+					headerFont = { type = 'select', name = L["Header Font"], order = 5, values = FontValues, hidden = NoHeaders },
+					headerSize = FontSize(L["Header Font Size"], 6, NoHeaders),
 					fontOutline = {
 						type = 'select', name = L["Font Outline"], order = 7,
 						values = {

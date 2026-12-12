@@ -193,9 +193,19 @@ Reference inspected locally: wow-ui-source branch `classic`, commit
 `Interface/AddOns/Blizzard_CharacterFrame/Cata/PaperDollFrame.lua` and
 `Cata/CharacterFrame.xml`. The native code already implements category ordering
 and collapse persistence. RA exposes font controls only for this adapter, leaving
-those controls native. Era/TBC/Wrath fixed-row panels and Camelot/Titan's different
-pooled structure remain unsupported by this adapter rather than inheriting the
-Retail renderer. Coverage uses native-shaped Classic fixtures, not live clients.
+those controls native. Era/TBC/Wrath fixed-row panels use their own adapter; Camelot/Titan's different
+pooled structure remains outside this adapter rather than inheriting the Retail renderer. Coverage uses native-shaped Classic fixtures, not live clients.
+
+## Fixed-row Classic stats adapter
+
+`Core/StatsFixed.lua` recognizes native Era `CharacterStatFrame*` or TBC/Wrath
+`PlayerStatFrameLeft*` regions on PaperDollFrame. It styles labels, StatText values,
+and the five player resistance values using explicit native names. Player stat
+updates and dropdown changes reapply fonts after Blizzard updates. Pet dropdowns
+and pet rows remain untouched. Geometry, values, colors, scripts, and dropdown
+CVars remain native; absent-header font controls are hidden for these panels.
+Reference: the Vanilla/TBC/Wrath PaperDollFrame.lua/xml files under
+`classic:Interface/AddOns/Blizzard_CharacterFrame/` in wow-ui-source.
 
 ## Development commit messages
 
