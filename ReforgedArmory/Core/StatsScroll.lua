@@ -8,6 +8,7 @@ function module:CanUseScrollStats(pane)
 end
 
 function module:StatsSupportsLayout()
+	if WOW_PROJECT_ID ~= WOW_PROJECT_MAINLINE then return false end
 	local pane = self:GetActiveStatsPane()
 	if not pane or self:CanUseScrollStats(pane) then return false end
 	local pool = pane.statsFramePool

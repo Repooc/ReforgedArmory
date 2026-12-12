@@ -39,6 +39,7 @@ function module:IsStatsSupported()
 	local pane = self:GetActiveStatsPane()
 	if WOW_PROJECT_ID ~= WOW_PROJECT_MAINLINE then
 		return self:CanUseClassicStats(pane) or self:CanUseFixedStats(pane)
+			or self:CanUsePooledStats(pane) or self:CanUseScrollStats(pane)
 	end
 	if self.CanUseScrollStats and self:CanUseScrollStats(pane) then return true end
 	return pane == CharacterStatsPane and pane and pane.statsFramePool
@@ -53,7 +54,7 @@ end
 
 function module:GetStatsCatalog()
 	local catalog = {}
-	if not self:IsStatsSupported() then return catalog end
+	if not self:IsStatsSupported() or not self:StatsSupportsLayout() then return catalog end
 	for _, category in ipairs(PAPERDOLL_STATCATEGORIES or {}) do
 		local header = CharacterStatsPane and CharacterStatsPane[category.categoryFrame]
 		local title = category.categoryName or (header and header.Title and header.Title:GetText())
@@ -217,6 +218,10 @@ end
 function module:SetupStatsHooks()
 	if self.StatsHooksReady or not self:IsStatsSupported() then return end
 	self.StatsHooksReady = true
+	if self:CanUsePooledStats(self:GetActiveStatsPane()) then
+		self:SetupPooledStatsHooks()
+		return
+	end
 	if self:CanUseFixedStats(self:GetActiveStatsPane()) then
 		self:SetupFixedStatsHooks()
 		return
@@ -269,6 +274,12 @@ local function RefreshStats(self, nativeUpdate)
 		return
 	end
 	if not self:StatsCanChange(pane) then return end
+	if self:CanUsePooledStats(pane) then
+		self:SetupPooledStatsHooks()
+		self:RestoreStatsLayout()
+		self:ApplyPooledStats(pane)
+		return
+	end
 	if self:CanUseFixedStats(pane) then
 		self:RestoreStatsLayout()
 		self:ApplyFixedStats(pane)

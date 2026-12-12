@@ -27,7 +27,8 @@ It is not a release promise or a list of features to add automatically.
   retaining native order, collapse persistence, geometry, and tooltips.
 - Era/TBC/Wrath fixed-row panels support player label/value and resistance fonts,
   preserving native dropdowns, layouts, and tooltip behavior.
-- Titan's pooled panel still retains native behavior until its adapter is implemented.
+- Titan-style pooled panels and native ScrollBox panels support fonts only;
+  Blizzard retains pool/provider ownership, visibility, ordering, and geometry.
 
 ## Transmog styling: implemented, awaiting in-game review
 
@@ -53,8 +54,8 @@ Review the result in game before adding more indicator styles or effects.
 
 ## Subsequent work
 
-- Finish in-game review of the current stats and equipment controls before
-  broadening customization further.
+- Collect dev-tester reports for the stats and equipment controls while continuing
+  API-guarded compatibility work independently of manual PTR testing.
 - Extend Classic adapters beyond category-based fonts. Issue #41's category
   ordering/collapse behavior already exists in the inspected Classic source;
   preserve those native controls and persistence when adding further styling.

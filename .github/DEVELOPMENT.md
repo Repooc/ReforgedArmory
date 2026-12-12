@@ -193,8 +193,8 @@ Reference inspected locally: wow-ui-source branch `classic`, commit
 `Interface/AddOns/Blizzard_CharacterFrame/Cata/PaperDollFrame.lua` and
 `Cata/CharacterFrame.xml`. The native code already implements category ordering
 and collapse persistence. RA exposes font controls only for this adapter, leaving
-those controls native. Era/TBC/Wrath fixed-row panels use their own adapter; Camelot/Titan's different
-pooled structure remains outside this adapter rather than inheriting the Retail renderer. Coverage uses native-shaped Classic fixtures, not live clients.
+those controls native. Era/TBC/Wrath fixed-row panels and Camelot/Titan's pooled structure each use
+separate adapters rather than inheriting the Retail layout renderer. Coverage uses native-shaped Classic fixtures, not live clients.
 
 ## Fixed-row Classic stats adapter
 
@@ -206,6 +206,24 @@ and pet rows remain untouched. Geometry, values, colors, scripts, and dropdown
 CVars remain native; absent-header font controls are hidden for these panels.
 Reference: the Vanilla/TBC/Wrath PaperDollFrame.lua/xml files under
 `classic:Interface/AddOns/Blizzard_CharacterFrame/` in wow-ui-source.
+
+## Pooled and ScrollBox Classic stats adapters
+
+`Core/StatsPooled.lua` recognizes non-Retail CharacterStatsPane pools with an
+EnumerateActive API. It styles existing active Label/Value regions and category
+Title regions. It never acquires/releases frames, reads native stat values,
+changes layout/visibility, or calls stat calculations. Both the outer update and
+its internal implementation are post-hooked when available, allowing native pane
+switches to discover the matching pooled/ScrollBox styling path. Layout/category
+configuration stays Retail-only; the Classic adapters expose supported font controls.
+
+Reference: wow-ui-source `forever` commit
+`733304ddcbc8d5253be566457fd2e95f59985d76`, Camelot PaperDollFrame.lua and
+CharacterFrame.xml under Interface/AddOns/Blizzard_UIPanels_Game. That native
+implementation manages its own statsFramePool and can switch to a ScrollBox pane.
+The existing ScrollBox adapter is now available on non-Retail clients with the
+same supported frame API. Tests cover both starting pane types, switching between
+panes, recycled rows, combat deferral, and restoration without touching native data.
 
 ## Development commit messages
 
