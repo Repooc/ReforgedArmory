@@ -168,7 +168,8 @@ function Engine.BuildStatsOptions()
 			reset = {
 				type = 'execute', name = L["Reset Section"], order = 100,
 				desc = L["Restore this section's default settings for this window."],
-				confirm = L["Reset this section to its defaults? Other settings are kept."],
+				confirm = true,
+				confirmText = L["Reset this section to its defaults? Other settings are kept."],
 				func = function() module:ResetStats(); Engine.RefreshStatsOptions(); NotifyOptions() end,
 			},
 		},

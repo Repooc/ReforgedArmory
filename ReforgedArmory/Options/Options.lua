@@ -610,7 +610,8 @@ function Engine.BuildOptions()
 			args.reset = {
 				type = 'execute', name = L["Reset Section"], order = 1000,
 				desc = L["Restore this section's default settings for this window."],
-				confirm = L["Reset this section to its defaults? Other settings are kept."],
+				confirm = true,
+				confirmText = L["Reset this section to its defaults? Other settings are kept."],
 				disabled = false,
 				func = function() module:ResetSection(which, groupName) end,
 			}
@@ -619,7 +620,8 @@ function Engine.BuildOptions()
 	Inspect.args.copyCharacter = {
 		type = 'execute', name = L["Copy Character Settings"], order = 99,
 		desc = L["Copy shared layout and warning settings from Character. Character-only settings are omitted."],
-		confirm = L["Replace shared Inspect settings with Character settings? Inspect anchors stay valid."],
+		confirm = true,
+		confirmText = L["Replace shared Inspect settings with Character settings? Inspect anchors stay valid."],
 		func = function() module:CopyCharacterToInspect() end,
 	}
 
