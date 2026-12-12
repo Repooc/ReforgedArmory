@@ -25,24 +25,23 @@ It is not a release promise or a list of features to add automatically.
   section exists. This remains separate from RA's average-item-level overlay.
 - Classic stats panels currently retain their native behavior.
 
-## Next design review: transmog indicator
+## Transmog styling: implemented, awaiting in-game review
 
-The current tinted spellbook navigation texture has not met the desired visual
-style. S&L's small mirrored corner arrow is a useful visual reference; RA should
-retain its own client-compatible appearance lookup and tooltip handling.
+The tinted spellbook navigation texture has been replaced. S&L's small mirrored
+corner arrow supplied the visual direction; RA retains its own client-compatible
+appearance lookup and tooltip handling.
 
-Proposed styling pass, pending in-game review:
+Approved styling pass:
 
 - A small, flat corner marker as the default, replacing the navigation-button art.
 - Mirrored outer-corner placement for the two equipment columns, plus explicit
   corner selection where preferred.
 - Configurable tint, size, and X/Y offsets, independent of warning indicators.
 - Existing appearance tooltip and clearly identified sample markers in preview.
-- No animated glow in the initial pass. S&L's optional glow can be considered
-  separately after the basic marker looks right.
+- Optional soft pulsing glow around the item slot, sharing the marker tint.
+  Glow defaults off and stops when the appearance marker hides.
 
-This proposal is not implemented yet. Review the visual direction before adding
-more indicator styles or effects.
+Review the result in game before adding more indicator styles or effects.
 
 ## Subsequent work
 

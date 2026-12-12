@@ -87,6 +87,10 @@ local SharedGemOptions = {
 
 local TransmogIndicator = {
 	enable = true,
+	anchorPoint = 'AUTO',
+	color = { r = 1, g = 0.5, b = 1, a = 1 },
+	glow = false,
+	glowOffset = 0,
 	size = 12,
 	xOffset = 0,
 	yOffset = 0,

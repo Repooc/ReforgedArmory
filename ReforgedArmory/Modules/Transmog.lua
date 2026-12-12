@@ -2,6 +2,59 @@ local _, Engine = ...
 local module, E, L = Engine.module, Engine.Runtime, Engine.L
 local slots = { [1] = true, [3] = true, [5] = true, [6] = true, [7] = true,
 	[8] = true, [9] = true, [10] = true, [15] = true, [16] = true, [17] = true }
+local leftSlots = { [1] = true, [3] = true, [5] = true, [9] = true, [15] = true, [16] = true }
+local corners = {
+	BOTTOMLEFT = { 0, 1, 0, 1 },
+	BOTTOMRIGHT = { 1, 0, 0, 1 },
+	TOPLEFT = { 0, 1, 1, 0 },
+	TOPRIGHT = { 1, 0, 1, 0 },
+}
+
+local function StopGlow(marker)
+	if not marker.Glow then return end
+	marker.Glow.Pulse:Stop()
+	marker.Glow:Hide()
+end
+
+local function UpdateGlow(marker, slot, options)
+	if not options.glow then StopGlow(marker); return end
+	local width, height = slot:GetWidth(), slot:GetHeight()
+	if issecretvalue and (issecretvalue(width) or issecretvalue(height)) then StopGlow(marker); return end
+	local glow = marker.Glow
+	if not glow then
+		glow = Engine.CreateFrame('Frame', nil, slot)
+		marker.Glow = glow
+		glow:SetFrameLevel(slot:GetFrameLevel() + 1)
+		glow:EnableMouse(false)
+		glow.Texture = Engine.CreateTexture(glow, nil, 'OVERLAY')
+		glow.Texture:SetAllPoints()
+		glow.Texture:SetTexture([[Interface\AddOns\ReforgedArmory\Media\TransmogGlow]])
+		glow.Texture:SetBlendMode('ADD')
+		glow.Pulse = glow:CreateAnimationGroup()
+		glow.Pulse:SetLooping('REPEAT')
+		local fadeIn = glow.Pulse:CreateAnimation('Alpha')
+		fadeIn:SetFromAlpha(0.35)
+		fadeIn:SetToAlpha(0.9)
+		fadeIn:SetDuration(1)
+		fadeIn:SetOrder(1)
+		fadeIn:SetSmoothing('IN_OUT')
+		local fadeOut = glow.Pulse:CreateAnimation('Alpha')
+		fadeOut:SetFromAlpha(0.9)
+		fadeOut:SetToAlpha(0.35)
+		fadeOut:SetDuration(1)
+		fadeOut:SetOrder(2)
+		fadeOut:SetSmoothing('IN_OUT')
+		glow:SetScript('OnHide', function() glow.Pulse:Stop() end)
+	end
+	local x, y = width / 6 + options.glowOffset, height / 6 + options.glowOffset
+	glow:ClearAllPoints()
+	glow:SetPoint('TOPLEFT', slot, 'TOPLEFT', -x, y)
+	glow:SetPoint('BOTTOMRIGHT', slot, 'BOTTOMRIGHT', x, -y)
+	local color = options.color
+	glow.Texture:SetVertexColor(color.r, color.g, color.b, color.a)
+	glow:Show()
+	if not glow.Pulse:IsPlaying() then glow.Pulse:Play() end
+end
 
 function module:HasTransmogSupport(which)
 	local collection = C_TransmogCollection
@@ -59,7 +112,7 @@ function module:UpdateTransmogIndicator(which, slot, id, unit, preview)
 	local options = E.db.reforgedArmory[string.lower(which)].transmog
 	local link = not preview and GetInventoryItemLink(unit, id)
 	local detail = options.enable and not preview and self:GetTransmogDetail(which, unit, id, link)
-	if options.enable and preview and self:HasTransmogSupport(which) and (id == 1 or id == 5 or id == 16) then
+	if options.enable and preview and self:HasTransmogSupport(which) and (id == 1 or id == 5 or id == 8 or id == 16) then
 		detail = { label = L["Sample appearance"], title = L["Layout Preview - Sample Data"], preview = true }
 	end
 	if not detail then
@@ -72,14 +125,19 @@ function module:UpdateTransmogIndicator(which, slot, id, unit, preview)
 		marker:SetFrameLevel(slot:GetFrameLevel() + 4)
 		marker.Icon = Engine.CreateTexture(marker, nil, 'OVERLAY')
 		marker.Icon:SetAllPoints()
-		marker.Icon:SetTexture([[Interface\Buttons\UI-SpellbookIcon-NextPage-Up]])
-		marker.Icon:SetVertexColor(1, 0.5, 1)
+		marker.Icon:SetTexture([[Interface\AddOns\ReforgedArmory\Media\TransmogCorner]])
 		self:AttachItemDetailTooltip(marker)
+		marker:HookScript('OnHide', StopGlow)
 	end
 	detail.unit, detail.guid, detail.slot, detail.itemLink = unit, UnitGUID(unit), id, link
 	marker.itemDetail = detail
 	marker:Size(options.size)
 	marker:ClearAllPoints()
-	marker:SetPoint('BOTTOMRIGHT', slot, 'BOTTOMRIGHT', options.xOffset, options.yOffset)
+	local corner = options.anchorPoint == 'AUTO' and (leftSlots[id] and 'BOTTOMLEFT' or 'BOTTOMRIGHT') or options.anchorPoint
+	marker:SetPoint(corner, slot, corner, options.xOffset, options.yOffset)
+	marker.Icon:SetTexCoord(unpack(corners[corner]))
+	local color = options.color
+	marker.Icon:SetVertexColor(color.r, color.g, color.b, color.a)
 	marker:Show()
+	UpdateGlow(marker, slot, options)
 end

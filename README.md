@@ -17,7 +17,8 @@ when installed.
 - Separate warnings for missing enchants and empty sockets, with per-slot exclusions.
 - Character durability bars and text, with mouseover display and adjustable positions.
 - Optional equipment summaries, shown as a panel or by hovering RA's average item level.
-- Transmog indicators: hover a marker to see the applied appearance item.
+- Transmog corner markers with configurable color, placement, and optional glow;
+  hover a marker to see the applied appearance item.
 - A LibDataBroker equipment summary for ElvUI datatexts and other broker displays.
 - Independent Character/Inspect settings, profiles, and profile export/import.
 

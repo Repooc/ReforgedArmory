@@ -74,7 +74,9 @@ end
 local function renderingValue(key, value, parent, section)
 	local allowed
 	if key == 'anchorPoint' then
-		if parent == 'warningIndicator' then
+		if parent == 'transmog' then
+			allowed = { AUTO = true, TOPLEFT = true, TOPRIGHT = true, BOTTOMLEFT = true, BOTTOMRIGHT = true }
+		elseif parent == 'warningIndicator' then
 			allowed = corners
 		elseif section == 'durability' then
 			allowed = Engine.Durability.Bar.SideSlotsValidAnchorPoints.SLOT
@@ -153,6 +155,8 @@ local function settings(source, defaults, exporting, parent, section)
                     if value < 0 or value > 20 then fail() end
                 elseif parent == 'stats' and key == 'headerPadding' then
                     if value < 0 or value > 16 then fail() end
+                elseif parent == 'transmog' and key == 'glowOffset' then
+                    if value < 0 or value > 8 then fail() end
                 end
             elseif type(value) == 'string' then
                 if not text(value, 256, true) then fail() end

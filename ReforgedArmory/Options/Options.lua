@@ -558,9 +558,18 @@ local function GetTransmogOptions(which)
 	config.args.description = ACH:Description(L["Mark items with an applied appearance. Hover the indicator to view the appearance item."], 0)
 	config.args.enable = ACH:Toggle(L["Enable"], nil, 1)
 	config.args.spacer = ACH:Spacer(1.5, 'full')
-	config.args.size = ACH:Range(L["Size"], nil, 2, { min = 8, max = 32, step = 1 })
-	config.args.xOffset = ACH:Range(L["X-Offset"], nil, 3, { min = -50, max = 50, step = 1 })
-	config.args.yOffset = ACH:Range(L["Y-Offset"], nil, 4, { min = -50, max = 50, step = 1 })
+	local function disabled() return not E.db.reforgedArmory[which].transmog.enable end
+	config.args.anchorPoint = ACH:Select(L["Corner"], L["Automatic mirrors the marker between the outer bottom corners of the equipment columns."], 2, {
+		AUTO = L["Automatic"], TOPLEFT = L["Top Left"], TOPRIGHT = L["Top Right"], BOTTOMLEFT = L["Bottom Left"], BOTTOMRIGHT = L["Bottom Right"],
+	}, nil, nil, nil, nil, disabled)
+	config.args.color = ACH:Color(L["Color"], L["Tint used for the transmog marker and optional glow."], 3, true, nil, nil, nil, disabled)
+	config.args.size = ACH:Range(L["Size"], nil, 4, { min = 8, max = 32, step = 1 }, nil, nil, nil, disabled)
+	config.args.xOffset = ACH:Range(L["X-Offset"], nil, 5, { min = -50, max = 50, step = 1 }, nil, nil, nil, disabled)
+	config.args.yOffset = ACH:Range(L["Y-Offset"], nil, 6, { min = -50, max = 50, step = 1 }, nil, nil, nil, disabled)
+	config.args.glowSpacer = ACH:Spacer(7, 'full')
+	config.args.glow = ACH:Toggle(L["Glow"], L["Show a soft pulsing glow around items with an applied appearance."], 8, nil, nil, nil, nil, nil, disabled)
+	config.args.glowOffset = ACH:Range(L["Glow Offset"], nil, 9, { min = 0, max = 8, step = 1 }, nil, nil, nil,
+		function() return disabled() or not E.db.reforgedArmory[which].transmog.glow end)
 	return config
 end
 

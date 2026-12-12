@@ -121,6 +121,13 @@ Additional ignored checks: `python tests/test_locale_format.py` verifies sorted 
 
 ## Packaging and release
 
+Transmog uses original geometric `Media/TransmogCorner.tga` and
+`Media/TransmogGlow.tga` textures. The white corner arrow is tinted and mirrored
+through texture coordinates. The glow is an additive soft square ring driven by
+an addon-owned looping alpha animation; it requires no external glow library.
+Marker/parent hide, page clearing, missing/stale appearance data, and disabling
+the feature stop the animation. Preview includes both equipment columns.
+
 Branch pushes build development ZIPs. Version tags such as `v2.0.0` publish releases
 using BigWigs Packager. Both workflows generate notes in `.release/CHANGELOG.md`
 from `feat:`, `fix:`, and `perf:` commit subjects; `(internal)` changes are omitted.
