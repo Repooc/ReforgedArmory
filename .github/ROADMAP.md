@@ -56,9 +56,9 @@ Review the result in game before adding more indicator styles or effects.
 
 - Collect dev-tester reports for the stats and equipment controls while continuing
   API-guarded compatibility work independently of manual PTR testing.
-- Extend Classic adapters beyond category-based fonts. Issue #41's category
-  ordering/collapse behavior already exists in the inspected Classic source;
-  preserve those native controls and persistence when adding further styling.
+- Evaluate further Classic layout controls against native structures and tester
+  reports. Issue #41's category ordering/collapse behavior already exists in the
+  inspected Classic source; preserve those native controls and persistence.
 - Verify inspected upgraded item levels on an actual MoP client for issue #74.
 - Validate a fresh release package after the final feature set is settled.
 

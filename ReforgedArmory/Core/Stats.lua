@@ -388,6 +388,15 @@ function module:RefreshStats(nativeUpdate)
 	local ok, message = pcall(RefreshStats, self, nativeUpdate)
 	self.StatsApplying = nil
 	if not ok then error(message, 0) end
+	if not self.Initialized or InCombatLockdown() then return end
+	local supported = self:IsStatsSupported()
+	local signature = table.concat({ tostring(supported), tostring(self:StatsSupportsLayout()),
+		tostring(self:StatsSupportsHeaders()), tostring(self:HasStatsItemLevel()) }, ':')
+	if self.StatsOptionsSignature ~= signature then
+		self.StatsOptionsSignature = signature
+		if Engine.RefreshStatsOptions then Engine.RefreshStatsOptions() end
+		Engine.NotifyOptionsChanged()
+	end
 end
 
 function module:ResetStats()

@@ -193,8 +193,9 @@ Reference inspected locally: wow-ui-source branch `classic`, commit
 `Interface/AddOns/Blizzard_CharacterFrame/Cata/PaperDollFrame.lua` and
 `Cata/CharacterFrame.xml`. The native code already implements category ordering
 and collapse persistence. RA exposes font controls only for this adapter, leaving
-those controls native. Era/TBC/Wrath fixed-row panels and Camelot/Titan's pooled structure each use
-separate adapters rather than inheriting the Retail layout renderer. Coverage uses native-shaped Classic fixtures, not live clients.
+those controls native. Era/TBC/Wrath fixed-row panels and Camelot/Titan's pooled
+structure each use separate adapters rather than inheriting the Retail layout
+renderer. Coverage uses native-shaped Classic fixtures, not live clients.
 
 ## Fixed-row Classic stats adapter
 
@@ -224,6 +225,16 @@ implementation manages its own statsFramePool and can switch to a ScrollBox pane
 The existing ScrollBox adapter is now available on non-Retail clients with the
 same supported frame API. Tests cover both starting pane types, switching between
 panes, recycled rows, combat deferral, and restoration without touching native data.
+
+## Configuration refresh lifecycle
+
+`Engine.NotifyOptionsChanged` notifies RA's standalone AceConfig registry and,
+when present, ElvUI's own registry/application. Preview start/stop, section resets,
+sharing feedback, stats controls, and profile changes use this shared route.
+Stats rebuild their option categories when native panel capabilities change after
+load-on-demand initialization or pane switches. Capability signatures prevent
+rebuilding on every stat update or unrelated addon load. Profile changes explicitly
+rebuild category option ordering from the selected profile before notifying hosts.
 
 ## Development commit messages
 

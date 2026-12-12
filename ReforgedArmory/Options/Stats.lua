@@ -19,7 +19,7 @@ local function NoLayout()
 end
 
 local function NotifyOptions()
-	E.Libs.AceConfigRegistry:NotifyChange(Engine.Name)
+	Engine.NotifyOptionsChanged()
 end
 
 local function Refresh()

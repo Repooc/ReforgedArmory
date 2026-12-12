@@ -206,4 +206,12 @@ function Engine.RefreshElvUI()
     end
     E.Border = actual.Border or 1
 end
+
+function Engine.NotifyOptionsChanged()
+	E.Libs.AceConfigRegistry:NotifyChange(Engine.Name)
+	local elv = Engine.ElvUI
+	local registry = elv and elv.Libs and elv.Libs.AceConfigRegistry
+	if registry then registry:NotifyChange('ElvUI') end
+end
+
 Engine.RefreshElvUI()

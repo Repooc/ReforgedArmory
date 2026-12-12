@@ -26,7 +26,7 @@ function module:SetLayoutPreview(which, enabled)
 	self:ClearPageInfo(frame, which)
 	self.LayoutPreview[which] = enabled or nil
 	self:UpdatePageInfo(frame, which)
-	E.Libs.AceConfigRegistry:NotifyChange(Engine.Name)
+	Engine.NotifyOptionsChanged()
 end
 
 function module:ClearLayoutPreview(frame, which)
@@ -34,7 +34,7 @@ function module:ClearLayoutPreview(frame, which)
 	if self.LayoutPreview then self.LayoutPreview[which] = nil end
 	local label = frame.ReforgedArmory.LayoutPreviewLabel
 	if label then label:Hide() end
-	if active then E.Libs.AceConfigRegistry:NotifyChange(Engine.Name) end
+	if active then Engine.NotifyOptionsChanged() end
 end
 
 function module:RenderLayoutPreview(frame, which)

@@ -6,7 +6,7 @@ function Engine.BuildSharingOptions()
     local includeExport, includeImport, overwrite = false, false, false
     local preview
     local function changed()
-        Engine.Runtime.Libs.AceConfigRegistry:NotifyChange(Engine.Name)
+        Engine.NotifyOptionsChanged()
     end
 
     local function previewText()

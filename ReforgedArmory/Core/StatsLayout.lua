@@ -83,7 +83,7 @@ local function ClickHeader(frame)
 	local options = module:GetStatsCategoryOptions(frame.category)
 	options.collapsed = not options.collapsed
 	module:RefreshStats()
-	E.Libs.AceConfigRegistry:NotifyChange(Engine.Name)
+	Engine.NotifyOptionsChanged()
 end
 
 function module:HideStatsControls()
