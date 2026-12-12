@@ -112,10 +112,19 @@ function module:ApplyStatsHeader(header, category)
 	button.Sign:SetText(module:GetStatsCategoryOptions(category).collapsed and '+' or '-')
 	button:SetShown(db.clickHeaders)
 	local inset = math.min(db.horizontalPadding + (db.clickHeaders and 16 or 0), math.max(0, (width - 1) / 2))
+	local alignment = db.headerAlignment
+	local offset = alignment == 'LEFT' and inset or alignment == 'RIGHT' and -inset or 0
 	header.Title:ClearAllPoints()
-	header.Title:SetWidth(math.max(1, width - inset * 2))
-	header.Title:SetPoint('LEFT', header, 'LEFT', inset, 0)
-	header.Title:SetJustifyH(db.headerAlignment)
+	-- Position the heading itself; native single-line text can stay in place
+	-- when only its justification changes inside a fixed-width region.
+	header.Title:SetWidth(0)
+	local textWidth = header.Title:GetStringWidth()
+	if not issecretvalue or not issecretvalue(textWidth) then
+		local available = math.max(1, width - inset * 2)
+		if textWidth > available then header.Title:SetWidth(available) end
+	end
+	header.Title:SetPoint(alignment, header, alignment, offset, 0)
+	header.Title:SetJustifyH(alignment)
 	local background = header.Background
 	if background and self:StatsCanChange(background) then
 		if not backgrounds[background] then
