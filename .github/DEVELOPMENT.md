@@ -122,11 +122,13 @@ Additional ignored checks: `python tests/test_locale_format.py` verifies sorted 
 ## Packaging and release
 
 Transmog offers `Media/TransmogCorner.tga` (filled triangle) and
-`Media/TransmogBracket.tga` (user-supplied corner bracket). Both use a 32x32 RGBA
-canvas with matching full-canvas alpha bounds and the same bottom-left orientation.
+`Media/TransmogBracket.tga` (user-supplied corner bracket), plus
+`Media/TransmogBracketThin.tga` with approximately half the bracket stroke.
+All three use a 32x32 RGBA canvas with matching full-canvas alpha bounds and the
+same bottom-left orientation.
 The supplied 16x16 bracket was enlarged with nearest-neighbor sampling to preserve
 its pixel shape. Texture selection leaves the marker frame's size and anchors
-unchanged. Both textures are tinted and mirrored through texture coordinates.
+unchanged. All three textures are tinted and mirrored through texture coordinates.
 `Media/TransmogGlow.tga` is an original additive soft square ring driven by
 an addon-owned looping alpha animation; it requires no external glow library.
 Marker/parent hide, page clearing, missing/stale appearance data, and disabling

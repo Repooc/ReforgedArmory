@@ -6,6 +6,7 @@ local leftSlots = { [1] = true, [3] = true, [5] = true, [9] = true, [15] = true,
 local textures = {
 	FILLED = [[Interface\AddOns\ReforgedArmory\Media\TransmogCorner]],
 	BRACKET = [[Interface\AddOns\ReforgedArmory\Media\TransmogBracket]],
+	THIN_BRACKET = [[Interface\AddOns\ReforgedArmory\Media\TransmogBracketThin]],
 }
 local corners = {
 	BOTTOMLEFT = { 0, 1, 0, 1 },
