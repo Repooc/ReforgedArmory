@@ -48,6 +48,11 @@ Under **Warning Indicator** and **Transmog Indicator**, choose an **Edge Bar** o
 settings. Textures offer corner placement, size, and X/Y offsets. Warning textures
 include Blizzard alert and exclamation icons alongside the corner shapes and dot.
 
+Under **Character → Durability**, choose **Edge Bar** or **Text Only**. Text Only
+places durability in a corner or the center of each equipment slot, with X/Y
+offsets. Side slots and weapons have separate placement settings. **Mouseover**
+works with either style; font, color, and display format stay configurable.
+
 **Reset Section** restores only the current window's Enchants, Gems, or Equipment
 Summary settings. Other sections and profiles are kept.
 

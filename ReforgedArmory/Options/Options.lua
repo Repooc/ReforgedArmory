@@ -180,6 +180,19 @@ local function GetOptionsTable_AvgItemLevelGroup(which, groupName)
 	return config
 end
 
+local function IndicatorBarControls(which, groupName, name, path, anchors, order)
+	local group = ACH:Group(name, nil, order, nil,
+		function(info) return actionPath(info, which, groupName, path) end,
+		function(info, ...) actionPath(info, which, groupName, path, ...) end)
+	group.args.anchorPoint = ACH:Select(L["Anchor Point"], L["Choose the point used to anchor this element."], 1, anchors)
+	group.args.xOffset = ACH:Range(L["X-Offset"], nil, 2, { min = -300, max = 300, step = 1 })
+	group.args.yOffset = ACH:Range(L["Y-Offset"], nil, 3, { min = -300, max = 300, step = 1 })
+	group.args.lengthOffset = ACH:Range(L["Length Offset"], L["Adjust the bar's length relative to the equipment slot."], 4,
+		{ min = MIN_BAR_LENGTHOFFSET, max = MAX_BAR_LENGTHOFFSET, step = 1 })
+	group.args.thickness = ACH:Range(L["Thickness"], nil, 5, { min = MIN_BAR_THICKNESS, max = MAX_BAR_THICKNESS, step = 1 })
+	return group
+end
+
 local function GetOptionsTable_DurabilityTextGroup(which, groupName, order, subPath)
 	local text = ACH:Group(L["Text Options"], nil, order, nil, function(info) return actionPath(info, which, groupName, subPath) end, function(info, ...) actionPath(info, which, groupName, subPath, ...) end)
 	text.inline = true
@@ -199,66 +212,56 @@ local function GetOptionsTable_DurabilityTextGroup(which, groupName, order, subP
 
 	text.args.format = ACH:Select(L["Format"], nil, 14, Engine.Values.Durability.TextFormat)
 
+	local function textOnly() return E.db.reforgedArmory[which][groupName].style == 'TEXT' end
+	text.args.enable.hidden = textOnly
+	text.args.spacer1.hidden = textOnly
+	text.args.xOffset.hidden = textOnly
+	text.args.yOffset.hidden = textOnly
+	local path = subPath:gsub('text$', 'textOnly')
+	local placement = ACH:Group(L["Position"], nil, 15, nil,
+		function(info) return actionPath(info, which, groupName, path) end,
+		function(info, ...) actionPath(info, which, groupName, path, ...) end,
+		nil, function() return not textOnly() end)
+	placement.inline = true
+	placement.args.anchorPoint = ACH:Select(L["Anchor Point"], nil, 1, {
+		TOPLEFT = L["Top Left"], TOPRIGHT = L["Top Right"], CENTER = L["Center"],
+		BOTTOMLEFT = L["Bottom Left"], BOTTOMRIGHT = L["Bottom Right"],
+	})
+	placement.args.xOffset = ACH:Range(L["X-Offset"], nil, 2, { min = -100, max = 100, step = 1 })
+	placement.args.yOffset = ACH:Range(L["Y-Offset"], nil, 3, { min = -100, max = 100, step = 1 })
+	text.args.placement = placement
+
 	return text
 end
 
 local function GetOptionsTable_DurabilityGroup(which, groupName)
-	local config = ACH:Group(L["Durability"], nil, 5, 'tab', function(info) return actionPath(info, which, groupName) end, function(info, ...) actionPath(info, which, groupName, nil, ...) end, function(info) return disableCheck(info, which, groupName) end)
-	config.args.header1 = ACH:Header(L["Affects All Slots"], 0)
-	config.args.enable = ACH:Toggle(L["Enable"], nil, 1, nil, nil, nil, nil, nil, function() return not E.db.reforgedArmory[which].enable end)
+	local config = ACH:Group(L["Durability"], nil, 5, 'tab',
+		function(info) return actionPath(info, which, groupName) end,
+		function(info, ...) actionPath(info, which, groupName, nil, ...) end,
+		function(info) return disableCheck(info, which, groupName) end)
+	config.args.enable = ACH:Toggle(L["Enable"], nil, 0, nil, nil, nil, nil, nil, function() return not E.db.reforgedArmory[which].enable end)
+	config.args.spacer = ACH:Spacer(1, 'full')
+	config.args.style = ACH:Select(L["Style"], nil, 2, { BAR = L["Edge Bar"], TEXT = L["Text Only"] })
 	config.args.mouseover = ACH:Toggle(L["Mouseover"], nil, 3)
-	config.args.header2 = ACH:Header(L["Affects Left and Right Slots"], 5)
-	config.args.anchorPoint = ACH:Select(L["Anchor Point"], L["Choose the point used to anchor this element."], 7, Engine.Durability.Bar.SideSlotsValidAnchorPoints.SLOT)
-	config.args.spacer1 = ACH:Spacer(10, 'full')
-	config.args.xOffset = ACH:Range(L["X-Offset"], nil, 11, { min = -300, max = 300, step = 1 })
-	config.args.yOffset = ACH:Range(L["Y-Offset"], nil, 12, { min = -300, max = 300, step = 1 })
-	config.args.spacer2 = ACH:Spacer(15, 'full')
-	config.args.lengthOffset = ACH:Range(L["Length Offset"], L["Adjust the durability bar's length to fit the equipment slot."], 16, { min = MIN_BAR_LENGTHOFFSET, max = MAX_BAR_LENGTHOFFSET, step = 1 })
-	config.args.thickness = ACH:Range(L["Thickness"], L["Set the durability bar's thickness."], 16, { min = MIN_BAR_THICKNESS, max = MAX_BAR_THICKNESS, step = 1 })
-	config.args.spacer3 = ACH:Spacer(20, 'full')
-	config.args.text = GetOptionsTable_DurabilityTextGroup(which, groupName, 21, 'text')
-	config.args.spacer4 = ACH:Spacer(25, 'full')
-
-	--* Main Hand Slot
-	local MainHandSlot = ACH:Group(L["Main Hand Slot"], nil, 30, nil, function(info) return actionPath(info, which, groupName, 'MainHandSlot') end, function(info, ...) actionPath(info, which, groupName, 'MainHandSlot', ...) end)
-	config.args.MainHandSlot = MainHandSlot
-	MainHandSlot.args.anchorPoint = ACH:Select(L["Anchor Point"], L["Choose the point used to anchor this element."], 7, Engine.Durability.Bar.MHOHRangedSlotsValidAnchorPoints.SLOT)
-	MainHandSlot.args.spacer2 = ACH:Spacer(10, 'full')
-	MainHandSlot.args.xOffset = ACH:Range(L["X-Offset"], nil, 11, { min = -300, max = 300, step = 1 })
-	MainHandSlot.args.yOffset = ACH:Range(L["Y-Offset"], nil, 12, { min = -300, max = 300, step = 1 })
-	MainHandSlot.args.spacer3 = ACH:Spacer(15, 'full')
-	MainHandSlot.args.lengthOffset = ACH:Range(L["Length Offset"], L["Adjust the durability bar's length to fit the equipment slot."], 16, { min = MIN_BAR_LENGTHOFFSET, max = MAX_BAR_LENGTHOFFSET, step = 1 })
-	MainHandSlot.args.thickness = ACH:Range(L["Thickness"], L["Set the durability bar's thickness."], 17, { min = MIN_BAR_THICKNESS, max = MAX_BAR_THICKNESS, step = 1 })
-
-	MainHandSlot.args.text = GetOptionsTable_DurabilityTextGroup(which, groupName, 20,'MainHandSlot,text')
-
-	--* Secondary Hand Slot
-	local SecondaryHandSlot = ACH:Group(L["Off Hand Slot"], nil, 35, nil, function(info) return actionPath(info, which, groupName, 'SecondaryHandSlot') end, function(info, ...) actionPath(info, which, groupName, 'SecondaryHandSlot', ...) end)
-	config.args.SecondaryHandSlot = SecondaryHandSlot
-	SecondaryHandSlot.args.anchorPoint = ACH:Select(L["Anchor Point"], L["Choose the point used to anchor this element."], 7, Engine.Durability.Bar.MHOHRangedSlotsValidAnchorPoints.SLOT)
-	SecondaryHandSlot.args.spacer2 = ACH:Spacer(10, 'full')
-	SecondaryHandSlot.args.xOffset = ACH:Range(L["X-Offset"], nil, 11, { min = -300, max = 300, step = 1 })
-	SecondaryHandSlot.args.yOffset = ACH:Range(L["Y-Offset"], nil, 12, { min = -300, max = 300, step = 1 })
-	SecondaryHandSlot.args.spacer3 = ACH:Spacer(15, 'full')
-	SecondaryHandSlot.args.lengthOffset = ACH:Range(L["Length Offset"], L["Adjust the durability bar's length to fit the equipment slot."], 16, { min = MIN_BAR_LENGTHOFFSET, max = MAX_BAR_LENGTHOFFSET, step = 1 })
-	SecondaryHandSlot.args.thickness = ACH:Range(L["Thickness"], L["Set the durability bar's thickness."], 17, { min = MIN_BAR_THICKNESS, max = MAX_BAR_THICKNESS, step = 1 })
-
-	SecondaryHandSlot.args.text = GetOptionsTable_DurabilityTextGroup(which, groupName, 20, 'SecondaryHandSlot,text')
-
-	--* Ranged Slot
-	local RangedSlot = ACH:Group(L["Ranged Slot"], nil, 40, nil, function(info) return actionPath(info, which, groupName, 'RangedSlot') end, function(info, ...) actionPath(info, which, groupName, 'RangedSlot', ...) end)
-	config.args.RangedSlot = RangedSlot
-	RangedSlot.hidden = function() return not _G.CharacterRangedSlot end
-	RangedSlot.args.anchorPoint = ACH:Select(L["Anchor Point"], L["Choose the point used to anchor this element."], 7, Engine.Durability.Bar.MHOHRangedSlotsValidAnchorPoints.SLOT)
-	RangedSlot.args.spacer2 = ACH:Spacer(10, 'full')
-	RangedSlot.args.xOffset = ACH:Range(L["X-Offset"], nil, 11, { min = -300, max = 300, step = 1 })
-	RangedSlot.args.yOffset = ACH:Range(L["Y-Offset"], nil, 12, { min = -300, max = 300, step = 1 })
-	RangedSlot.args.spacer3 = ACH:Spacer(15, 'full')
-	RangedSlot.args.lengthOffset = ACH:Range(L["Length Offset"], L["Adjust the durability bar's length to fit the equipment slot."], 16, { min = MIN_BAR_LENGTHOFFSET, max = MAX_BAR_LENGTHOFFSET, step = 1 })
-	RangedSlot.args.thickness = ACH:Range(L["Thickness"], L["Set the durability bar's thickness."], 17, { min = MIN_BAR_THICKNESS, max = MAX_BAR_THICKNESS, step = 1 })
-
-	RangedSlot.args.text = GetOptionsTable_DurabilityTextGroup(which, groupName, 20, 'RangedSlot,text')
-
+	local function barHidden() return E.db.reforgedArmory[which][groupName].style == 'TEXT' end
+	local function slotControls(name, path, textPath, anchors, order)
+		local group = ACH:Group(name, nil, order)
+		local bar = IndicatorBarControls(which, groupName, L["Edge Bar"], path, anchors, 1)
+		bar.inline = true
+		bar.hidden = barHidden
+		group.args.bar = bar
+		group.args.text = GetOptionsTable_DurabilityTextGroup(which, groupName, 2, textPath)
+		return group
+	end
+	config.args.bar = IndicatorBarControls(which, groupName, L["Edge Bar"], nil, Engine.Durability.Bar.SideSlotsValidAnchorPoints.SLOT, 5)
+	config.args.bar.inline = true
+	config.args.bar.hidden = barHidden
+	config.args.text = GetOptionsTable_DurabilityTextGroup(which, groupName, 6, 'text')
+	local anchors = Engine.Durability.Bar.MHOHRangedSlotsValidAnchorPoints.SLOT
+	config.args.MainHandSlot = slotControls(L["Main Hand Slot"], 'MainHandSlot', 'MainHandSlot,text', anchors, 10)
+	config.args.SecondaryHandSlot = slotControls(L["Off Hand Slot"], 'SecondaryHandSlot', 'SecondaryHandSlot,text', anchors, 11)
+	config.args.RangedSlot = slotControls(L["Ranged Slot"], 'RangedSlot', 'RangedSlot,text', anchors, 12)
+	config.args.RangedSlot.hidden = function() return not _G.CharacterRangedSlot end
 	return config
 end
 
@@ -400,18 +403,6 @@ local function GetOptionsTable_SlotBackground(which, groupName)
 	return config
 end
 
-local function IndicatorBarControls(which, groupName, name, path, anchors, order)
-	local group = ACH:Group(name, nil, order, nil,
-		function(info) return actionPath(info, which, groupName, path) end,
-		function(info, ...) actionPath(info, which, groupName, path, ...) end)
-	group.args.anchorPoint = ACH:Select(L["Anchor Point"], L["Choose the point used to anchor this element."], 1, anchors)
-	group.args.xOffset = ACH:Range(L["X-Offset"], nil, 2, { min = -300, max = 300, step = 1 })
-	group.args.yOffset = ACH:Range(L["Y-Offset"], nil, 3, { min = -300, max = 300, step = 1 })
-	group.args.lengthOffset = ACH:Range(L["Length Offset"], L["Adjust the bar's length relative to the equipment slot."], 4,
-		{ min = MIN_BAR_LENGTHOFFSET, max = MAX_BAR_LENGTHOFFSET, step = 1 })
-	group.args.thickness = ACH:Range(L["Thickness"], nil, 5, { min = MIN_BAR_THICKNESS, max = MAX_BAR_THICKNESS, step = 1 })
-	return group
-end
 
 local function GetOptionsTable_WarningIndicator(which, groupName)
 	local config = ACH:Group(L["Warning Indicator"], nil, 5, 'tab', function(info) return actionPath(info, which, groupName) end, function(info, ...) actionPath(info, which, groupName, nil, ...) end)

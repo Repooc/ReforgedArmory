@@ -172,6 +172,7 @@ P.reforgedArmory = {
 		avgItemLevel = CopyTable(AvgItemLevel),
 		durability = {
 			enable = true,
+			style = 'BAR',
 			mouseover = true,
 			frameStrata = 'HIGH',
 			frameLevel = '5',
@@ -181,6 +182,7 @@ P.reforgedArmory = {
 			yOffset = 0,
 			thickness = 5,
 			text = CopyTable(SharedDurabilityTextOptions),
+			textOnly = { anchorPoint = 'BOTTOMRIGHT', xOffset = 0, yOffset = 0 },
 			MainHandSlot = {
 				anchorPoint = 'LEFT',
 				lengthOffset = 0,
@@ -188,6 +190,7 @@ P.reforgedArmory = {
 				yOffset = 0,
 				thickness = 5,
 				text = CopyTable(SharedDurabilityTextOptions),
+				textOnly = { anchorPoint = 'BOTTOMRIGHT', xOffset = 0, yOffset = 0 },
 			},
 			SecondaryHandSlot = {
 				anchorPoint = 'LEFT',
@@ -196,6 +199,7 @@ P.reforgedArmory = {
 				yOffset = 0,
 				thickness = 5,
 				text = CopyTable(SharedDurabilityTextOptions),
+				textOnly = { anchorPoint = 'BOTTOMRIGHT', xOffset = 0, yOffset = 0 },
 			},
 			RangedSlot = {
 				anchorPoint = 'LEFT',
@@ -204,6 +208,7 @@ P.reforgedArmory = {
 				yOffset = 0,
 				thickness = 5,
 				text = CopyTable(SharedDurabilityTextOptions),
+				textOnly = { anchorPoint = 'BOTTOMRIGHT', xOffset = 0, yOffset = 0 },
 			},
 		},
 		enchant = CopyTable(Enchant),

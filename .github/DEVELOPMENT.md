@@ -166,3 +166,13 @@ Blizzard AlertNew and GossipFrame AvailableQuestIcon textures keep their native
 colors and upright orientation; simple shapes and bars use the configured tint.
 Warning visibility and reason tooltips still follow enchant/socket checks and
 slot exclusions. Changing presentation never changes eligibility or background tint.
+
+Durability offers BAR (default) and TEXT styles. Existing bar geometry and text
+preferences remain in place; textOnly stores independent corner and X/Y offsets
+for side slots and each weapon. TEXT clears the status-bar texture, hides the
+backdrop, and anchors its holder to the slot. Font/format/color/rotation remain
+shared with bar text. Text is always enabled in TEXT mode; the stored bar-text
+enable preference is retained for switching back. Mouseover and no-durability
+handling use the same update path in both modes, including layout preview.
+Durability bar options reuse IndicatorBarControls. Column mirroring is derived
+from the slot ID rather than assuming Blizzard supplies IsLeftSide metadata.

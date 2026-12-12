@@ -83,14 +83,29 @@ function module:ConfigDurabilityBar(which, slot)
 
 	bar:SetFrameStrata(db.frameStrata)
 	bar:SetFrameLevel(tonumber(db.frameLevel) or 5)
-	local isBarHorizontal = module:AnchorSlotBar(bar.Holder, slot, barDB, slot.IsLeftSide)
-	bar:SetOrientation(isBarHorizontal and 'HORIZONTAL' or 'VERTICAL')
+	local textOnly = db.style == 'TEXT'
+	bar.Holder:ClearAllPoints()
+	if textOnly then
+		bar.Holder:SetAllPoints(slot)
+		bar:SetStatusBarTexture(nil)
+	else
+		local isLeftSide = info.slotID <= 5 or info.slotID == 9 or info.slotID == 15
+		local horizontal = self:AnchorSlotBar(bar.Holder, slot, barDB, isLeftSide)
+		bar:SetOrientation(horizontal and 'HORIZONTAL' or 'VERTICAL')
+		bar:SetStatusBarTexture([[Interface\TargetingFrame\UI-StatusBar]])
+	end
+	bar.backdrop:SetShown(not textOnly)
 
 	bar.Text:FontTemplate(LSM:Fetch('font', barDB.text.font), barDB.text.fontSize, barDB.text.fontOutline)
 	bar.Text:ClearAllPoints()
-	bar.Text:SetPoint('CENTER', bar, 'CENTER', barDB.text.xOffset or 0, barDB.text.yOffset or 0)
+	if textOnly then
+		local placement = barDB.textOnly
+		bar.Text:SetPoint(placement.anchorPoint, bar, placement.anchorPoint, placement.xOffset, placement.yOffset)
+	else
+		bar.Text:SetPoint('CENTER', bar, 'CENTER', barDB.text.xOffset or 0, barDB.text.yOffset or 0)
+	end
 	if bar.Text.SetRotation then bar.Text:SetRotation(math.rad(barDB.text.rotation or 0)) end
 
-	bar.Text:SetShown(barDB.text.enable)
+	bar.Text:SetShown(textOnly or barDB.text.enable)
 	bar:SetShown(db.enable)
 end

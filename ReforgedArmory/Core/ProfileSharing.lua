@@ -79,7 +79,11 @@ local function renderingValue(key, value, parent, section)
 			allowed = parent == 'bar' and Engine.Durability.Bar.SideSlotsValidAnchorPoints.SLOT
 				or Engine.Durability.Bar.MHOHRangedSlotsValidAnchorPoints.SLOT
 		elseif section == 'durability' then
-			allowed = Engine.Durability.Bar.SideSlotsValidAnchorPoints.SLOT
+			if parent == 'textOnly' then
+				allowed = { TOPLEFT = true, TOPRIGHT = true, CENTER = true, BOTTOMLEFT = true, BOTTOMRIGHT = true }
+			else
+				allowed = Engine.Durability.Bar.SideSlotsValidAnchorPoints.SLOT
+			end
 		elseif parent == 'enchant' then
 			allowed = Engine.Values.SIDE_SLOTS_ANCHORPOINTS
 		else
@@ -91,6 +95,8 @@ local function renderingValue(key, value, parent, section)
 		allowed = alignments
 	elseif key == 'hoverMode' and parent == 'enchant' then
 		allowed = { EXPAND = true, TOOLTIP = true }
+	elseif key == 'style' and parent == 'durability' then
+		allowed = { BAR = true, TEXT = true }
 	elseif key == 'style' and parent == 'warningIndicator' then
 		allowed = { BAR = true, ICON = true }
 	elseif key == 'style' and parent == 'transmog' then
