@@ -124,9 +124,9 @@ Additional ignored checks: `python tests/test_locale_format.py` verifies sorted 
 Transmog offers `Media/TransmogCorner.tga` (filled triangle) and
 `Media/TransmogBracket.tga` (user-supplied corner bracket), plus
 `Media/TransmogBracketThin.tga` with approximately half the bracket stroke, and
-`Media/TransmogDot.tga` with a filled circle.
-All four use a 32x32 RGBA canvas with matching full-canvas alpha bounds and the
-same bottom-left orientation.
+`Media/TransmogDot.tga` with a centered filled circle at 50% canvas diameter.
+All four use a 32x32 RGBA canvas. Corner textures fill the canvas with the same
+bottom-left orientation; the smaller dot deliberately leaves transparent padding.
 The supplied 16x16 bracket was enlarged with nearest-neighbor sampling to preserve
 its pixel shape. Texture selection leaves the marker frame's size and anchors
 unchanged. All textures use the same tint and corner texture-coordinate handling.
